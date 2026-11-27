@@ -1,0 +1,21 @@
+---
+import { createAvatar } from '@inlaylab/opaline'
+import { STYLES, inCrowd } from '../scripts/styles'
+
+/** The colour field that opens an inner page: title, intro, optional actions and a few faces. */
+type Props = { title: string; faces: [look: string, seed: string][] }
+const { title, faces } = Astro.props
+---
+
+<div class="field page-field">
+  <div class="wrap page-head">
+    <div>
+      <h1>{title}</h1>
+      <p><slot /></p>
+      <slot name="actions" />
+    </div>
+    <div class="page-faces" aria-hidden="true">
+      {faces.map(([look, seed], i) => <span set:html={createAvatar(STYLES[look]!, { seed, size: 160, instance: `h${i}`, ...inCrowd(look) } as never).svg} />)}
+    </div>
+  </div>
+</div>

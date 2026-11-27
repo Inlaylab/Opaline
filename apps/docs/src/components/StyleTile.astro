@@ -1,0 +1,20 @@
+---
+import { createAvatar } from '@inlaylab/opaline'
+import { NEWEST, type StyleInfo } from '../data/styles'
+import { STYLES, onTile } from '../scripts/styles'
+
+/** One style on its own colour, the face cropped by the tile. Used on the home and styles pages. */
+type Props = { info: StyleInfo; seed: string; instance: string; count?: string }
+const { info, seed, instance, count } = Astro.props
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+---
+
+<a class="st-card" href={`${BASE}styles/${info.id}/`} data-style-card={info.id} data-kind={info.kind} style={`--t:${info.hue}`}>
+  <span class="st-title">
+    <b>{info.name}</b>
+    {info.since === NEWEST && <span class="st-new">New</span>}
+  </span>
+  <span class="st-blurb">{info.hint}</span>
+  {count && <span class="st-count">{count}</span>}
+  <span class="st-face" style={`view-transition-name:face-${info.id}`} data-styles-face={info.id} set:html={createAvatar(STYLES[info.id]!, { seed, size: 120, instance, ...onTile(info.id) } as never).svg}></span>
+</a>

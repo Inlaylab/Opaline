@@ -1,15 +1,9 @@
-import { createAvatar, type Style } from '@inlaylab/opaline'
-import { aura } from '@inlaylab/opaline/aura'
-import { clay } from '@inlaylab/opaline/clay'
-import { gradient } from '@inlaylab/opaline/gradient'
-import { initials } from '@inlaylab/opaline/initials'
-import { morph } from '@inlaylab/opaline/morph'
-import { pip } from '@inlaylab/opaline/pip'
-import { plush } from '@inlaylab/opaline/plush'
+import { siteHue } from './hue'
+import { createAvatar } from '@inlaylab/opaline'
 import { toPng } from '@inlaylab/opaline/png'
 import { randomHero } from './heroes'
-
-const STYLES: Record<string, Style<any>> = { morph, gradient, aura, clay, initials, plush, pip }
+import { STYLES, inCrowd } from './styles'
+import { LOOKS, LOOK_FIELDS } from '../data/looks'
 /** Styles that always fill a tile, so their shape defaults to circle and they have no face. */
 const TILED = new Set(['aura', 'initials'])
 /** Every control, by name. Its value is `#pg-<name>` (input or select) or the checked `pg-<name>` radio. */
@@ -24,12 +18,35 @@ const FIELDS = [
   'form',
   'shape',
   'text',
+  'gform',
+  'animal',
+  'coat',
+  'object',
+  'scheme',
+  'face',
+  'status',
   'size',
 ]
-/** Plush has no finish (its gummy look is its finish); Pip has pill eyes, not expressions. */
-const NO_FINISH = new Set(['aura', 'initials', 'plush'])
-const NO_EXPRESSION = new Set(['aura', 'initials', 'pip'])
-const DEFAULTS: Record<string, string> = { seed: 'Starfire', style: 'morph', size: '64' }
+/** Aura and Initials keep their sheen; Cosmos glows on its own; Folk and Doodle are line drawings. */
+const NO_FINISH = new Set(['aura', 'initials', 'cosmos', 'folk', 'doodle'])
+/** Pip has pill eyes; Folk and Doodle have their own faces (the Face control). */
+const NO_EXPRESSION = new Set(['aura', 'initials', 'pip', 'folk', 'doodle'])
+/** Folk and Doodle sit on a square tile unless told otherwise, and can drop it (`none`). */
+const PERSONA = new Set(['folk', 'doodle'])
+const DEFAULTS: Record<string, string> = { seed: 'Starfire', style: 'gradient', size: '64' }
+/** Which core option each tile group sets. Gradient's form and the persona faces have their own controls. */
+const TILE_KEY: Record<string, string> = {
+  palette: 'palette',
+  gform: 'form',
+  body: 'body',
+  accessory: 'accessory',
+  form: 'form',
+  animal: 'animal',
+  object: 'object',
+  scheme: 'scheme',
+  expression: 'expression',
+  face: 'expression',
+}
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
 const control = (name: string) => {
@@ -66,13 +83,22 @@ function chosen(): { style: string; opts: Opts } {
     const v = field(key)
     if (v) opts[key] = v
   }
-  if (!NO_FINISH.has(style)) set('finish')
+  if (style === 'plush' && field('finish')) opts.material = field('finish')
+  else if (!NO_FINISH.has(style)) set('finish')
   if (!NO_EXPRESSION.has(style)) set('expression')
   set('palette')
   if (style === 'clay') set('body')
   if (style === 'plush') set('accessory')
   if (style === 'pip') set('form')
-  set('shape')
+  if (style === 'gradient' && field('gform')) opts.form = field('gform')
+  if (style === 'critters') (set('animal'), set('coat'))
+  if (style === 'cosmos') set('object')
+  if (PERSONA.has(style)) {
+    set('scheme')
+    if (field('face')) opts.expression = field('face')
+  }
+  set('status')
+  if (field('shape') !== 'none' || PERSONA.has(style)) set('shape')
   if (style === 'initials' && field('text').trim()) opts.text = field('text')
   return { style, opts }
 }
@@ -83,6 +109,10 @@ function link(): string {
   const { style, opts } = chosen()
   const all: Record<string, string> = { seed: field('seed'), style, size: field('size') }
   for (const [k, v] of Object.entries(opts)) all[k] = String(v)
+  // Gradient's form and the persona faces have controls of their own.
+  if (style === 'gradient' && opts.form) ((all.gform = String(opts.form)), delete all.form)
+  if (PERSONA.has(style) && opts.expression)
+    ((all.face = String(opts.expression)), delete all.expression)
   for (const key of FIELDS)
     if (all[key] !== undefined && all[key] !== (DEFAULTS[key] ?? '')) params.set(key, all[key]!)
   const q = params.toString()
@@ -158,6 +188,53 @@ function snippet(fw: string, seed: string, style: string, opts: Opts, size: numb
   }
 }
 
+/** Draws each tile as the avatar would look with that one value, everything else as chosen. */
+function drawTiles(look: (typeof STYLES)[string], seed: string, opts: Opts): void {
+  for (const el of document.querySelectorAll<HTMLElement>('[data-tile]')) {
+    // Hidden groups and closed drawers wait until they are shown.
+    if (el.closest('[hidden], details:not([open])')) continue
+    const key = TILE_KEY[el.dataset.tile!]!
+    const o: Opts = { ...opts }
+    delete o[key]
+    if (el.dataset.val) o[key] = el.dataset.val
+    el.innerHTML = createAvatar(look, {
+      seed,
+      ...o,
+      size: 56,
+      instance: `t${el.dataset.tile}${el.dataset.val}`,
+    }).svg
+  }
+}
+
+function lookOpts(preset: Record<string, string>, style: string): Opts {
+  const o: Opts = {}
+  for (const k of LOOK_FIELDS) if (preset[k]) o[k] = preset[k]
+  if (style === 'plush' && o.finish) ((o.material = o.finish), delete o.finish)
+  return o
+}
+
+function drawLooks(look: (typeof STYLES)[string], seed: string, opts: Opts): void {
+  const style = field('style')
+  const base: Opts = { ...opts }
+  for (const k of [...LOOK_FIELDS, 'material']) delete base[k]
+  $('pg-looks')
+    .querySelectorAll<HTMLButtonElement>('[data-look]')
+    .forEach((b) => {
+      const preset = LOOKS[Number(b.dataset.look)]![1]
+      b.querySelector('span')!.innerHTML = createAvatar(look, {
+        seed,
+        ...base,
+        ...lookOpts(preset, style),
+        size: 56,
+        instance: `l${b.dataset.look}`,
+      }).svg
+      b.setAttribute(
+        'aria-pressed',
+        String(LOOK_FIELDS.every((k) => field(k) === (preset[k] ?? ''))),
+      )
+    })
+}
+
 let tab = 'core'
 let lastSvg = ''
 
@@ -169,7 +246,10 @@ function render(): void {
   // The light pane carries the plain output; every other copy needs an instance so IDs never clash.
   const avatar = createAvatar(look, { seed, ...opts, size: 176 })
   // The site accent follows the seed's hue, like every style does.
-  document.documentElement.style.setProperty('--hue', String(avatar.toJSON().hue))
+  document.documentElement.style.setProperty(
+    '--hue',
+    String(siteHue(avatar.toJSON().hue as number)),
+  )
   $('pg-light').innerHTML = avatar.svg
   $('pg-dark').innerHTML = createAvatar(look, { seed, ...opts, size: 176, instance: 'd' }).svg
   for (const el of document.querySelectorAll<HTMLElement>('[data-at]'))
@@ -179,20 +259,14 @@ function render(): void {
       size: Number(el.dataset.at),
       instance: `z${el.dataset.at}`,
     }).svg
-  // Style cards and palette swatches preview the current seed.
+  // The dock draws every style for the current seed.
   for (const el of document.querySelectorAll<HTMLElement>('[data-thumb]'))
     el.innerHTML = createAvatar(STYLES[el.dataset.thumb!]!, {
       seed,
-      size: 44,
+      size: 52,
       instance: 't',
-    }).svg
-  for (const el of document.querySelectorAll<HTMLElement>('[data-swatch]'))
-    el.innerHTML = createAvatar(aura, {
-      seed,
-      palette: (el.dataset.swatch || undefined) as never,
-      size: 28,
-      instance: `p${el.dataset.swatch}`,
-    }).svg
+      ...inCrowd(el.dataset.thumb!),
+    } as never).svg
   lastSvg = createAvatar(look, { seed, ...opts, size }).svg
   $('pg-code').textContent =
     tab === 'svg'
@@ -204,21 +278,67 @@ function render(): void {
   $('pg-text-field').hidden = style !== 'initials'
   $('pg-accessory-field').hidden = style !== 'plush'
   $('pg-form-field').hidden = style !== 'pip'
+  $('pg-gform-field').hidden = style !== 'gradient'
+  $('pg-animal-field').hidden = style !== 'critters'
+  $('pg-coat-field').hidden = style !== 'critters'
+  $('pg-object-field').hidden = style !== 'cosmos'
+  $('pg-scheme-field').hidden = !PERSONA.has(style)
+  $('pg-face-field').hidden = !PERSONA.has(style)
+  $('pg-shape-none').hidden = !PERSONA.has(style)
   $('pg-finish-field').hidden = NO_FINISH.has(style)
   $('pg-expression-field').hidden = NO_EXPRESSION.has(style)
   // The first shape option is each style's own default: a circle tile, or no tile at all.
-  $('pg-shape-default').textContent = TILED.has(style) ? 'Circle' : 'None'
-  $('pg-caption').textContent = `${style} · ${size}px`
+  $('pg-shape-default').textContent = TILED.has(style)
+    ? 'Circle'
+    : PERSONA.has(style)
+      ? 'Square'
+      : 'None'
+  // After the groups show or hide, so a newly shown group is drawn at once.
+  drawTiles(look, seed, opts)
+  drawLooks(look, seed, opts)
+  const name = document.querySelector(`input[name="pg-style"][value="${style}"]`)?.closest('label')
+  $('pg-style-name').textContent = name?.querySelector('.dock-name')?.textContent ?? style
+  $('pg-style-hint').textContent = name?.dataset.hint ?? ''
+  $('pg-palette-name').textContent = field('palette') || 'vivid'
+  $('pg-expression-name').textContent = field('expression') || 'seeded'
+  $('pg-face-name').textContent = field('face') || 'seeded'
+  const hue = avatar.toJSON().hue
+  const bytes = new TextEncoder().encode(lastSvg)
+  const caption = `${style}, ${size}px, hue ${hue}°, ${bytes.length.toLocaleString('en')} bytes`
+  $('pg-caption').textContent = caption
+  // The checksum is measured, not stored: the same bytes give the same sum on every machine.
+  crypto.subtle
+    ?.digest('SHA-256', bytes)
+    .then((buf) => {
+      if ($('pg-caption').textContent !== caption) return
+      const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('')
+      $('pg-caption').textContent = `${caption}, sha256 ${hex.slice(0, 12)}`
+    })
+    .catch(() => {})
   // The address bar always holds a link to what is on screen.
   if (link() !== location.pathname + location.search + location.hash)
     history.replaceState(history.state, '', link())
 }
 
 export function initPlayground(): void {
+  $('pg-looks').innerHTML = LOOKS.map(
+    ([name], i) =>
+      `<button type="button" class="tile" data-look="${i}" aria-label="${name}" title="${name}"><span></span></button>`,
+  ).join('')
+  $('pg-looks').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-look]')
+    if (!b) return
+    const preset = LOOKS[Number(b.dataset.look)]![1]
+    for (const k of LOOK_FIELDS) setField(k, preset[k] ?? '')
+    render()
+  })
+  for (const d of document.querySelectorAll('details')) d.addEventListener('toggle', () => render())
   readLink()
   const controls = $('pg-controls')
   controls.addEventListener('input', render)
   controls.addEventListener('change', render)
+  // Enter in the seed field must not reload the page.
+  controls.addEventListener('submit', (e) => e.preventDefault())
   // Export size sits under the code, outside the form: without this the caption, code and PNG kept
   // the old size until some other control re-rendered, and that late re-render could shift the
   // buttons between mouse down and up, so a PNG click was lost.
@@ -227,6 +347,15 @@ export function initPlayground(): void {
     setField('seed', randomHero(field('seed')))
     render()
   })
+  for (const r of document.querySelectorAll<HTMLInputElement>('input[name="pg-view"]'))
+    r.addEventListener('change', () => ($('pg-preview').dataset.view = r.value))
+  // Design and Code share the panel. Tiles skip drawing while hidden, so showing them draws them.
+  for (const r of document.querySelectorAll<HTMLInputElement>('input[name="pg-panel"]'))
+    r.addEventListener('change', () => {
+      $('pg-code-pane').hidden = r.value !== 'code'
+      $('pg-design-pane').hidden = r.value === 'code'
+      render()
+    })
   $('pg-reset').addEventListener('click', () => {
     reset()
     render()

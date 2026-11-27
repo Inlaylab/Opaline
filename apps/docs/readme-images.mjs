@@ -1,166 +1,233 @@
-// Redraws the four README images in docs/assets from real avatars: `pnpm --filter docs readme-images`.
-// Needs network for the two Google fonts, same as the site.
+// Redraws the README images in docs/assets and the share card (public/og.png) from real avatars, in
+// the site's own colours and fonts: `pnpm --filter docs readme-images`. Needs no network.
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { createAvatar } from '@inlaylab/opaline'
 import { aura } from '@inlaylab/opaline/aura'
 import { clay } from '@inlaylab/opaline/clay'
+import { cosmos } from '@inlaylab/opaline/cosmos'
+import { critters } from '@inlaylab/opaline/critters'
+import { doodle } from '@inlaylab/opaline/doodle'
+import { folk } from '@inlaylab/opaline/folk'
 import { gradient } from '@inlaylab/opaline/gradient'
 import { initials } from '@inlaylab/opaline/initials'
 import { morph } from '@inlaylab/opaline/morph'
 import { pip } from '@inlaylab/opaline/pip'
 import { plush } from '@inlaylab/opaline/plush'
 
-const out = fileURLToPath(new URL('../../docs/assets/', import.meta.url))
-const { version } = JSON.parse(
-  readFileSync(new URL('../../packages/core/package.json', import.meta.url), 'utf8'),
-)
+const path = (p) => fileURLToPath(new URL(p, import.meta.url))
+const { version } = JSON.parse(readFileSync(path('../../packages/core/package.json'), 'utf8'))
+const require = createRequire(import.meta.url)
+const font = (family, file, weight) =>
+  `@font-face{font-family:'${family}';font-weight:${weight};src:url(data:font/woff2;base64,${readFileSync(require.resolve(file)).toString('base64')})}`
+const FONTS = [
+  font(
+    'Bricolage',
+    '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2',
+    '200 800',
+  ),
+  font('Figtree', '@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2', '300 900'),
+  font('Geist Mono', '@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2', 400),
+].join('')
 
 let n = 0
 // Branding shows only smiling and playful faces; styles without expressions ignore this.
 const FUN = ['beam', 'cheeky', 'giggle', 'wink', 'proud', 'content']
-const face = (style, seed, size, opts = {}) =>
-  createAvatar(style, { seed, size, instance: `r${n}`, expression: FUN[n++ % FUN.length], ...opts })
-    .svg
+const PEOPLE = new Set([folk, doodle])
+const face = (style, seed, opts = {}) =>
+  createAvatar(style, {
+    seed,
+    size: 200,
+    instance: `r${n}`,
+    ...(PEOPLE.has(style) ? {} : { expression: FUN[n++ % FUN.length] }),
+    ...opts,
+  }).svg
 
-const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500..700&family=Figtree:wght@400..700&family=Geist+Mono:wght@400;500&display=swap');
-*{box-sizing:border-box}
-body{margin:0;width:1600px;position:relative;overflow:hidden;background:#f3f5f9;color:#1a1f33;font:500 26px/1.4 Figtree}
-.glow{position:absolute;border-radius:50%;filter:blur(90px);opacity:.75}
-.g1{width:760px;height:560px;left:-160px;top:-200px;background:#c4d6ff}
-.g2{width:700px;height:520px;right:-120px;top:-160px;background:#bdeedd}
-.g3{width:760px;height:520px;right:-100px;bottom:-240px;background:#ffc6d6}
-.g4{width:700px;height:420px;left:140px;bottom:-260px;background:#ffe5ad}
-.page{position:relative;padding:72px 80px}
-h1,h2{font-family:Fredoka;font-weight:600;margin:0;letter-spacing:-.015em;line-height:1.05}
-h2{font-size:64px}
-.grad{background:linear-gradient(90deg,#8b5cf6,#ec4899 55%,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
-.sub{margin:14px 0 0;color:#586078;font-size:28px}
-.glass{background:rgb(255 255 255/.6);border:1px solid rgb(255 255 255/.9);box-shadow:0 1px 2px rgb(26 31 51/.05),0 24px 48px -24px rgb(26 31 51/.25);backdrop-filter:blur(16px)}
-.card{border-radius:36px;display:grid;justify-items:center;align-content:start;gap:20px;padding:28px 20px 24px}
-.tile{display:grid;place-items:center;border-radius:34%;background:rgb(255 255 255/.75);border:1px solid #fff;box-shadow:0 18px 36px -22px rgb(26 31 51/.4)}
-.tile svg{display:block}
-.name{font:600 34px Fredoka}
-.row{display:flex;gap:10px}
-.mini{display:grid;place-items:center;width:62px;height:62px;border-radius:22px;background:rgb(255 255 255/.8);border:1px solid #fff}
-.pill{display:inline-flex;align-items:center;gap:10px;padding:8px 20px;border-radius:999px;background:#fff;border:1px solid #dbe1ea;font-size:24px;font-weight:600}
-.dot{width:12px;height:12px;border-radius:50%;background:linear-gradient(120deg,#8b5cf6,#ec4899 55%,#f59e0b)}
+// The site's tokens: a field or tile is flat colour in one hue. Corners stay transparent, so the
+// images sit on GitHub's light and dark pages alike.
+const CSS = `${FONTS}
+*{box-sizing:border-box;margin:0}
+body{background:transparent;color:#17181c;font:500 26px/1.45 Figtree;-webkit-font-smoothing:antialiased}
+svg{display:block;width:100%;height:auto}
+h1,h2,h3,b.d{font-family:Bricolage;letter-spacing:-.04em;line-height:.95;font-weight:750}
+.page{width:1600px;display:grid;gap:20px}
+.field,.tile{position:relative;overflow:hidden;border-radius:44px;background:oklch(.89 .075 var(--t));color:oklch(.27 .07 var(--t))}
+.field{background:oklch(.87 .1 var(--t));color:oklch(.25 .07 var(--t))}
+.soft{border-radius:44px;background:#f5f5f7}
+.pill{display:inline-block;padding:8px 22px;border-radius:999px;background:oklch(.25 .07 var(--t) / .11);font-size:25px;font-weight:600;white-space:nowrap}
+.c{position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%)}
+pre{font:400 27px/1.62 'Geist Mono';color:#1f2328;white-space:pre-wrap}
+.k{color:#cf222e}.s{color:#0a3069}.f{color:#8250df}
 `
 
-const shell = (h, body) => `<html><head><style>${CSS}body{height:${h}px}</style></head><body>
-<div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div><div class="glow g4"></div>
-<div class="page">${body}</div></body></html>`
-
-const mini = (style, seeds, size, opts = {}) =>
-  `<div class="row">${seeds.map((s) => `<div class="mini">${face(style, s, size, opts)}</div>`).join('')}</div>`
-
-// cover: wordmark left, a ring of real avatars right
-const ring = [
-  [pip, 'Wonder Woman', 120, 20, 130],
-  [morph, 'Peter Parker', 130, 270, 0],
-  [gradient, 'Storm', 130, 560, 110],
-  [initials, 'Miles Morales', 110, 40, 460],
-  [aura, 'Zatanna', 120, 330, 540],
-  [plush, 'Black Panther', 130, 580, 440],
-]
-  .map(
-    ([style, seed, size, x, y]) =>
-      `<div class="tile glass" style="position:absolute;left:${x}px;top:${y}px;width:${size + 36}px;height:${size + 36}px">${face(style, seed, size, style === clay ? { finish: 'gloss' } : {})}</div>`,
-  )
-  .join('')
-const cover = shell(
-  840,
-  `
-<div style="position:relative;height:696px">
-  <div style="position:absolute;left:0;top:70px;width:760px;display:grid;gap:26px;justify-items:start">
-    <span class="pill"><span class="dot"></span>Open source by Inlaylab · v${version}</span>
-    <h1 class="grad" style="font-size:150px">Opaline</h1>
-    <div style="font:600 46px/1.2 Fredoka">Give every user a face.<br><span style="color:#586078;font-weight:500">Same seed, same avatar. Everywhere.</span></div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap">${['React', 'Vue', 'Angular', 'Svelte', 'Web Components'].map((t) => `<span class="pill">${t}</span>`).join('')}</div>
-  </div>
-  <div style="position:absolute;left:760px;top:0;width:760px;height:696px">
-    <div class="tile glass" style="position:absolute;left:190px;top:200px;width:300px;height:300px">${face(clay, 'ada@inlay.dev', 230, { body: 'hood', ears: 'bunny', finish: 'gloss' })}</div>
-    ${ring}
-  </div>
-</div>`,
-)
-
-// styles: seven cards
 const STYLES = [
-  ['Aura', aura, 'ada@inlay.dev', ['Ada', 'Zoë', 'Kofi', 'Hana']],
-  ['Morph', morph, 'ada@inlay.dev', ['Ada', 'Zoë', 'Kofi', 'Hana']],
-  ['Gradient', gradient, 'ada@inlay.dev', ['Ada', 'Zoë', 'Kofi', 'Hana']],
-  ['Clay', clay, 'ada@inlay.dev', ['Ada', 'Zoë', 'Kofi', 'Hana']],
-  ['Plush', plush, 'ada@inlay.dev', ['Ada', 'Zoë', 'Kofi', 'Hana']],
-  ['Pip', pip, 'ada@inlay.dev', ['Ada', 'Zoë', 'Kofi', 'Hana']],
-  [
-    'Initials',
-    initials,
-    'ada@inlay.dev',
-    ['Ada Lovelace', 'Zoë Nguyễn', 'Kofi Mensah', 'Hana Sato'],
-  ],
+  ['Gradient', gradient, 245, 'Smooth and expressive', 'Ada'],
+  ['Critters', critters, 75, 'Vinyl-toy animals', 'Kofi'],
+  ['Cosmos', cosmos, 262, 'Glowing space objects', 'Hana'],
+  ['Plush', plush, 350, 'Gummy critters', 'Mateo'],
+  ['Folk', folk, 25, 'People with personality', 'Priya'],
+  ['Clay', clay, 145, 'Little characters', 'Lena'],
+  ['Morph', morph, 190, 'Blob with a face', 'Grace'],
+  ['Doodle', doodle, 100, 'Face-only line drawing', 'Ravi'],
+  ['Pip', pip, 55, 'Shapes with pill eyes', 'Ines'],
+  ['Aura', aura, 220, 'Glowing orb', 'Maya'],
+  ['Initials', initials, 165, 'Letters on a tile', 'Olu'],
 ]
-const styles = shell(
-  680,
-  `
-<h2>Seven styles. <span class="grad">4.3 billion faces each.</span></h2>
-<p class="sub">Any string, a user ID, email or username, becomes its own deterministic SVG. 100,000 seeds, zero repeats. Same seed, same color, in every style.</p>
-<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:14px;margin-top:40px">
-${STYLES.map(([name, style, seed, minis]) => `<div class="card glass" style="padding:24px 10px 20px;border-radius:30px"><div class="tile" style="width:160px;height:160px">${face(style, seed, 120)}</div><div class="name">${name}</div><div class="row" style="gap:6px;transform:scale(.62);margin:-14px -60px -10px">${minis.map((s) => `<div class="mini">${face(style, s, 44)}</div>`).join('')}</div></div>`).join('')}
-</div>`,
-)
+// One person in the middle, their other ten styles around them: the site's hero.
+const RING = [
+  [50, 50, 47],
+  [17, 22, 19],
+  [40, 10, 17],
+  [63, 10, 17],
+  [85, 23, 19],
+  [91, 49, 16],
+  [85, 75, 17],
+  [63, 89, 16],
+  [39, 89, 17],
+  [16, 76, 19],
+  [9, 49, 16],
+]
+const crowd = STYLES.map(([, style], i) => {
+  const [x, y, w] = RING[i]
+  return `<div class="c" style="--x:${x}%;--y:${y}%;--w:${w}%">${face(style, 'Starfire', PEOPLE.has(style) ? { shape: 'circle' } : { expression: undefined })}</div>`
+}).join('')
 
-// code: the exact snippet from the README, and the avatar it makes
-const code = shell(
-  800,
-  `
-<h2>Three lines. <span class="grad">One face.</span></h2>
-<div style="display:grid;grid-template-columns:1fr 360px;gap:60px;align-items:center;margin-top:36px">
-  <div style="border-radius:32px;background:#1a1f33;box-shadow:0 40px 80px -40px rgb(26 31 51/.7);overflow:hidden">
-    <div style="display:flex;gap:10px;padding:20px 26px;border-bottom:1px solid #2b3150"><i style="width:14px;height:14px;border-radius:50%;background:#ff6b6b"></i><i style="width:14px;height:14px;border-radius:50%;background:#ffd166"></i><i style="width:14px;height:14px;border-radius:50%;background:#5fc9a8"></i></div>
-    <pre style="margin:0;padding:30px 34px;font:400 27px/1.6 'Geist Mono';color:#e9ecf5"><span style="color:#c4a6ff">import</span> { createAvatar } <span style="color:#c4a6ff">from</span> <span style="color:#9be3c4">'@inlaylab/opaline'</span>
-<span style="color:#c4a6ff">import</span> { clay } <span style="color:#c4a6ff">from</span> <span style="color:#9be3c4">'@inlaylab/opaline/clay'</span>
+const cover = `<div class="field" style="--t:244;height:840px">
+  <div style="position:absolute;left:72px;top:64px;display:flex;align-items:center;gap:20px"><b class="d" style="font-size:52px">Opaline</b><span class="pill">v${version}</span></div>
+  <div style="position:absolute;left:72px;top:235px;width:760px">
+    <h1 style="font-size:132px">Give every user a face.</h1>
+    <p style="margin:34px 0 34px;font-size:33px;line-height:1.35">Seeded SVG avatars.<br>The same name draws the same face, everywhere.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${['React', 'Vue', 'Svelte', 'Angular', 'Web Components'].map((t) => `<span class="pill">${t}</span>`).join('')}</div>
+  </div>
+  <div style="position:absolute;right:36px;top:54px;width:748px;height:732px">${crowd}</div>
+</div>`
 
-<span style="color:#c4a6ff">const</span> { svg } = <span style="color:#8fb4ff">createAvatar</span>(clay, {
-  seed: <span style="color:#9be3c4">'ada@inlay.dev'</span>,
-  body: <span style="color:#9be3c4">'hood'</span>, ears: <span style="color:#9be3c4">'bunny'</span>,
-  finish: <span style="color:#9be3c4">'gloss'</span>,
+const og = `<div class="field" style="--t:244;width:1200px;height:630px;border-radius:0">
+  <b class="d" style="position:absolute;left:60px;top:50px;font-size:42px">Opaline</b>
+  <div style="position:absolute;left:60px;top:186px;width:560px">
+    <h1 style="font-size:100px">Give every user a face.</h1>
+    <p style="margin-top:28px;font-size:27px;line-height:1.35">Seeded SVG avatars for React, Vue, Svelte, Angular and Web Components</p>
+  </div>
+  <div style="position:absolute;right:22px;top:36px;width:574px;height:558px">${crowd}</div>
+</div>`
+
+const tile = ([name, style, hue, hint, seed], i) =>
+  `<div class="tile" style="--t:${hue};grid-column:span ${[5, 4][i] ?? 3};height:310px;padding:24px 28px">
+    <h3 style="font-size:42px">${name}</h3><p style="margin-top:6px;font-size:22px">${hint}</p>
+    <div style="position:absolute;right:${i < 2 ? 4 : -2}%;bottom:${i < 2 ? -64 : -44}px;width:${i < 2 ? 320 : 250}px">${face(style, seed, PEOPLE.has(style) ? { shape: 'none' } : {})}</div>
+  </div>`
+const styles = `<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:16px">${STYLES.map(tile).join('')}</div>`
+
+// code: the exact call from the README, and the avatar it makes
+const code = `<div style="display:grid;grid-template-columns:1fr 560px;gap:20px">
+  <div class="soft" style="padding:64px 56px;display:grid;align-content:center">
+    <pre><span class="k">import</span> { createAvatar } <span class="k">from</span> <span class="s">'@inlaylab/opaline'</span>
+<span class="k">import</span> { clay } <span class="k">from</span> <span class="s">'@inlaylab/opaline/clay'</span>
+
+<span class="k">const</span> { svg } = <span class="f">createAvatar</span>(clay, {
+  seed: <span class="s">'ada@inlay.dev'</span>,
+  finish: <span class="s">'gloss'</span>,
 })</pre>
   </div>
-  <div class="tile glass" style="width:360px;height:360px">${face(clay, 'ada@inlay.dev', 280, { body: 'hood', ears: 'bunny', finish: 'gloss' })}</div>
-</div>
-<div style="display:flex;gap:14px;margin-top:40px"><span class="pill">Byte-identical SSR</span><span class="pill">Zero dependencies</span><span class="pill">Theme with CSS variables</span></div>`,
-)
+  <div class="field" style="--t:25;height:560px;display:grid;place-items:center"><div style="width:430px">${createAvatar(clay, { seed: 'ada@inlay.dev', finish: 'gloss', size: 200, instance: 'code' }).svg}</div></div>
+</div>`
+
+const FEED = [
+  ['Ada Lovelace', 'Pushed 3 commits to main', clay],
+  ['Grace Hopper', 'Commented on #142', critters],
+  ['Linus Pauling', 'Opened a pull request', folk],
+  ['Margaret Hamilton', 'Approved the release', gradient],
+]
+const GREY = `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#d5d6dc"/><circle cx="20" cy="16" r="7" fill="#f5f5f7"/><path d="M6 34a14 14 0 0 1 28 0a20 20 0 0 1-28 0" fill="#f5f5f7"/></svg>`
+const feed = (pic) =>
+  FEED.map(
+    (f, i) =>
+      `<div style="display:flex;align-items:center;gap:24px;margin-top:26px"><div style="width:92px;flex:none">${pic(f, i)}</div><div><b style="font-size:29px;font-weight:700">${f[0]}</b><br><span style="opacity:.8;font-size:25px">${f[1]}</span></div></div>`,
+  ).join('')
+const why = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+  <div class="soft" style="padding:48px 52px 56px;color:#5c5e67"><h2 style="font-size:58px">Before</h2>${feed(() => GREY)}</div>
+  <div class="field" style="--t:145;padding:48px 52px 56px"><h2 style="font-size:58px">With Opaline</h2>${feed(([name, , style]) => face(style, name, PEOPLE.has(style) ? { shape: 'circle' } : {}))}</div>
+</div>`
 
 // finishes: one hood body per finish
-const FINISHES = [
-  ['flat', 'cat'],
-  ['soft', 'bear'],
-  ['gloss', 'bunny'],
+const finishes = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">${[
+  ['flat', 'cat', 25, 'Ada'],
+  ['soft', 'bear', 145, 'Grace'],
+  ['gloss', 'bunny', 220, 'Barbara'],
+  ['gummy', 'fox', 75, 'Linus'],
 ]
-const finishes = shell(
-  800,
-  `
-<h2>Meet <span class="grad">Clay</span></h2>
-<p class="sub">Jelly or hood bodies, cat, bear and bunny ears, three finishes.</p>
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px">
-${FINISHES.map(([finish, ears]) => `<div class="card glass" style="gap:22px"><span class="pill" style="font-family:'Geist Mono';font-size:22px">finish: '${finish}'</span><div class="tile" style="width:250px;height:250px">${face(clay, 'ada@inlay.dev', 210, { body: 'hood', ears, finish })}</div>${mini(clay, ['Ada', 'Zoë', 'Kofi', 'Hana'], 44, { finish })}</div>`).join('')}
-</div>`,
-)
+  .map(
+    ([finish, ears, hue, seed]) =>
+      `<div class="tile" style="--t:${hue};height:500px;padding:30px 34px"><h3 style="font-size:46px">${finish}</h3><div style="position:absolute;left:50%;bottom:26px;width:340px;transform:translateX(-50%)">${face(clay, seed, { body: 'hood', ears, finish })}</div></div>`,
+  )
+  .join('')}</div>`
+
+const GROUP = ['Ada', 'Zoë', 'Kofi', 'Hana']
+  .map(
+    (s, i) =>
+      `<div style="width:104px;margin-left:${i ? -20 : 0}px">${face(clay, s, { body: 'hood' })}</div>`,
+  )
+  .join('')
+const PARTS = [
+  [
+    165,
+    'Initials',
+    'Letters from the seed, in any script, at WCAG AA contrast.',
+    `<div style="display:flex;gap:14px">${[
+      ['Ada Lovelace', 'circle'],
+      ['Zoë Nguyễn', 'squircle'],
+      ['Grace Hopper', 'square'],
+    ]
+      .map(([s, shape]) => `<div style="width:122px">${face(initials, s, { shape })}</div>`)
+      .join('')}</div>`,
+  ],
+  [
+    350,
+    'Groups',
+    'Overlapping avatars with a +N chip, in every framework.',
+    `<div style="display:flex;align-items:center">${GROUP}<span style="display:grid;place-items:center;width:84px;height:84px;margin-left:-10px;border-radius:50%;background:#fff;font-weight:700">+2</span></div>`,
+  ],
+  [
+    75,
+    'PNG export',
+    'For email, social cards and anywhere SVG is not welcome.',
+    `<div style="width:190px">${face(critters, 'Kofi')}</div>`,
+  ],
+]
+const parts = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">${PARTS.map(([hue, name, text, art]) => `<div class="tile" style="--t:${hue};height:480px;padding:38px 40px;display:flex;flex-direction:column"><div style="flex:1;display:grid;place-items:center">${art}</div><h3 style="font-size:48px">${name}</h3><p style="margin-top:12px;line-height:1.35">${text}</p></div>`).join('')}</div>`
+
+// ssr: the checksum is measured from the core output, never typed in
+const ADA = createAvatar(gradient, { seed: 'ada' }).svg
+const SHA = createHash('sha256').update(ADA).digest('hex').slice(0, 16)
+const ssr = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${[
+  ['Server', 25],
+  ['Browser', 25],
+]
+  .map(
+    ([name, hue], i) =>
+      `<div class="field" style="--t:${hue};height:430px;padding:46px 52px"><h2 style="font-size:66px">${name}</h2><pre style="position:absolute;left:52px;bottom:46px;color:inherit;font-size:25px">seed   ada\nsha256 ${SHA}\n${Buffer.byteLength(ADA).toLocaleString('en')} bytes</pre><div style="position:absolute;right:34px;top:44px;width:270px">${createAvatar(gradient, { seed: 'ada', size: 200, instance: `ssr${i}` }).svg}</div></div>`,
+  )
+  .join('')}</div>`
 
 const b = await chromium.launch()
-for (const [name, html, height] of [
-  ['cover', cover, 840],
-  ['styles', styles, 680],
-  ['code', code, 800],
-  ['finishes', finishes, 800],
+const page = await b.newPage({ viewport: { width: 1600, height: 1000 } })
+for (const [file, body] of [
+  ['../../docs/assets/cover.png', cover],
+  ['../../docs/assets/styles.png', styles],
+  ['../../docs/assets/code.png', code],
+  ['../../docs/assets/why.png', why],
+  ['../../docs/assets/finishes.png', finishes],
+  ['../../docs/assets/new-in-1-1.png', parts],
+  ['../../docs/assets/ssr.png', ssr],
+  ['public/og.png', og],
 ]) {
-  const p = await b.newPage({ viewport: { width: 1600, height } })
-  await p.setContent(html, { waitUntil: 'networkidle' })
-  await p.evaluate(() => document.fonts.ready)
-  await p.screenshot({ path: `${out}${name}.png` })
-  await p.close()
+  await page.setContent(
+    `<style>${CSS}</style><div class="page" style="${file.endsWith('og.png') ? 'width:1200px' : ''}">${body}</div>`,
+  )
+  await page.evaluate(() => document.fonts.ready)
+  await page.locator('.page').screenshot({ path: path(file), omitBackground: true })
 }
 await b.close()

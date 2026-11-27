@@ -1,6 +1,6 @@
 # Opaline for Angular: seeded avatars from end to end
 
-<img src="../assets/cover.png" alt="Opaline: seeded avatars for every framework" width="100%">
+<img src="../assets/cover.png" alt="Give every user a face: one person drawn in all eleven Opaline styles" width="100%">
 
 Most users never upload a photo. This guide shows how to give each of them their own avatar in an Angular app, with standalone components, zoneless change detection and server-side rendering.
 
@@ -10,7 +10,7 @@ You will learn how to install Opaline, render your first avatar, pick a style, a
 
 ## 1. Why avatars need a seed
 
-<img src="../launch/images/why.png" alt="An activity feed with grey silhouettes, then the same feed with Opaline avatars" width="100%">
+<img src="../assets/why.png" alt="An activity feed with grey silhouettes, then the same feed with Opaline avatars" width="100%">
 
 The left side is what most apps ship. The right side is one input: `seed`.
 
@@ -53,20 +53,20 @@ export class UserAvatar {
 
 Inputs:
 
-| Input       | What it does                                                         |
-| ----------- | -------------------------------------------------------------------- |
-| `seed`      | The string that decides the avatar. Use a stable ID or email.        |
-| `look`      | The style object: `aura`, `morph`, `gradient`, `clay`, `plush`, `pip` or `initials`. |
-| `size`      | Width and height in pixels.                                          |
-| `src`       | A photo URL. See [photo fallback](#6-photo-fallback).                |
-| `alt`       | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech. |
-| others      | `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory` and `form`. |
+| Input  | What it does                                                                                                                                                                                                             |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `seed` | The string that decides the avatar. Use a stable ID or email.                                                                                                                                                            |
+| `look` | The style object: `aura`, `morph`, `gradient`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk` or `doodle`.                                                                                             |
+| `size` | Width and height in pixels.                                                                                                                                                                                              |
+| `src`  | A photo URL. See [photo fallback](#6-photo-fallback).                                                                                                                                                                    |
+| `alt`  | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech.                                                                                                        |
+| others | `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `animal`, `coat`, `object`, `tone`, `scheme` and Plush `material`. |
 
 Use the user ID rather than an email if people can change their email. Changing the seed changes the face.
 
 ## 4. Choose a style
 
-<img src="../assets/styles.png" alt="Aura, Morph, Gradient, Clay and Initials avatar styles" width="100%">
+<img src="../assets/styles.png" alt="All eleven styles on colour tiles: Gradient, Critters, Cosmos, Plush, Folk, Clay, Morph, Doodle, Pip, Aura and Initials" width="100%">
 
 Style objects are plain values. Expose them as class fields so the template can bind them:
 
@@ -84,39 +84,42 @@ export class Demo {
 ```
 
 ```html
-<op-avatar [seed]="id" [look]="aura" />
-<op-avatar [seed]="id" [look]="initials" />
+<op-avatar [seed]="id" [look]="aura" /> <op-avatar [seed]="id" [look]="initials" />
 ```
 
-| Style    | Looks like                                    |
-| -------- | --------------------------------------------- |
-| Aura     | A glowing orb of blended color                |
-| Morph    | An organic blob with a face                   |
-| Gradient | Smooth shapes with expressive faces           |
-| Clay     | Small characters with jelly or hood bodies    |
-| Plush    | Gummy critters with a seeded accessory         |
-| Pip      | Geometric shapes with two pill eyes           |
-| Initials | Letters from the seed on a seeded tile        |
+| Style    | Looks like                                 |
+| -------- | ------------------------------------------ |
+| Aura     | A glowing orb of blended color             |
+| Morph    | An organic blob with a face                |
+| Gradient | Smooth shapes with expressive faces        |
+| Clay     | Small characters with jelly or hood bodies |
+| Plush    | Gummy critters with a seeded accessory     |
+| Pip      | Geometric shapes with two pill eyes        |
+| Initials | Letters from the seed on a seeded tile     |
+| Critters | Soft vinyl-toy animals, nineteen of them   |
+| Cosmos   | Glowing pastel space objects               |
+| Folk     | Human-like people with personality faces   |
+| Doodle   | Face-only line drawings                    |
 
 ## 5. Customize Clay and Initials
 
 ### Clay finishes, bodies and ears
 
-<img src="../assets/finishes.png" alt="Clay avatars in flat, soft and gloss finishes" width="100%">
+<img src="../assets/finishes.png" alt="Clay avatars in flat, soft, gloss and gummy finishes" width="100%">
 
 ```html
 <op-avatar [seed]="id" [look]="clay" body="hood" ears="bunny" finish="gloss" />
 ```
 
-- `body`: `jelly` or `hood`
-- `ears`: `cat`, `bear` or `bunny` (hood only)
-- `finish`: `flat`, `soft` or `gloss`
+- `body`: `jelly`, `hood` or `ghost`
+- `ears`: `cat`, `bear`, `bunny`, `fox` or `mouse` (hood only)
+- `finish`: `flat`, `soft`, `gloss` or `gummy`
 
 Any option you set fixes that part. The seed fills in everything else.
 
 ### Initials and shapes
 
-<img src="../launch/images/new-in-1-1.png" alt="Initials, avatar groups and PNG export, new in 1.1" width="100%">
+<img src="../assets/new-in-1-1.png" alt="Initials, avatar groups and PNG export" width="100%">
 
 ```html
 <op-avatar seed="ada.lovelace@inlay.dev" [look]="initials" shape="squircle" />
@@ -125,7 +128,25 @@ Any option you set fixes that part. The seed fills in everything else.
 
 Letters come from the seed: `Zoë Nguyễn` gives ZN. Set `text` for your own, up to 3 characters. Every script works, and the letters clear WCAG AA (4.5:1) contrast.
 
-Every style accepts `shape`: `circle`, `squircle` or `square`.
+Every style accepts `shape`: `circle`, `squircle` or `square`. Folk and Doodle also take `none`, which drops their tile.
+
+### New in 1.3: Critters, Cosmos, Folk, Doodle and status
+
+```html
+<!-- critters, cosmos, folk and clay are class fields, like the styles above -->
+<op-avatar [seed]="id" [look]="critters" animal="fox" coat="palette" />
+<op-avatar [seed]="id" [look]="cosmos" object="ufo" shape="circle" />
+<op-avatar [seed]="id" [look]="folk" expression="smug" scheme="sunrise" shape="circle" />
+<op-avatar [seed]="id" [look]="clay" finish="gummy" status="online" alt="Ada" />
+```
+
+- **Critters**: `animal` (19) and `coat` (`natural` or `palette`).
+- **Cosmos**: `object` (15) and `tone`. With `shape`, it sits on a night sky.
+- **Folk** and **Doodle**: their own `expression` (18), `mood` and `scheme` (11 colour looks).
+- **Plush**: `material` (`gummy`, `flat` or `soft`). Plush ignores `finish`.
+- **Every style**: `status` (`online`, `away`, `busy` or `offline`). With `alt`, it is read out, e.g. `Ada (online)`. The badge is not drawn below 20px.
+
+Existing avatars do not change: a seed you use in 1.2 draws the same bytes in 1.3.
 
 ## 6. Photo fallback
 
@@ -157,7 +178,7 @@ export class Team {
 }
 ```
 
-Members are seeds, or `{ seed, src, alt }`. Past `max`, a `+N` chip shows the rest. Avatars default to 40px. The group takes `members`, `look`, `max`, `size`, `alt`, `palette`, `shape` and `finish`.
+Members are seeds, or `{ seed, src, alt, status }`. Past `max`, a `+N` chip shows the rest. Avatars default to 40px. The group takes `members`, `look`, `max`, `size`, `alt`, `palette`, `shape` and `finish`.
 
 ## 8. Theme with CSS variables
 
@@ -176,7 +197,7 @@ For Initials, `--avatar-fg` sets the letter color. For Clay, `--avatar-c2` is th
 
 ## 9. Zoneless and Angular SSR
 
-<img src="../launch/images/ssr.png" alt="The server and the browser render the same bytes for the same seed" width="100%">
+<img src="../assets/ssr.png" alt="The server and the browser render the same bytes for the same seed" width="100%">
 
 The components work zoneless and with SSR hydration. This is the configuration the repo's `apps/ssr-angular` sample uses:
 
@@ -258,12 +279,12 @@ export class TeamList {
 
 ## Troubleshooting
 
-| Problem | Fix |
-| ------- | --- |
-| Peer dependency error on install | The package supports Angular `>=20.0.0 <23.0.0`. |
-| `look` binding is undefined | Style objects must be class fields. Templates cannot read imports directly. |
-| Avatar changed after a user edited their email | Seed with a stable user ID. |
-| Photo never shows | Check `src` loads in the network tab. A failed photo keeps the generated avatar on purpose. |
+| Problem                                        | Fix                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Peer dependency error on install               | The package supports Angular `>=20.0.0 <23.0.0`.                                            |
+| `look` binding is undefined                    | Style objects must be class fields. Templates cannot read imports directly.                 |
+| Avatar changed after a user edited their email | Seed with a stable user ID.                                                                 |
+| Photo never shows                              | Check `src` loads in the network tab. A failed photo keeps the generated avatar on purpose. |
 
 ## Next steps
 

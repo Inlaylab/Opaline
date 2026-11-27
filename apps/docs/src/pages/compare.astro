@@ -1,12 +1,15 @@
 ---
+import { Code } from 'astro:components'
 import Base from '../layouts/Base.astro'
+import PageHead from '../components/PageHead.astro'
+import { SHIKI } from '../data/docs'
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 // Each cell: [text, tone]. Tone 'yes' or 'no' colors the cell; facts only, no scores.
 type Cell = string | [string, 'yes' | 'no']
 const ROWS: [string, Cell, Cell, Cell][] = [
-  ['Look', 'Seven styles: soft characters, gummy critters, glowing orbs and initials', '30+ styles, from pixel art to illustrated people', 'Six abstract variants: marble, beam, pixel, sunset, ring, bauhaus'],
-  ['Framework components', ['React, Vue, Svelte, Angular and a Web Component', 'yes'], 'A JavaScript library: you place its SVG yourself', 'React'],
+  ['Look', 'Eleven styles: soft characters, gummy critters, people, doodles, space objects, glowing orbs and initials', '63 styles, from pixel art to illustrated people', 'Six abstract variants: marble, beam, pixel, sunset, ring, bauhaus'],
+  ['Framework components', ['React, Vue, Svelte, Angular and a Web Component', 'yes'], 'Libraries in seven languages and framework guides; you place its SVG yourself', 'React'],
   ['Runtime dependencies', ['0', 'yes'], '0 in @dicebear/core; each style is its own package', '0 (React as a peer)'],
   ['Output', 'SVG string; PNG in the browser with toPng', 'SVG; PNG and JPEG with @dicebear/converter or the HTTP API', 'SVG as a React element'],
   ['Hosted HTTP API', ['No', 'no'], ['Yes, free', 'yes'], 'A separate paid service'],
@@ -21,14 +24,11 @@ const cell = (c: Cell) => (typeof c === 'string' ? { text: c, tone: '' } : { tex
 ---
 
 <Base page="compare" title="Opaline vs DiceBear vs Boring Avatars" description="How Opaline compares with DiceBear and Boring Avatars: styles, frameworks, output formats, licensing and stability.">
-  <div class="wrap page-head">
-    <div>
-      <h1>Opaline, DiceBear and Boring Avatars</h1>
-      <p>All three turn a string into an avatar. They differ in what the avatars look like, where they run and what they promise. Here is an honest side-by-side, so you can pick the right one, even when it is not us.</p>
-    </div>
-  </div>
+  <PageHead title="Opaline, DiceBear and Boring Avatars" faces={[['pip', 'Ada'], ['critters', 'Olu'], ['folk', 'Priya']]}>
+    All three turn a string into an avatar. They differ in what the avatars look like, where they run and what they promise. Pick the right one, even when it is not us.
+  </PageHead>
 
-  <section class="block flush">
+  <section class="page-body">
     <div class="wrap docs-stack">
       <div class="card table-wrap">
         <table class="compare-table">
@@ -39,7 +39,7 @@ const cell = (c: Cell) => (typeof c === 'string' ? { text: c, tone: '' } : { tex
                 <th scope="row">{label}</th>
                 {cells.map((c) => {
                   const { text, tone } = cell(c)
-                  return <td class={tone || undefined}>{text}</td>
+                  return <td class={tone || undefined}>{tone && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={tone === 'yes' ? 'M4 12.5l5.5 5.5L20 6.5' : 'M6 6l12 12M18 6L6 18'} /></svg>}{text}</td>
                 })}
               </tr>
             ))}
@@ -49,7 +49,7 @@ const cell = (c: Cell) => (typeof c === 'string' ? { text: c, tone: '' } : { tex
 
       <div>
         <div class="sec-head"><h2>Which one fits</h2></div>
-        <div class="grid2">
+        <div class="grid2 pick-grid">
           <div class="card pick">
             <h3>Pick DiceBear</h3>
             <ul>
@@ -66,7 +66,7 @@ const cell = (c: Cell) => (typeof c === 'string' ? { text: c, tone: '' } : { tex
               <li>You do not need photos, initials or groups.</li>
             </ul>
           </div>
-          <div class="card pick">
+          <div class="card pick ours">
             <h3>Pick Opaline</h3>
             <ul>
               <li>You want friendly faces or readable initials, not abstract shapes.</li>
@@ -86,32 +86,32 @@ const cell = (c: Cell) => (typeof c === 'string' ? { text: c, tone: '' } : { tex
         <div class="grid2">
           <div class="card pkg">
             <b>From DiceBear</b>
-            <pre>{`// before
+            <Code lang="tsx" {...SHIKI} code={`// before
 import { createAvatar } from '@dicebear/core'
 import { lorelei } from '@dicebear/collection'
 createAvatar(lorelei, { seed: user.id }).toString()
 
 // after
 import { createAvatar } from '@inlaylab/opaline'
-import { clay } from '@inlaylab/opaline/clay'
-createAvatar(clay, { seed: user.id }).svg`}</pre>
+import { gradient } from '@inlaylab/opaline/gradient'
+createAvatar(gradient, { seed: user.id }).svg`} />
           </div>
           <div class="card pkg">
             <b>From Boring Avatars</b>
-            <pre>{`// before
+            <Code lang="tsx" {...SHIKI} code={`// before
 import Avatar from 'boring-avatars'
 <Avatar name={user.name} variant="marble" />
 
 // after
 import { Avatar } from '@inlaylab/opaline-react'
 import { aura } from '@inlaylab/opaline/aura'
-<Avatar seed={user.name} look={aura} />`}</pre>
+<Avatar seed={user.name} look={aura} />`} />
           </div>
         </div>
       </div>
 
       <p class="fine-print">
-        Checked in November 2026 against each project's npm package and README (@dicebear/core 10.7, @dicebear/collection 9.4, boring-avatars 2.0). Both are good open-source projects; this page shows none of their art. If something here is out of date, <a href="https://github.com/Inlaylab/Opaline/issues">open an issue</a> and we will fix it. <a href={`${BASE}playground/`}>Try Opaline in the playground</a>
+        Checked on 27 November 2026 against each project's website, npm packages and README. Both are good open-source projects; this page shows none of their art. If something here is out of date, <a href="https://github.com/Inlaylab/Opaline/issues">open an issue</a> and we will fix it. <a href={`${BASE}playground/`}>Try Opaline in the playground</a>
       </p>
     </div>
   </section>

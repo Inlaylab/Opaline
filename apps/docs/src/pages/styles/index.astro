@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro'
+import { KINDS, RANGES, STYLE_INFO } from '../../data/styles'
+import StyleTile from '../../components/StyleTile.astro'
+
+const SEED = 'Ada Lovelace'
+const ORDER = ['critters', 'gradient', 'plush', 'folk', 'cosmos', 'clay', 'doodle', 'morph', 'pip', 'aura', 'initials']
+const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
+const PLURAL: Record<string, string> = { family: 'families', body: 'bodies', accessory: 'accessories' }
+// What the style is known for, counted from the data: "19 animals", "14 forms".
+const count = (id: string) => `${RANGES[id]!.values.length} ${PLURAL[RANGES[id]!.option] ?? `${RANGES[id]!.option}s`}`
+---
+
+<Base page="styles" title="Opaline styles: eleven avatar looks from one seed" description="Every Opaline avatar style, drawn for the same name: Gradient, Morph, Aura, Pip, Cosmos, Clay, Plush, Critters, Folk, Doodle and Initials.">
+  <div class="field page-field">
+    <div class="wrap page-head st-head">
+      <div>
+        <h1>Eleven styles, one seed.</h1>
+        <p>Every tile draws the same name. Type another and watch all eleven change.</p>
+      </div>
+      <label class="pill-field">
+        <span>Name</span>
+        <input id="styles-seed" value={SEED} autocomplete="off" spellcheck="false" />
+      </label>
+    </div>
+  </div>
+
+  <div class="wrap st-body">
+    <fieldset class="skin" id="style-filter">
+      <legend class="sr-only">Show</legend>
+      {[['', 'All'], ...KINDS].map(([kind, name]) => (
+        <label>
+          <input type="radio" name="kind" value={kind} checked={!kind} autocomplete="off" />
+          <span>{name}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div class="st-cards" id="style-wall">
+      {ORDER.map((id) => <StyleTile info={INFO[id]!} seed={SEED} instance={`i${id}`} count={count(id)} />)}
+    </div>
+  </div>
+
+  <script>
+    import { createAvatar } from '@inlaylab/opaline'
+    import { STYLES, onTile } from '../../scripts/styles'
+    import { siteHue } from '../../scripts/hue'
+
+    const input = document.getElementById('styles-seed') as HTMLInputElement
+    input.addEventListener('input', () => {
+      const seed = input.value
+      for (const el of document.querySelectorAll<HTMLElement>('[data-styles-face]'))
+        el.innerHTML = createAvatar(STYLES[el.dataset.stylesFace!]!, { seed, size: 120, instance: `i${el.dataset.stylesFace}`, ...onTile(el.dataset.stylesFace!) } as never).svg
+      document.documentElement.style.setProperty('--hue', String(siteHue(createAvatar(STYLES.gradient!, { seed }).toJSON().hue as number)))
+    })
+
+    const wall = document.getElementById('style-wall')!
+    document.getElementById('style-filter')!.addEventListener('change', (e) => {
+      const kind = (e.target as HTMLInputElement).value
+      const show = () => {
+        wall.toggleAttribute('data-filtered', !!kind)
+        for (const c of wall.querySelectorAll<HTMLElement>('[data-kind]')) c.hidden = !!kind && c.dataset.kind !== kind
+      }
+      // Tiles glide to their new place where the browser can; everywhere else they just move.
+      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(show)
+      else show()
+    })
+  </script>
+</Base>
