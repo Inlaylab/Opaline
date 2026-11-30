@@ -2,6 +2,24 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://inlaylab.github.io/Opaline/</loc></url>
   <url><loc>https://inlaylab.github.io/Opaline/playground/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/</loc></url>
   <url><loc>https://inlaylab.github.io/Opaline/docs/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/changelog/</loc></url>
   <url><loc>https://inlaylab.github.io/Opaline/compare/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/docs/react/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/docs/vue/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/docs/svelte/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/docs/angular/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/docs/web-components/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/morph/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/gradient/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/aura/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/clay/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/initials/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/plush/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/pip/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/critters/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/cosmos/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/folk/</loc></url>
+  <url><loc>https://inlaylab.github.io/Opaline/styles/doodle/</loc></url>
 </urlset>

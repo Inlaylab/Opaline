@@ -1,0 +1,250 @@
+---
+import { createAvatar } from '@inlaylab/opaline'
+import Base from '../../layouts/Base.astro'
+import { RANGES, STYLE_INFO } from '../../data/styles'
+import { STYLES, isPerson, onTile } from '../../scripts/styles'
+import { siteHue } from '../../scripts/hue'
+import { LOOKS, LOOK_FIELDS } from '../../data/looks'
+
+export function getStaticPaths() {
+  return STYLE_INFO.map((s) => ({ params: { id: s.id } }))
+}
+
+const { id } = Astro.params as { id: string }
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const info = STYLE_INFO.find((s) => s.id === id)!
+const look = STYLES[id]!
+const at = STYLE_INFO.indexOf(info)
+const prev = STYLE_INFO[(at - 1 + STYLE_INFO.length) % STYLE_INFO.length]!
+const next = STYLE_INFO[(at + 1) % STYLE_INFO.length]!
+const SEED = 'Ada Lovelace'
+const draw = (opts: Record<string, string>, size: number, instance: string) =>
+  createAvatar(look, { seed: SEED, ...opts, size, instance } as never).svg
+
+// Every option this style reads, each value drawn. The first row is the one it is known for.
+const NO_FINISH = ['aura', 'initials', 'cosmos', 'folk', 'doodle']
+const PERSONA = ['folk', 'doodle']
+const range = RANGES[id]!
+const rows: { name: string; note: string; values: string[]; with?: Record<string, string> }[] = [
+  { name: range.option, note: 'Seeded unless set', values: range.values },
+]
+if (id === 'clay') rows.push({ name: 'ears', note: 'Hood body only', values: ['cat', 'bear', 'bunny', 'fox', 'mouse'], with: { body: 'hood' } })
+if (id === 'critters') rows.push({ name: 'coat', note: 'Natural unless set', values: ['natural', 'palette'] })
+if (PERSONA.includes(id)) rows.push({ name: 'scheme', note: 'Colour look', values: ['natural', 'bare', 'sepia', 'greyscale', 'duotone', 'muted', 'electric', 'inverted', 'pastel', 'bold', 'sunrise'] })
+if (range.option !== 'palette' && id !== 'cosmos')
+  rows.push({ name: 'palette', note: id === 'critters' ? 'With coat: palette' : 'Unset: vivid', values: ['vivid', 'pastel', 'electric', 'muted', 'warm', 'cool', 'mono'], with: id === 'critters' ? { coat: 'palette' } : undefined })
+if (id === 'plush') rows.push({ name: 'material', note: 'Plush ignores finish', values: ['gummy', 'flat', 'soft'] })
+else if (!NO_FINISH.includes(id)) rows.push({ name: 'finish', note: id === 'clay' || id === 'critters' ? 'Unset: soft' : 'Unset: flat', values: ['flat', 'soft', 'gloss', 'gummy'] })
+if (range.option !== 'shape') rows.push({ name: 'shape', note: PERSONA.includes(id) ? 'Unset: square' : 'Unset: no tile', values: PERSONA.includes(id) ? ['none', 'circle', 'squircle', 'square'] : ['circle', 'squircle', 'square'] })
+rows.push({ name: 'status', note: 'Read out with alt', values: ['online', 'away', 'busy', 'offline'] })
+
+// The known-for option first, then long rows, then the short ones, which pair up.
+rows.push(...rows.splice(1).sort((a, b) => Number(a.values.length < 5) - Number(b.values.length < 5)))
+
+const PLATE = ['Ada', 'Grace', 'Linus', 'Margaret', 'Alan', 'Katherine', 'Edsger', 'Barbara', 'Ken', 'Dennis', 'Radia', 'Frances'].map((seed) => {
+  const a = createAvatar(look, { seed, size: 80, instance: 'p', ...onTile(id) } as never)
+  const j = a.toJSON() as Record<string, unknown>
+  return { seed, svg: a.svg, hue: j.hue as number, pick: String(j[range.option] ?? '') }
+})
+
+// Where the chosen options go in each sample: the script fills that span as you pick values.
+const SLOT = '@@'
+const CODE: [string, string, string][] = [
+  ['react', 'React', `import { Avatar } from '@inlaylab/opaline-react'\nimport { ${id} } from '@inlaylab/opaline/${id}'\n\n<Avatar seed={user.id} look={${id}}${SLOT} />`],
+  ['vue', 'Vue', `import { Avatar } from '@inlaylab/opaline-vue'\nimport { ${id} } from '@inlaylab/opaline/${id}'\n\n<Avatar :seed="user.id" :look="${id}"${SLOT} />`],
+  ['svelte', 'Svelte', `import { Avatar } from '@inlaylab/opaline-svelte'\nimport { ${id} } from '@inlaylab/opaline/${id}'\n\n<Avatar seed={user.id} look={${id}}${SLOT} />`],
+  ['angular', 'Angular', `import { OpalineAvatar } from '@inlaylab/opaline-angular'\nimport { ${id} } from '@inlaylab/opaline/${id}'\n\n<op-avatar [seed]="user.id" [look]="${id}"${SLOT} />`],
+  ['element', 'HTML', `<script type="module">import '@inlaylab/opaline-element'</script>\n\n<opaline-avatar seed="ada" look="${id}"${SLOT}></opaline-avatar>`],
+  ['core', 'Core', `import { createAvatar } from '@inlaylab/opaline'\nimport { ${id} } from '@inlaylab/opaline/${id}'\n\ncreateAvatar(${id}, { seed: 'ada'${SLOT} }).svg`],
+]
+// Presets: the playground's Looks, as they fall on this style. A finish the style ignores is left out.
+const PRESETS = LOOKS.map(([name, preset]) => {
+  const o: Record<string, string> = {}
+  for (const k of LOOK_FIELDS) if (preset[k]) o[k] = preset[k]
+  if (o.finish && NO_FINISH.includes(id)) delete o.finish
+  if (o.finish && id === 'plush') ((o.material = o.finish), delete o.finish)
+  const q = new URLSearchParams({ style: id, ...o })
+  if (q.has('material')) (q.set('finish', q.get('material')!), q.delete('material'))
+  const faces = ['Ada', 'Grace', 'Linus'].map((seed, k) => createAvatar(look, { seed, ...o, size: 64, instance: `ps${k}${name}` } as never).svg)
+  return { name, opts: o, faces, href: `${BASE}playground/?${q}` }
+}).filter((p, i, all) => all.findIndex((x) => JSON.stringify(x.opts) === JSON.stringify(p.opts)) === i)
+const IMPORT = `import { ${id} } from '@inlaylab/opaline/${id}'`
+---
+
+<Base page="styles" hue={info.hue} title={`${info.name}: an Opaline avatar style`} description={`${info.blurb} Every option of the ${info.name} style, drawn, with code for every framework.`}>
+  <section class="field sp-field" data-ink={isPerson(id)}>
+    <div class="wrap sp-head">
+      <div class="sp-intro">
+        <nav class="sp-crumb" aria-label="Breadcrumb">
+          <a href={`${BASE}styles/`}>All styles</a><span aria-hidden="true">/</span><span aria-current="page">{info.name}</span>
+        </nav>
+        <h1>{info.name}</h1>
+        <p>{info.blurb}</p>
+        <label class="pill-field">
+          <span>Name</span>
+          <input id="sp-seed" value={SEED} autocomplete="off" spellcheck="false" />
+        </label>
+        <div class="sp-actions">
+          <a class="btn primary lg" href={`${BASE}playground/?style=${id}`} data-sp-go>Open in playground</a>
+          <button class="btn lg" type="button" data-copy={IMPORT}>Copy import</button>
+        </div>
+      </div>
+      <div class="sp-face" role="img" aria-label={`${info.name} avatar`} data-sp-face="h" data-size="420" style={`view-transition-name:face-${id}`} set:html={draw(onTile(id), 420, 'h')}></div>
+    </div>
+  </section>
+
+  <div class="sp-seeds" id="sp-names" data-ink={isPerson(id)} role="group" aria-label="Try a name">
+    {PLATE.map((p) => (
+      <figure style={`--t:${siteHue(p.hue)}`}>
+        <button type="button" data-name={p.seed}>
+          <span class="sp-cell" set:html={p.svg}></span>
+          <span class="sp-who"><b>{p.seed}</b><span>{p.pick}</span></span>
+        </button>
+      </figure>
+    ))}
+  </div>
+
+  <div class="wrap sp" data-style={id}>
+    <section class="sp-bench" aria-labelledby="sp-opts">
+      <h2 class="big" id="sp-opts">Pick an option, see it, copy it.</h2>
+      <div class="sp-layout">
+        <aside class="sp-use" aria-label="Your pick">
+          <div class="field sp-live" data-ink={isPerson(id)}>
+            <div data-sp-face="l" data-size="200" aria-hidden="true" set:html={draw(onTile(id), 200, 'l')}></div>
+            <p id="sp-picked" aria-live="polite">Nothing picked yet, so the name decides.</p>
+            <button class="btn sm" type="button" id="sp-clear" hidden>Clear</button>
+          </div>
+          <div class="sp-use-code">
+            <div class="tabs" role="tablist" aria-label="Code for">
+              {CODE.map(([fw, label], i) => (
+                <button class="tab" type="button" role="tab" data-sp-tab={fw} aria-selected={i === 0 ? 'true' : 'false'}>{label}</button>
+              ))}
+            </div>
+            {CODE.map(([fw, , code], i) => {
+              const [before, after] = code.split(SLOT)
+              return <pre class="code sp-code" data-sp-pane={fw} hidden={i !== 0}>{before}<span data-sp-attrs={fw}></span>{after}</pre>
+            })}
+            <button class="btn sm" type="button" id="sp-copy">Copy code</button>
+          </div>
+        </aside>
+        <div class="sp-main">
+          {rows.map((r, i) => (
+            <div class:list={['sp-row', { short: i > 0 && r.values.length < 5 }]}>
+              <div class="sp-row-name">
+                <code>{r.name}</code>
+                <span class="muted">{r.note}</span>
+              </div>
+              <div class="sp-row-vals">
+                {r.values.map((v) => (
+                  <figure>
+                    <button type="button" aria-pressed="false" data-opt={r.name} data-val={v} data-with={r.with && JSON.stringify(r.with)}>
+                      <span data-sp-opt set:html={draw({ ...r.with, [r.name]: v }, 64, `o${r.name}${v}`)}></span>
+                      <span class="sp-val">{v}</span>
+                    </button>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sp-presets">
+      <h2 class="big" id="sp-presets">Presets to start from.</h2>
+      <div class="sp-presets">
+        {PRESETS.map((p) => (
+          <a class="sp-preset" href={p.href}>
+            <span class="sp-trio">{p.faces.map((f) => <span set:html={f} />)}</span>
+            <b>{p.name}</b>
+            <span class="muted">{Object.entries(p.opts).map(([k, v]) => `${v} ${k}`).join(', ') || 'The style as it comes'}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <nav class="sp-pager" aria-label="More styles">
+      {([['Previous', prev], ['Next', next]] as const).map(([label, st]) => (
+        <a href={`${BASE}styles/${st.id}/`} style={`--t:${st.hue}`} data-ink={isPerson(st.id)}>
+          <span class="sp-pager-text"><small>{label} style</small>{st.name}</span>
+          <span class="sp-pager-face" style={`view-transition-name:face-${st.id}`} set:html={createAvatar(STYLES[st.id]!, { seed: SEED, size: 120, instance: label[0]!, ...onTile(st.id) } as never).svg}></span>
+        </a>
+      ))}
+    </nav>
+  </div>
+
+  <script>
+    import { createAvatar } from '@inlaylab/opaline'
+    import { STYLES, isPerson, onTile } from '../../scripts/styles'
+
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
+    const tabs = document.querySelector<HTMLElement>('.sp-use .tabs')!
+    const panes = [...document.querySelectorAll<HTMLElement>('[data-sp-pane]')]
+    tabs.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-sp-tab]')
+      if (!b) return
+      for (const x of tabs.querySelectorAll('[data-sp-tab]')) x.setAttribute('aria-selected', String(x === b))
+      for (const p of panes) p.hidden = p.dataset.spPane !== b.dataset.spTab
+      sync()
+    })
+    const copy = $('sp-copy')
+    /** The copy button always holds the sample on screen. */
+    const sync = () => (copy.dataset.copy = panes.find((p) => !p.hidden)!.textContent!)
+
+    // Pick an option value: the big face, the sample code and the playground link all take it.
+    const id = document.querySelector<HTMLElement>('[data-style]')!.dataset.style!
+    const input = $<HTMLInputElement>('sp-seed')
+    const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-opt]')]
+    const go = document.querySelector<HTMLAnchorElement>('[data-sp-go]')!
+    const base = go.getAttribute('href')!.split('?')[0]!
+    const first = input.defaultValue
+    const picked = new Map<string, string>()
+    const draw = (opts: object, size: number, instance: string) => createAvatar(STYLES[id]!, { seed: input.value, ...opts, size, instance } as never).svg
+    const paint = () => {
+      const list = [...picked]
+      for (const el of document.querySelectorAll<HTMLElement>('[data-sp-face]'))
+        el.innerHTML = draw({ ...onTile(id), ...Object.fromEntries(list) }, Number(el.dataset.size), el.dataset.spFace!)
+      for (const b of buttons) b.setAttribute('aria-pressed', String(picked.get(b.dataset.opt!) === b.dataset.val))
+      for (const el of document.querySelectorAll<HTMLElement>('[data-sp-attrs]'))
+        el.textContent = list.map(([k, v]) => (el.dataset.spAttrs === 'core' ? `, ${k}: '${v}'` : ` ${k}="${v}"`)).join('')
+      $('sp-picked').textContent = list.map(([k, v]) => `${k}: ${v}`).join(', ') || 'Nothing picked yet, so the name decides.'
+      $('sp-clear').hidden = !list.length
+      // The playground names three options its own way and has no control for ears or family.
+      const alias: Record<string, string> = { material: 'finish', ...(id === 'gradient' && { form: 'gform' }), ...(isPerson(id) && { expression: 'face' }) }
+      const q = new URLSearchParams([['style', id], ...list.map(([k, v]) => [alias[k] ?? k, v])])
+      if (input.value !== first) q.set('seed', input.value)
+      go.href = `${base}?${q}`
+      sync()
+    }
+    const setName = () => {
+      for (const b of buttons)
+        b.querySelector('[data-sp-opt]')!.innerHTML = draw({ ...JSON.parse(b.dataset.with ?? '{}'), [b.dataset.opt!]: b.dataset.val }, 64, `o${b.dataset.opt}${b.dataset.val}`)
+      paint()
+    }
+    input.addEventListener('input', setName)
+    $('sp-names').addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-name]')
+      if (!b) return
+      input.value = b.dataset.name!
+      setName()
+    })
+    for (const b of buttons)
+      b.addEventListener('click', () => {
+        const { opt, val } = b.dataset as { opt: string; val: string }
+        if (picked.get(opt) === val) picked.delete(opt)
+        else {
+          picked.set(opt, val)
+          // Some values only show with another one set: ears need the hood, a palette the palette coat.
+          for (const [k, v] of Object.entries(JSON.parse(b.dataset.with ?? '{}'))) picked.set(k, v as string)
+        }
+        paint()
+      })
+    $('sp-clear').addEventListener('click', () => {
+      picked.clear()
+      paint()
+    })
+    // A name a browser kept across a reload is drawn, not ignored.
+    if (input.value !== first) setName()
+    else sync()
+  </script>
+</Base>

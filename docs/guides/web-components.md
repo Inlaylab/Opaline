@@ -1,6 +1,6 @@
 # Opaline for Web Components: seeded avatars with no framework
 
-<img src="../assets/cover.png" alt="Opaline: seeded avatars for every framework" width="100%">
+<img src="../assets/cover.png" alt="Give every user a face: one person drawn in all eleven Opaline styles" width="100%">
 
 Most users never upload a photo. This guide shows how to give each of them their own avatar with one custom element, `<opaline-avatar>`. It works in plain HTML, a server-rendered template, a CMS or any framework.
 
@@ -10,7 +10,7 @@ You will learn how to install Opaline, add your first avatar, pick a style, add 
 
 ## 1. Why avatars need a seed
 
-<img src="../launch/images/why.png" alt="An activity feed with grey silhouettes, then the same feed with Opaline avatars" width="100%">
+<img src="../assets/why.png" alt="An activity feed with grey silhouettes, then the same feed with Opaline avatars" width="100%">
 
 The left side is what most apps ship. The right side is one attribute: `seed`.
 
@@ -52,14 +52,14 @@ With a bundler, put `import '@inlaylab/opaline-element'` in your entry file.
 
 Attributes:
 
-| Attribute | What it does                                                         |
-| --------- | -------------------------------------------------------------------- |
-| `seed`    | The string that decides the avatar. Use a stable ID or email.        |
-| `look`    | The style name: `aura`, `morph`, `gradient`, `clay`, `plush`, `pip` or `initials`.   |
-| `size`    | Width and height in pixels.                                          |
-| `src`     | A photo URL. See [photo fallback](#6-photo-fallback).                |
-| `alt`     | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech. |
-| others    | `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory` and `form`. |
+| Attribute | What it does                                                                                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `seed`    | The string that decides the avatar. Use a stable ID or email.                                                                                                                                                            |
+| `look`    | The style name: `aura`, `morph`, `gradient`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk` or `doodle`.                                                                                               |
+| `size`    | Width and height in pixels.                                                                                                                                                                                              |
+| `src`     | A photo URL. See [photo fallback](#6-photo-fallback).                                                                                                                                                                    |
+| `alt`     | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech.                                                                                                        |
+| others    | `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `animal`, `coat`, `object`, `tone`, `scheme` and Plush `material`. |
 
 Use the user ID rather than an email if people can change their email. Changing the seed changes the face.
 
@@ -67,7 +67,7 @@ Here `look` is a name, not an object, so there is nothing else to import.
 
 ## 4. Choose a style
 
-<img src="../assets/styles.png" alt="Aura, Morph, Gradient, Clay and Initials avatar styles" width="100%">
+<img src="../assets/styles.png" alt="All eleven styles on colour tiles: Gradient, Critters, Cosmos, Plush, Folk, Clay, Morph, Doodle, Pip, Aura and Initials" width="100%">
 
 ```html
 <opaline-avatar seed="ada@inlay.dev" look="aura"></opaline-avatar>
@@ -77,35 +77,45 @@ Here `look` is a name, not an object, so there is nothing else to import.
 <opaline-avatar seed="ada@inlay.dev" look="initials"></opaline-avatar>
 ```
 
-| Style    | Looks like                                    |
-| -------- | --------------------------------------------- |
-| Aura     | A glowing orb of blended color                |
-| Morph    | An organic blob with a face                   |
-| Gradient | Smooth shapes with expressive faces           |
-| Clay     | Small characters with jelly or hood bodies    |
-| Plush    | Gummy critters with a seeded accessory         |
-| Pip      | Geometric shapes with two pill eyes           |
-| Initials | Letters from the seed on a seeded tile        |
+| Style    | Looks like                                 |
+| -------- | ------------------------------------------ |
+| Aura     | A glowing orb of blended color             |
+| Morph    | An organic blob with a face                |
+| Gradient | Smooth shapes with expressive faces        |
+| Clay     | Small characters with jelly or hood bodies |
+| Plush    | Gummy critters with a seeded accessory     |
+| Pip      | Geometric shapes with two pill eyes        |
+| Initials | Letters from the seed on a seeded tile     |
+| Critters | Soft vinyl-toy animals, nineteen of them   |
+| Cosmos   | Glowing pastel space objects               |
+| Folk     | Human-like people with personality faces   |
+| Doodle   | Face-only line drawings                    |
 
 ## 5. Customize Clay and Initials
 
 ### Clay finishes, bodies and ears
 
-<img src="../assets/finishes.png" alt="Clay avatars in flat, soft and gloss finishes" width="100%">
+<img src="../assets/finishes.png" alt="Clay avatars in flat, soft, gloss and gummy finishes" width="100%">
 
 ```html
-<opaline-avatar seed="ada@inlay.dev" look="clay" body="hood" ears="bunny" finish="gloss"></opaline-avatar>
+<opaline-avatar
+  seed="ada@inlay.dev"
+  look="clay"
+  body="hood"
+  ears="bunny"
+  finish="gloss"
+></opaline-avatar>
 ```
 
-- `body`: `jelly` or `hood`
-- `ears`: `cat`, `bear` or `bunny` (hood only)
-- `finish`: `flat`, `soft` or `gloss`
+- `body`: `jelly`, `hood` or `ghost`
+- `ears`: `cat`, `bear`, `bunny`, `fox` or `mouse` (hood only)
+- `finish`: `flat`, `soft`, `gloss` or `gummy`
 
 Any attribute you set fixes that part. The seed fills in everything else.
 
 ### Initials and shapes
 
-<img src="../launch/images/new-in-1-1.png" alt="Initials, avatar groups and PNG export, new in 1.1" width="100%">
+<img src="../assets/new-in-1-1.png" alt="Initials, avatar groups and PNG export" width="100%">
 
 ```html
 <opaline-avatar seed="ada.lovelace@inlay.dev" look="initials" shape="squircle"></opaline-avatar>
@@ -114,7 +124,30 @@ Any attribute you set fixes that part. The seed fills in everything else.
 
 Letters come from the seed: `Zoë Nguyễn` gives ZN. Set `text` for your own, up to 3 characters. Every script works, and the letters clear WCAG AA (4.5:1) contrast.
 
-Every style accepts `shape`: `circle`, `squircle` or `square`.
+Every style accepts `shape`: `circle`, `squircle` or `square`. Folk and Doodle also take `none`, which drops their tile.
+
+### New in 1.3: Critters, Cosmos, Folk, Doodle and status
+
+```html
+<opaline-avatar seed="ada" look="critters" animal="fox" coat="palette"></opaline-avatar>
+<opaline-avatar seed="ada" look="cosmos" object="ufo" shape="circle"></opaline-avatar>
+<opaline-avatar
+  seed="ada"
+  look="folk"
+  expression="smug"
+  scheme="sunrise"
+  shape="circle"
+></opaline-avatar>
+<opaline-avatar seed="ada" look="clay" finish="gummy" status="online" alt="Ada"></opaline-avatar>
+```
+
+- **Critters**: `animal` (19) and `coat` (`natural` or `palette`).
+- **Cosmos**: `object` (15) and `tone`. With `shape`, it sits on a night sky.
+- **Folk** and **Doodle**: their own `expression` (18), `mood` and `scheme` (11 colour looks).
+- **Plush**: `material` (`gummy`, `flat` or `soft`). Plush ignores `finish`.
+- **Every style**: `status` (`online`, `away`, `busy` or `offline`). With `alt`, it is read out, e.g. `Ada (online)`. The badge is not drawn below 20px.
+
+Existing avatars do not change: a seed you use in 1.2 draws the same bytes in 1.3.
 
 ## 6. Photo fallback
 
@@ -171,7 +204,7 @@ for (const user of users) {
 
 ## 10. Need the SVG itself?
 
-<img src="../launch/images/ssr.png" alt="The server and the browser render the same bytes for the same seed" width="100%">
+<img src="../assets/ssr.png" alt="The server and the browser render the same bytes for the same seed" width="100%">
 
 The element draws in the browser. If you need the avatar in server-rendered HTML, an email or a file, use the core package. The same seed gives the same bytes everywhere, in every 1.x release.
 
@@ -194,12 +227,12 @@ const blob = await toPng(createAvatar(clay, { seed: 'ada@inlay.dev' }), { size: 
 
 ## Troubleshooting
 
-| Problem | Fix |
-| ------- | --- |
-| Nothing renders | Import `@inlaylab/opaline-element` once, before the element is used. |
-| Avatar changed after a user edited their email | Seed with a stable user ID. |
-| Photo never shows | Check `src` loads in the network tab. A failed photo keeps the generated avatar on purpose. |
-| Avatar group ring looks wrong on a dark page | Set `--avatar-ring` to your page background. |
+| Problem                                        | Fix                                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Nothing renders                                | Import `@inlaylab/opaline-element` once, before the element is used.                        |
+| Avatar changed after a user edited their email | Seed with a stable user ID.                                                                 |
+| Photo never shows                              | Check `src` loads in the network tab. A failed photo keeps the generated avatar on purpose. |
+| Avatar group ring looks wrong on a dark page   | Set `--avatar-ring` to your page background.                                                |
 
 ## Next steps
 

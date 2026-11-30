@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createAvatar } from '@inlaylab/opaline'
 import { clay } from '@inlaylab/opaline/clay'
+import { gradient } from '@inlaylab/opaline/gradient'
 import { initials } from '@inlaylab/opaline/initials'
 import { morph } from '@inlaylab/opaline/morph'
 import { chromium, type Browser, type BrowserContextOptions } from 'playwright'
@@ -119,7 +120,7 @@ test('every style offers every shape', async () => {
   await page.goto(PG)
   await pick(page, 'style', 'morph')
   expect(await page.locator('#pg-shape-field').isVisible()).toBe(true)
-  expect(await page.locator('#pg-shape-field label').allTextContents()).toEqual([
+  expect(await page.locator('#pg-shape-field label:visible').allTextContents()).toEqual([
     'None',
     'circle',
     'squircle',
@@ -132,6 +133,10 @@ test('every style offers every shape', async () => {
   )
   await pick(page, 'style', 'aura')
   expect(await page.locator('#pg-shape-default').textContent()).toBe('Circle')
+  // Folk and Doodle sit on a square tile by default and can drop it.
+  await pick(page, 'style', 'folk')
+  expect(await page.locator('#pg-shape-default').textContent()).toBe('Square')
+  expect(await page.locator('#pg-shape-none').isVisible()).toBe(true)
 })
 
 test('user input is escaped, never rendered as markup', async () => {
@@ -149,6 +154,7 @@ test('copy puts the snippet on the clipboard', async () => {
   const page = await ctx.newPage()
   await page.goto(PG)
   await page.fill('#pg-seed', 'copy-me')
+  await page.click('#pg-panel-code')
   await page.click('#pg-copy')
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('copy-me')
   await ctx.close()
@@ -159,6 +165,7 @@ test('every snippet carries the exact seed, even with quotes, backslashes and br
   await page.goto(PG)
   const seed = 'a"b\\c{x}{{y}}<i>'
   await page.fill('#pg-seed', seed)
+  await page.click('#pg-panel-code')
   for (const tab of ['core', 'element', 'react', 'vue', 'svelte', 'angular']) {
     await page.click(`[data-tab="${tab}"]`)
     const code = (await page.locator('#pg-code').textContent())!
@@ -194,10 +201,11 @@ test('every snippet carries the exact seed, even with quotes, backslashes and br
 test('the Angular snippet separates component code from the template', async () => {
   const page = await newPage()
   await page.goto(PG)
+  await page.click('#pg-panel-code')
   await page.click('[data-tab="angular"]')
   const code = (await page.locator('#pg-code').textContent())!
   expect(code).toContain('imports: [OpalineAvatar]')
-  expect(code).toMatch(/protected readonly morph = morph/)
+  expect(code).toMatch(/protected readonly gradient = gradient/)
   expect(code).toMatch(/template: `\s*<op-avatar/)
 })
 
@@ -224,22 +232,33 @@ test('style-specific controls hide for other styles', async () => {
   expect(await page.locator('#pg-expression-field').isVisible()).toBe(false)
   await pick(page, 'style', 'plush')
   expect(await page.locator('#pg-accessory-field').isVisible()).toBe(true)
-  expect(await page.locator('#pg-finish-field').isVisible()).toBe(false)
+  // 1.3: Plush takes gummy (its default), flat or soft.
+  expect(await page.locator('#pg-finish-field').isVisible()).toBe(true)
   expect(await page.locator('#pg-expression-field').isVisible()).toBe(true)
   await pick(page, 'style', 'pip')
   expect(await page.locator('#pg-form-field').isVisible()).toBe(true)
   expect(await page.locator('#pg-accessory-field').isVisible()).toBe(false)
   expect(await page.locator('#pg-finish-field').isVisible()).toBe(true)
   expect(await page.locator('#pg-expression-field').isVisible()).toBe(false)
+  await pick(page, 'style', 'critters')
+  expect(await page.locator('#pg-animal-field').isVisible()).toBe(true)
+  expect(await page.locator('#pg-object-field').isVisible()).toBe(false)
+  await pick(page, 'style', 'cosmos')
+  expect(await page.locator('#pg-object-field').isVisible()).toBe(true)
+  expect(await page.locator('#pg-finish-field').isVisible()).toBe(false)
+  await pick(page, 'style', 'doodle')
+  expect(await page.locator('#pg-scheme-field').isVisible()).toBe(true)
+  expect(await page.locator('#pg-face-field').isVisible()).toBe(true)
+  expect(await page.locator('#pg-expression-field').isVisible()).toBe(false)
 })
 
 test('plush and pip options reach the link and the code', async () => {
   const page = await newPage()
   await page.goto(`${PG}?seed=ada&style=plush&accessory=beret`)
-  expect(await page.locator('#pg-accessory').inputValue()).toBe('beret')
+  expect(await picked(page, 'accessory')).toBe('beret')
   expect(await page.locator('#pg-code').textContent()).toContain('"accessory": "beret"')
   await page.goto(`${PG}?seed=ada&style=pip&form=heart`)
-  expect(await page.locator('#pg-form').inputValue()).toBe('heart')
+  expect(await picked(page, 'form')).toBe('heart')
   expect(await page.locator('#pg-code').textContent()).toContain('"form": "heart"')
 })
 
@@ -267,6 +286,114 @@ test('no horizontal scroll at phone width', () => expectNoHorizontalScroll(''))
 test('no horizontal scroll on the playground at phone width', () =>
   expectNoHorizontalScroll('playground/'))
 test('no horizontal scroll on the docs at phone width', () => expectNoHorizontalScroll('docs/'))
+test('no horizontal scroll on the styles at phone width', () => expectNoHorizontalScroll('styles/'))
+test('no horizontal scroll on the changelog at phone width', () =>
+  expectNoHorizontalScroll('changelog/'))
+
+test('the styles page shows every style and follows the typed name', async () => {
+  const page = await newPage()
+  await page.goto(`${URL_}styles/`)
+  expect(await page.locator('[data-style-card]').count()).toBe(11)
+  await page.fill('#styles-seed', 'Grace Hopper')
+  const drawn = await page.locator('[data-styles-face="gradient"] svg').evaluate((e) => e.outerHTML)
+  const expected = createAvatar(gradient, {
+    seed: 'Grace Hopper',
+    size: 120,
+    instance: 'igradient',
+  }).svg
+  const serialized = await page.evaluate((s) => {
+    const t = document.createElement('template')
+    t.innerHTML = s
+    return t.innerHTML
+  }, expected)
+  expect(strip(drawn)).toBe(strip(serialized))
+  // The filter keeps one kind and can bring all of them back.
+  const tiles = page.locator('[data-style-card]:visible')
+  await page.locator('#style-filter label', { hasText: 'People' }).click()
+  await expect.poll(() => tiles.count()).toBe(2)
+  await page.locator('#style-filter label', { hasText: 'All' }).click()
+  await expect.poll(() => tiles.count()).toBe(11)
+  await page.click('[data-style-card="critters"]')
+  await page.waitForURL(/\/styles\/critters\/$/)
+})
+
+test('a picked option value changes the face, the code and the playground link', async () => {
+  const page = await newPage()
+  await page.goto(`${URL_}styles/critters/`)
+  const face = page.locator('[data-sp-face="h"]')
+  const before = await face.innerHTML()
+  await page.click('[data-opt="animal"][data-val="fox"]')
+  expect(await face.innerHTML()).not.toBe(before)
+  expect(await page.locator('[data-sp-pane="react"]').textContent()).toContain('animal="fox"')
+  expect(await page.locator('[data-sp-pane="core"]').textContent()).toContain("animal: 'fox'")
+  // A palette shows only on the palette coat, so picking one sets the coat too.
+  await page.click('[data-opt="palette"][data-val="warm"]')
+  expect(await page.getAttribute('[data-opt="coat"][data-val="palette"]', 'aria-pressed')).toBe(
+    'true',
+  )
+  await page.click('#sp-clear')
+  expect(await page.locator('[data-opt][aria-pressed="true"]').count()).toBe(0)
+  await page.click('[data-opt="animal"][data-val="fox"]')
+  await page.click('[data-opt="palette"][data-val="warm"]')
+  await page.click('[data-name="Frances"]')
+  expect(await page.inputValue('#sp-seed')).toBe('Frances')
+  await page.click('.sp-actions a')
+  await page.waitForURL(/\/playground\//)
+  expect(await page.inputValue('#pg-seed')).toBe('Frances')
+  expect(await picked(page, 'animal')).toBe('fox')
+  expect(await picked(page, 'palette')).toBe('warm')
+})
+
+test('options with another name in the playground still arrive', async () => {
+  const page = await newPage()
+  for (const [style, opt, val, control] of [
+    ['gradient', 'form', 'leaf', 'gform'],
+    ['folk', 'expression', 'smug', 'face'],
+    ['plush', 'material', 'flat', 'finish'],
+  ] as const) {
+    await page.goto(`${URL_}styles/${style}/`)
+    await page.click(`[data-opt="${opt}"][data-val="${val}"]`)
+    await page.click('.sp-actions a')
+    await page.waitForURL(/\/playground\//)
+    expect(await picked(page, control), style).toBe(val)
+  }
+})
+
+test('each style page draws every value of its options', async () => {
+  const page = await newPage()
+  await page.goto(`${URL_}styles/critters/`)
+  expect(await page.locator('.sp-row').first().locator('figure').count()).toBe(19)
+  expect(await page.locator('.sp-seeds figure').count()).toBe(12)
+  expect(await page.locator('.sp-preset').count()).toBeGreaterThan(5)
+  expect(await page.getAttribute('.sp-actions a', 'href')).toContain('style=critters')
+})
+
+test('the changelog lists every release, newest first, with its notes', async () => {
+  const page = await newPage()
+  await page.goto(`${URL_}changelog/`)
+  const versions = await page.locator('.release-version').allTextContents()
+  expect(versions[0]).toBe('1.3.0')
+  expect(versions).toContain('0.1.0')
+  expect(await page.locator('#v1-3-0 .release-group li').count()).toBeGreaterThan(5)
+  expect(await page.locator('#v1-3-0 .release-faces opaline-avatar').count()).toBe(4)
+  // The full notes sit behind a disclosure and keep the original text.
+  await page.click('#v1-3-0 .release-full summary')
+  expect(await page.locator('#v1-3-0 .release-body').textContent()).toContain('critters')
+  // No raw markdown left in the text.
+  expect(await page.locator('.releases').textContent()).not.toMatch(/\*\*|`/)
+})
+
+test('the phone menu opens, lists every page and closes on Escape', async () => {
+  const page = await newPage({ viewport: { width: 390, height: 800 } })
+  await page.goto(URL_)
+  expect(await page.locator('.nav').isVisible()).toBe(false)
+  await page.click('.menu summary')
+  expect(await page.locator('.menu-panel a').allTextContents()).toEqual(
+    expect.arrayContaining(['Playground', 'Styles', 'Docs', 'Changelog', 'Compare']),
+  )
+  await page.keyboard.press('Escape')
+  expect(await page.locator('.menu-panel').isVisible()).toBe(false)
+})
 
 test('built HTML only references assets under the Pages base', () => {
   // Windows lists nested files with backslashes; compare with forward slashes on every OS.
@@ -316,7 +443,7 @@ test('the address bar follows the controls, and Share copies it', async () => {
 test('unknown link values are ignored', async () => {
   const page = await newPage()
   await page.goto(`${PG}?style=constructor&size=99999&palette=%3Cb%3E`)
-  expect(await picked(page, 'style')).toBe('morph')
+  expect(await picked(page, 'style')).toBe('gradient')
   expect(await page.inputValue('#pg-size')).toBe('64')
   expect(await picked(page, 'palette')).toBe('')
 })
@@ -334,15 +461,6 @@ test('PNG downloads a real PNG at the chosen size', async () => {
   expect([...bytes.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10])
   // Width and height sit in the IHDR chunk, right after the signature.
   expect([bytes.readUInt32BE(16), bytes.readUInt32BE(20)]).toEqual([128, 128])
-})
-
-test('the demos render avatars and groups with +N chips', async () => {
-  const page = await newPage()
-  await page.goto(URL_)
-  const demos = page.locator('#demos')
-  expect(await demos.locator('opaline-avatar svg').count()).toBeGreaterThan(10)
-  expect(await demos.locator('[data-opaline-more]').allTextContents()).toEqual(['+5', '+3', '+2'])
-  expect(await demos.locator('.admin-table tbody tr').count()).toBe(4)
 })
 
 test('the compare page lists all three libraries and links home', async () => {
@@ -402,22 +520,6 @@ test('every page links the favicon, and it is a real ICO', async () => {
   expect(res.ok).toBe(true)
 })
 
-test('the demo filter shows one category at a time', async () => {
-  const page = await newPage()
-  await page.goto(URL_)
-  const shown = () => page.locator('.demos > .demo:visible')
-  const all = await shown().count()
-  expect(all).toBe(10)
-  await page.click('#demo-filter [data-cat="Messaging"]')
-  expect(await shown().count()).toBe(2)
-  for (const cat of await shown().evaluateAll((els) =>
-    els.map((e) => (e as HTMLElement).dataset.cat),
-  ))
-    expect(cat).toBe('Messaging')
-  await page.click('#demo-filter [data-cat="All"]')
-  expect(await shown().count()).toBe(all)
-})
-
 test('the hero hands its seed to the playground', async () => {
   const page = await newPage()
   await page.goto(URL_)
@@ -427,39 +529,145 @@ test('the hero hands its seed to the playground', async () => {
   expect(await page.inputValue('#pg-seed')).toBe('Zoë N')
 })
 
-test('the spotlight chips dress the plush and shape the pip, big avatar and crew alike', async () => {
+test('the style row re-skins the hero, and the hue follows the name', async () => {
   const page = await newPage()
   await page.goto(URL_)
-  await page.click('[data-feature="plush"] [data-value="beret"]')
-  const plush = page.locator('[data-feature="plush"] opaline-avatar')
-  expect(await plush.count()).toBe(7)
-  for (const a of await plush.all()) expect(await a.getAttribute('accessory')).toBe('beret')
-  await page.click('[data-feature="pip"] [data-value="heart"]')
-  for (const a of await page.locator('[data-feature="pip"] opaline-avatar').all())
-    expect(await a.getAttribute('form')).toBe('heart')
-  // Seeded takes the option off again.
-  await page.click('[data-feature="plush"] [data-value=""]')
-  expect(await plush.first().getAttribute('accessory')).toBeNull()
-})
-
-test('the style family follows the hero seed with one hue across all seven', async () => {
-  const page = await newPage()
-  await page.goto(URL_)
+  expect(await page.locator('[data-hero]').count()).toBe(11)
+  await page.click('[data-hero="critters"]')
+  expect(await page.textContent('#hero-caption')).toContain('Critters')
+  expect(await page.getAttribute('#hero-customize', 'href')).toContain('style=critters')
   await page.fill('#hero-seed', 'Grace Hopper')
-  expect(await page.textContent('#family-name')).toBe('Grace Hopper')
-  expect(
-    await page
-      .locator('[data-feature="plush"] [data-feature-face] opaline-avatar')
-      .getAttribute('seed'),
-  ).toBe('Grace Hopper')
-  const fills = await page
-    .locator('.family-tile svg')
-    .evaluateAll((svgs) => svgs.map((s) => /--avatar-c1, (#[0-9a-f]{6})/.exec(s.outerHTML)?.[1]))
-  expect(fills).toHaveLength(7)
-  expect(new Set(fills).size).toBe(1)
+  const hue = createAvatar(gradient, { seed: 'Grace Hopper' }).toJSON().hue
+  expect(await page.textContent('#hero-caption')).toContain(`hue ${hue}°`)
 })
 
-test('the stats show their final numbers in the HTML, before any script runs', async () => {
-  const html = readFileSync(new URL('./dist/index.html', import.meta.url), 'utf8')
-  for (const n of ['100,000', '52,000+', '7', '0']) expect(html).toContain(`>${n}</span>`)
+test('the hero swaps a picked style into the centre, by mouse and by keyboard', async () => {
+  const page = await newPage({ reducedMotion: 'reduce' })
+  await page.goto(URL_)
+  const slot = (id: string) => page.getAttribute(`[data-hero="${id}"]`, 'data-slot')
+  const home = await slot('folk')
+  await page.click('[data-hero="folk"]')
+  expect(await slot('folk')).toBe('0')
+  expect(await slot('gradient')).toBe(home)
+  await page.keyboard.press('ArrowRight')
+  expect(await slot('clay')).toBe('0')
+  expect(await page.locator('[data-slot="0"]').count()).toBe(1)
+  expect(await page.textContent('#hero-caption')).toContain('Clay')
 })
+
+test('one switch re-skins every product screen, and Mixed brings them back', async () => {
+  const page = await newPage()
+  await page.goto(URL_)
+  const looks = () =>
+    page
+      .locator('.demos opaline-avatar')
+      .evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('look')))])
+  const mixed = await looks()
+  expect(mixed.length).toBeGreaterThan(3)
+  await page.locator('#skin label', { hasText: 'Folk' }).click()
+  expect(await looks()).toEqual(['folk'])
+  await page.locator('#skin label', { hasText: 'Mixed' }).click()
+  expect(await looks()).toEqual(mixed)
+})
+
+test('the live parts on the home page respond', async () => {
+  const page = await newPage()
+  await page.goto(URL_)
+  await page.fill('#live-range', '3')
+  expect(await page.textContent('#live-group [data-opaline-more]')).toBe('+7')
+  await page.locator('.h-col label', { hasText: 'busy' }).click()
+  expect(await page.getAttribute('#live-status', 'status')).toBe('busy')
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#live-png')])
+  expect(download.suggestedFilename()).toBe('kofi.png')
+  const state = () =>
+    page
+      .locator('.marquee-track')
+      .first()
+      .evaluate((e) => getComputedStyle(e).animationPlayState)
+  expect(await state()).toBe('running')
+  await page.click('#marquee-toggle')
+  await page.mouse.move(0, 0)
+  expect(await state()).toBe('paused')
+})
+
+/** Every hue a name can give must keep text readable, in both themes. */
+test('text on the colour clears 4.5:1 at every hue', async () => {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    const page = await newPage({ colorScheme, reducedMotion: 'reduce' })
+    await page.goto(`${URL_}changelog/`)
+    const bad = await page.evaluate(() => {
+      const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+      const lum = (color: string) => {
+        ctx.fillStyle = color
+        ctx.fillRect(0, 0, 1, 1)
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => {
+          const c = v / 255
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+        })
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+      }
+      const ratio = (a: string, b: string) => {
+        const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m)
+        return (x! + 0.05) / (y! + 0.05)
+      }
+      const css = (sel: string, prop: 'color' | 'backgroundColor') =>
+        getComputedStyle(document.querySelector(sel)!)[prop]
+      const probe = document.body.appendChild(document.createElement('p'))
+      const token = (name: string) => {
+        probe.style.color = `var(${name})`
+        return getComputedStyle(probe).color
+      }
+      const tile = document.querySelector<HTMLElement>('.release-faces a')!
+      const out: string[] = []
+      for (let hue = 0; hue < 360; hue += 5) {
+        document.documentElement.style.setProperty('--hue', String(hue))
+        tile.style.setProperty('--t', String(hue))
+        const field = css('.field', 'backgroundColor')
+        const pairs: [string, string, string][] = [
+          ['heading', css('.field h1', 'color'), field],
+          ['lede', css('.field p', 'color'), field],
+          ['button', css('.btn.primary', 'color'), css('.btn.primary', 'backgroundColor')],
+          ['tile', css('.release-faces a', 'color'), css('.release-faces a', 'backgroundColor')],
+          ...['--background', '--soft', '--muted', '--accent-soft'].map(
+            (bg) => [`accent on ${bg}`, token('--accent'), token(bg)] as [string, string, string],
+          ),
+        ]
+        for (const [name, a, b] of pairs)
+          if (ratio(a, b) < 4.5) out.push(`${name} at ${hue}: ${ratio(a, b).toFixed(2)}`)
+      }
+      return out
+    })
+    expect(bad, colorScheme).toEqual([])
+    await page.context().close()
+  }
+})
+
+test('the home proof shows the same checksum from the build and from the browser', async () => {
+  const page = await newPage()
+  await page.goto(URL_)
+  expect(await page.locator('.plate figure').count()).toBe(24)
+  const panes = page.locator('.h-proof-panes code')
+  // The browser pane is measured live: wait until the hash has replaced the build-time text.
+  await page.waitForFunction(
+    () => document.getElementById('proof-sum')?.dataset.measured === 'true',
+  )
+  expect(await panes.nth(1).textContent()).toBe(await panes.nth(0).textContent())
+})
+
+test('each framework has its own guide page, and search finds it', async () => {
+  const page = await newPage()
+  await page.goto(`${URL_}docs/`)
+  await page.fill('#docs-search', 'svelte')
+  await page.locator('#docs-results a').first().click()
+  await page.waitForURL(/\/docs\/svelte\/$/)
+  expect(await page.textContent('.prose h1')).toContain('Svelte')
+  // Repo screenshots are dropped from the site copy of the guide.
+  expect(await page.locator('.prose img').count()).toBe(0)
+})
+
+test('no horizontal scroll on a style page and a guide at phone width', async () => {
+  await expectNoHorizontalScroll('styles/gradient/')
+  await expectNoHorizontalScroll('docs/react/')
+})
+test('no horizontal scroll on a style page with long option rows at phone width', () =>
+  expectNoHorizontalScroll('styles/folk/'))
