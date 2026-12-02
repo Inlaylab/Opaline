@@ -4,7 +4,7 @@ import { createAvatar } from '@inlaylab/opaline'
 import { gradient } from '@inlaylab/opaline/gradient'
 import Base from '../layouts/Base.astro'
 import { FRAMEWORK_PAGES } from '../data/docs'
-import { STYLE_INFO } from '../data/styles'
+import { ROW, STYLE_INFO } from '../data/styles'
 import { STYLES, inCrowd } from '../scripts/styles'
 import { siteHue } from '../scripts/hue'
 import Demos from '../components/Demos.astro'
@@ -13,9 +13,8 @@ import StyleTile from '../components/StyleTile.astro'
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 const SEED = 'Starfire'
 const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
-// Gradient leads: it is the style the site opens on, here and in the playground. Slot 0 is the centre.
-const ROW = ['gradient', 'critters', 'cosmos', 'plush', 'folk', 'clay', 'morph', 'doodle', 'pip', 'aura', 'initials']
-const TILE_SEEDS = ['Ada', 'Kofi', 'Hana', 'Mateo', 'Priya', 'Lena', 'Grace', 'Ravi', 'Ines', 'Maya', 'Olu']
+// The ring and the wall follow ROW, where Gradient leads. Slot 0 is the centre.
+const TILE_SEEDS = ['Ada', 'Kofi', 'Hana', 'Mateo', 'Priya', 'Lena', 'Grace', 'Ravi', 'Ines', 'Maya', 'Olu', 'Aiko', 'Søren', 'Zoë', 'Linus']
 // One name each, the way an app would pass them, in hue order so the wall reads as a spectrum.
 const PLATE = ['ada', 'grace', 'linus', 'margaret', 'alan', 'katherine', 'edsger', 'barbara', 'ken', 'dennis', 'radia', 'frances', 'tim', 'vint', 'hedy', 'john', 'annie', 'claude', 'donald', 'sophie', 'yukihiro', 'guido', 'brendan', 'rasmus']
   .map((seed) => {
@@ -79,7 +78,7 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
 
   <section class="sec" aria-labelledby="h-styles-title">
     <div class="wrap">
-      <h2 class="big" id="h-styles-title">Eleven styles, one import each.</h2>
+      <h2 class="big" id="h-styles-title">Fifteen styles, one import each.</h2>
       <div class="st-cards" id="style-wall">
         {ROW.map((id, i) => <StyleTile info={INFO[id]!} seed={TILE_SEEDS[i]!} instance={`w${id}`} />)}
       </div>
@@ -211,7 +210,7 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
         const id = el.dataset.chipFace!
         el.innerHTML = createAvatar(STYLES[id] as Style<any>, { seed, size: 232, instance: `c${id}`, ...inCrowd(id) }).svg
       }
-      // Critters and Cosmos keep their own colours, so the shared hue comes from Gradient.
+      // Critters, Cosmos, Moji and Inkwell keep their own colours, so the shared hue comes from Gradient.
       const hue = createAvatar(STYLES.gradient as Style<any>, { seed }).toJSON().hue as number
       document.documentElement.style.setProperty('--hue', String(siteHue(hue)))
       caption.textContent = `${label(look).textContent!.trim()}, hue ${hue}°. Pick another style around the face.`

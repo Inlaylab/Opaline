@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { createAvatar, type Style } from '../src/index.ts'
+import { createAvatar, hexToOklch, type Style } from '../src/index.ts'
 import { EXPRESSIONS, JOLLY } from '../src/parts/face.ts'
 import { bbox, outline } from '../src/parts/finish.ts'
 import { PERSONA } from '../src/parts/persona.ts'
@@ -321,5 +321,45 @@ describe('status', () => {
       createAvatar(morph, { seed: 'a' }).svg,
     )
     expect(createAvatar(morph, { seed: 'a', status: 'busy' }).svg).toContain('aria-hidden="true"')
+  })
+})
+
+describe('respect: nothing given at random marks a faith or community', () => {
+  test('no seed is given the pig, and the name still works', () => {
+    for (const seed of seeds(2000)) expect(json(critters, { seed }).animal).not.toBe('pig')
+    expect(json(critters, { seed: 'a', animal: 'pig' }).animal).toBe('pig')
+  })
+  test('folk draws no headwear', () => {
+    const hair = new Set(seeds(2000).map((seed) => json(folk, { seed }).hair))
+    expect(hair).toContain('shag')
+    expect(hair).not.toContain('scarf')
+  })
+  test('the crescent has no star beside it', () => {
+    // A twinkle is a path of curves alone; the crescent body is the only path, and it has arcs.
+    for (const seed of seeds(20)) {
+      const { svg } = createAvatar(cosmos, { seed, object: 'crescent', face: false })
+      const paths = [...svg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]!)
+      expect(paths.filter((d) => !d.includes('A'))).toEqual([])
+    }
+  })
+  test('the folk moustache stays above the mouth', () => {
+    const seed = seeds(500).find((s) => json(folk, { seed: s }).facial === 'moustache')!
+    const { svg } = createAvatar(folk, { seed, scheme: 'natural' })
+    // Two open strokes, never one filled shape that reads as a lip.
+    expect(svg).toContain('M48.8 55.4Q45.4 54.2 42 56.6M51.2 55.4Q54.6 54.2 58 56.6')
+    expect(svg).not.toContain('M41.5 56Q45.5 52.4')
+  })
+  test('a folk beard or moustache on dark skin is never pale', () => {
+    let seen = 0
+    for (const seed of seeds(3000)) {
+      if (json(folk, { seed }).facial === 'none') continue
+      const { svg } = createAvatar(folk, { seed, scheme: 'natural' })
+      // Darker skin is drawn in the near-black ink.
+      if (!svg.includes('#0b080c')) continue
+      seen++
+      const beard = /d="M27 52C28 66[^"]*" fill="(#[0-9a-f]{6})"/.exec(svg)?.[1]
+      if (beard) expect(hexToOklch(beard).l).toBeLessThan(0.5)
+    }
+    expect(seen).toBeGreaterThan(50)
   })
 })

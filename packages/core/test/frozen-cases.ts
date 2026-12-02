@@ -10,6 +10,10 @@ import { initials } from '../src/styles/initials.ts'
 import { morph } from '../src/styles/morph.ts'
 import { pip } from '../src/styles/pip.ts'
 import { plush } from '../src/styles/plush.ts'
+import { moji } from '../src/styles/moji.ts'
+import { inkwell } from '../src/styles/inkwell.ts'
+import { isometric } from '../src/styles/isometric.ts'
+import { contour } from '../src/styles/contour.ts'
 
 /** 100 seeds in the shapes real apps pass: emails, names, IDs, numbers, unicode. */
 export const FROZEN_SEEDS: readonly string[] = Array.from({ length: 100 }, (_, i) =>
@@ -136,4 +140,57 @@ export const FROZEN_13: readonly (readonly [string, Style<any>, readonly object[
     ],
   ],
   ['doodle', doodle, [{}, { scheme: 'inverted' }, { shape: 'squircle' }]],
+]
+
+/** 1.4 additions, locked in `frozen-1.4.json`. */
+export const FROZEN_14: readonly (readonly [string, Style<any>, readonly object[]])[] = [
+  [
+    'moji',
+    moji,
+    [
+      {},
+      { hair: 'afro' },
+      { outfit: 'check' },
+      { expression: 'love' },
+      { shape: 'square' },
+      { shape: 'none' },
+    ],
+  ],
+  [
+    'inkwell',
+    inkwell,
+    [
+      {},
+      { prop: 'cat' },
+      { glasses: 'aviator' },
+      { mouth: 'wide' },
+      { expression: 'cool' },
+      { shape: 'none' },
+    ],
+  ],
+  [
+    'isometric',
+    isometric,
+    [
+      {},
+      { body: 'house' },
+      { topper: 'sprout' },
+      { prop: 'balloon' },
+      { palette: 'mono' },
+      { shape: 'none' },
+    ],
+  ],
+  [
+    'contour',
+    contour,
+    [
+      {},
+      { terrain: 'layers' },
+      { terrain: 'island' },
+      { terrain: 'lakes' },
+      { terrain: 'thermal' },
+      { palette: 'mono' },
+      { shape: 'circle' },
+    ],
+  ],
 ]

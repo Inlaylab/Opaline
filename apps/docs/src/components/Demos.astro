@@ -162,7 +162,7 @@ const NOTES = [
 </section>
 
 <script>
-  import { isPerson } from '../scripts/styles'
+  import { inCrowd } from '../scripts/styles'
 
   // Each avatar and group keeps the style it shipped with, so "Mixed" can bring it back.
   const els = [...document.querySelectorAll<HTMLElement>('.demos opaline-avatar-group, .demos opaline-avatar')].filter(
@@ -176,10 +176,10 @@ const NOTES = [
     els.forEach((el, i) => {
       const [look, shape] = own[i]!
       el.setAttribute('look', skin || look)
-      const s = skin ? (isPerson(skin) ? 'circle' : null) : shape
+      const s = skin ? ((inCrowd(skin) as { shape?: string }).shape ?? null) : shape
       if (s) el.setAttribute('shape', s)
       else el.removeAttribute('shape')
     })
-    codes.forEach((c, i) => (c.textContent = skin ? `look="${skin}"${isPerson(skin) ? ' shape="circle"' : ''}` : text[i]!))
+    codes.forEach((c, i) => (c.textContent = skin ? `look="${skin}"${'shape' in inCrowd(skin) ? ' shape="circle"' : ''}` : text[i]!))
   })
 </script>

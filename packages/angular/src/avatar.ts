@@ -66,6 +66,14 @@ type ImageState = 'loading' | 'loaded' | 'error'
     '[attr.object]': 'null',
     '[attr.tone]': 'null',
     '[attr.scheme]': 'null',
+    '[attr.hair]': 'null',
+    '[attr.outfit]': 'null',
+    '[attr.glasses]': 'null',
+    '[attr.mouth]': 'null',
+    '[attr.prop]': 'null',
+    '[attr.topper]': 'null',
+    '[attr.pattern]': 'null',
+    '[attr.terrain]': 'null',
     '[attr.status]': 'null',
   },
   template: `<span style="display:contents" [innerHTML]="svg()"></span>
@@ -98,12 +106,12 @@ export class OpalineAvatar {
   readonly mood = input<LookOptions['mood']>()
   readonly expression = input<LookOptions['expression']>()
   readonly backdrop = input<BlobOptions['backdrop']>()
-  /** Tile outline; Folk and Doodle also take `none`. */
+  /** Tile outline; Folk, Doodle, Moji, Inkwell and Isometric also take `none`. */
   readonly shape = input<LookOptions['shape']>()
   readonly finish = input<LookOptions['finish']>()
   /** Plush only: `gummy` (default), `flat` or `soft`. Plush ignores `finish`. */
   readonly material = input<LookOptions['material']>()
-  readonly body = input<ClayOptions['body']>()
+  readonly body = input<LookOptions['body']>()
   readonly ears = input<ClayOptions['ears']>()
   /** Initials only: letters to show instead of the ones from the seed. */
   readonly text = input<string>()
@@ -121,6 +129,20 @@ export class OpalineAvatar {
   })
   /** Folk and Doodle: the colour look. */
   readonly scheme = input<LookOptions['scheme']>()
+  /** Moji and Inkwell. */
+  readonly hair = input<LookOptions['hair']>()
+  /** Moji only. */
+  readonly outfit = input<LookOptions['outfit']>()
+  /** Inkwell only. */
+  readonly glasses = input<LookOptions['glasses']>()
+  readonly mouth = input<LookOptions['mouth']>()
+  /** Inkwell and Isometric. */
+  readonly prop = input<LookOptions['prop']>()
+  /** Isometric only. */
+  readonly topper = input<LookOptions['topper']>()
+  readonly pattern = input<LookOptions['pattern']>()
+  /** Contour only. */
+  readonly terrain = input<LookOptions['terrain']>()
   /** A presence badge; with `alt` it is read out too, e.g. `Ada (away)`. */
   readonly status = input<LookOptions['status']>()
 
@@ -155,6 +177,14 @@ export class OpalineAvatar {
       object: this.object(),
       tone: this.tone(),
       scheme: this.scheme(),
+      hair: this.hair(),
+      outfit: this.outfit(),
+      glasses: this.glasses(),
+      mouth: this.mouth(),
+      prop: this.prop(),
+      topper: this.topper(),
+      pattern: this.pattern(),
+      terrain: this.terrain(),
       status: this.status(),
     } as never).svg
     // Safe: the core escapes every input that reaches the SVG, and the default sanitizer strips SVG.

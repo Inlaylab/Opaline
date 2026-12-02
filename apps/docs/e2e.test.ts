@@ -5,6 +5,11 @@ import { createAvatar } from '@inlaylab/opaline'
 import { clay } from '@inlaylab/opaline/clay'
 import { gradient } from '@inlaylab/opaline/gradient'
 import { initials } from '@inlaylab/opaline/initials'
+import { moji } from '@inlaylab/opaline/moji'
+import { inkwell } from '@inlaylab/opaline/inkwell'
+import { isometric } from '@inlaylab/opaline/isometric'
+import { contour } from '@inlaylab/opaline/contour'
+import { RANGES, ROW, STYLE_INFO } from './src/data/styles'
 import { morph } from '@inlaylab/opaline/morph'
 import { chromium, type Browser, type BrowserContextOptions } from 'playwright'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -137,6 +142,58 @@ test('every style offers every shape', async () => {
   await pick(page, 'style', 'folk')
   expect(await page.locator('#pg-shape-default').textContent()).toBe('Square')
   expect(await page.locator('#pg-shape-none').isVisible()).toBe(true)
+})
+
+test('the playground draws every 1.4 style with its options', async () => {
+  const page = await newPage()
+  for (const [style, id, group, option, value] of [
+    [moji, 'moji', 'mhair', 'hair', 'cap'],
+    [moji, 'moji', 'outfit', 'outfit', 'polka'],
+    [inkwell, 'inkwell', 'iprop', 'prop', 'mug'],
+    [inkwell, 'inkwell', 'glasses', 'glasses', 'round'],
+    [isometric, 'isometric', 'topper', 'topper', 'bow'],
+    [isometric, 'isometric', 'ibody', 'body', 'house'],
+    [contour, 'contour', 'terrain', 'terrain', 'lakes'],
+  ] as const) {
+    await page.goto(`${PG}?seed=ada&style=${id}`)
+    await pick(page, group, value)
+    await previewMatches(
+      page,
+      createAvatar(style as never, { seed: 'ada', [option]: value, size: 176 } as never).svg,
+    )
+    expect(await page.locator('#pg-code').textContent()).toContain(`"${option}": "${value}"`)
+    // The link holds the value, and opening it brings the value back.
+    const url = page.url()
+    expect(url).toContain(`${group}=${value}`)
+    await page.goto(url)
+    expect(await picked(page, group)).toBe(value)
+    expect(await page.textContent('#pg-caption')).not.toContain('undefined')
+    expect(
+      await page.evaluate(() => document.documentElement.style.getPropertyValue('--hue')),
+    ).toMatch(/^\d/)
+  }
+})
+
+test('a 1.4 style hides the controls it does not read', async () => {
+  const page = await newPage()
+  await page.goto(`${PG}?style=contour`)
+  for (const f of ['finish', 'expression', 'face', 'mhair', 'scheme'])
+    expect(await page.locator(`#pg-${f}-field`).isVisible(), f).toBe(false)
+  await pick(page, 'style', 'moji')
+  expect(await page.locator('#pg-cast-field').isVisible()).toBe(true)
+  expect(await page.locator('#pg-palette-field').isVisible()).toBe(false)
+  expect(await page.locator('#pg-shape-default').textContent()).toBe('Circle')
+})
+
+test('each 1.4 style page draws every value of what it is known for', async () => {
+  const page = await newPage()
+  for (const id of ['moji', 'inkwell', 'isometric', 'contour']) {
+    await page.goto(`${URL_}styles/${id}/`)
+    const { option, values } = RANGES[id]!
+    expect(await page.locator(`[data-opt="${option}"]`).count()).toBe(values.length)
+    expect(await page.locator(`[data-opt="${option}"] svg`).count()).toBe(values.length)
+    expect(await page.content()).not.toContain('NaN')
+  }
 })
 
 test('user input is escaped, never rendered as markup', async () => {
@@ -293,7 +350,7 @@ test('no horizontal scroll on the changelog at phone width', () =>
 test('the styles page shows every style and follows the typed name', async () => {
   const page = await newPage()
   await page.goto(`${URL_}styles/`)
-  expect(await page.locator('[data-style-card]').count()).toBe(11)
+  expect(await page.locator('[data-style-card]').count()).toBe(15)
   await page.fill('#styles-seed', 'Grace Hopper')
   const drawn = await page.locator('[data-styles-face="gradient"] svg').evaluate((e) => e.outerHTML)
   const expected = createAvatar(gradient, {
@@ -310,9 +367,9 @@ test('the styles page shows every style and follows the typed name', async () =>
   // The filter keeps one kind and can bring all of them back.
   const tiles = page.locator('[data-style-card]:visible')
   await page.locator('#style-filter label', { hasText: 'People' }).click()
-  await expect.poll(() => tiles.count()).toBe(2)
+  await expect.poll(() => tiles.count()).toBe(4)
   await page.locator('#style-filter label', { hasText: 'All' }).click()
-  await expect.poll(() => tiles.count()).toBe(11)
+  await expect.poll(() => tiles.count()).toBe(15)
   await page.click('[data-style-card="critters"]')
   await page.waitForURL(/\/styles\/critters\/$/)
 })
@@ -372,13 +429,13 @@ test('the changelog lists every release, newest first, with its notes', async ()
   const page = await newPage()
   await page.goto(`${URL_}changelog/`)
   const versions = await page.locator('.release-version').allTextContents()
-  expect(versions[0]).toBe('1.3.0')
+  expect(versions[0]).toBe('1.4.0')
   expect(versions).toContain('0.1.0')
-  expect(await page.locator('#v1-3-0 .release-group li').count()).toBeGreaterThan(5)
-  expect(await page.locator('#v1-3-0 .release-faces opaline-avatar').count()).toBe(4)
+  expect(await page.locator('#v1-4-0 .release-group li').count()).toBeGreaterThan(5)
+  expect(await page.locator('#v1-4-0 .release-faces opaline-avatar').count()).toBe(4)
   // The full notes sit behind a disclosure and keep the original text.
-  await page.click('#v1-3-0 .release-full summary')
-  expect(await page.locator('#v1-3-0 .release-body').textContent()).toContain('critters')
+  await page.click('#v1-4-0 .release-full summary')
+  expect(await page.locator('#v1-4-0 .release-body').textContent()).toContain('moji')
   // No raw markdown left in the text.
   expect(await page.locator('.releases').textContent()).not.toMatch(/\*\*|`/)
 })
@@ -532,7 +589,7 @@ test('the hero hands its seed to the playground', async () => {
 test('the style row re-skins the hero, and the hue follows the name', async () => {
   const page = await newPage()
   await page.goto(URL_)
-  expect(await page.locator('[data-hero]').count()).toBe(11)
+  expect(await page.locator('[data-hero]').count()).toBe(15)
   await page.click('[data-hero="critters"]')
   expect(await page.textContent('#hero-caption')).toContain('Critters')
   expect(await page.getAttribute('#hero-customize', 'href')).toContain('style=critters')
@@ -549,10 +606,12 @@ test('the hero swaps a picked style into the centre, by mouse and by keyboard', 
   await page.click('[data-hero="folk"]')
   expect(await slot('folk')).toBe('0')
   expect(await slot('gradient')).toBe(home)
+  // The arrow key picks the style after Folk in the ring.
+  const after = STYLE_INFO.find((s) => s.id === ROW[ROW.indexOf('folk') + 1])!
   await page.keyboard.press('ArrowRight')
-  expect(await slot('clay')).toBe('0')
+  expect(await slot(after.id)).toBe('0')
   expect(await page.locator('[data-slot="0"]').count()).toBe(1)
-  expect(await page.textContent('#hero-caption')).toContain('Clay')
+  expect(await page.textContent('#hero-caption')).toContain(after.name)
 })
 
 test('one switch re-skins every product screen, and Mixed brings them back', async () => {
@@ -669,5 +728,7 @@ test('no horizontal scroll on a style page and a guide at phone width', async ()
   await expectNoHorizontalScroll('styles/gradient/')
   await expectNoHorizontalScroll('docs/react/')
 })
-test('no horizontal scroll on a style page with long option rows at phone width', () =>
-  expectNoHorizontalScroll('styles/folk/'))
+test('no horizontal scroll on a style page with long option rows at phone width', async () => {
+  await expectNoHorizontalScroll('styles/folk/')
+  await expectNoHorizontalScroll('styles/inkwell/')
+}, 90_000)

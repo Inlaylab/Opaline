@@ -23,7 +23,7 @@ export class UserAvatar {
 }
 ```
 
-The inputs are `seed`, `look`, `size`, `src`, `alt`, `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `material`, `animal`, `coat`, `object`, `tone` and `scheme`. Works with Angular 20 to 22.
+The inputs are `seed`, `look`, `size`, `src`, `alt`, `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `material`, `animal`, `coat`, `object`, `tone`, `scheme`, and from 1.4 `hair`, `outfit`, `glasses`, `mouth`, `prop`, `topper`, `pattern` and `terrain`. `<op-avatar-group>` takes the same options and passes them to every member. Works with Angular 20 to 22.
 
 With `status` and `alt`, the avatar is read out as `Ada (away)`.
 

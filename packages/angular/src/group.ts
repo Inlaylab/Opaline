@@ -1,12 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, numberAttribute } from '@angular/core'
-import {
-  avatarGroup,
-  type Finish,
-  type GroupMember,
-  type PaletteName,
-  type Shape,
-  type Style,
-} from '@inlaylab/opaline'
+import { avatarGroup, type GroupMember, type LookOptions, type Style } from '@inlaylab/opaline'
 import { OpalineAvatar } from './avatar'
 
 /**
@@ -30,6 +23,30 @@ import { OpalineAvatar } from './avatar'
     '[attr.palette]': 'null',
     '[attr.shape]': 'null',
     '[attr.finish]': 'null',
+    '[attr.family]': 'null',
+    '[attr.face]': 'null',
+    '[attr.mood]': 'null',
+    '[attr.expression]': 'null',
+    '[attr.backdrop]': 'null',
+    '[attr.material]': 'null',
+    '[attr.body]': 'null',
+    '[attr.ears]': 'null',
+    '[attr.text]': 'null',
+    '[attr.accessory]': 'null',
+    '[attr.form]': 'null',
+    '[attr.animal]': 'null',
+    '[attr.coat]': 'null',
+    '[attr.object]': 'null',
+    '[attr.tone]': 'null',
+    '[attr.scheme]': 'null',
+    '[attr.hair]': 'null',
+    '[attr.outfit]': 'null',
+    '[attr.glasses]': 'null',
+    '[attr.mouth]': 'null',
+    '[attr.prop]': 'null',
+    '[attr.topper]': 'null',
+    '[attr.pattern]': 'null',
+    '[attr.terrain]': 'null',
   },
   template: `@for (m of g().shown; track $index) {
       <span data-opaline-member [style]="$index ? g().css.member : g().css.first">
@@ -43,6 +60,30 @@ import { OpalineAvatar } from './avatar'
           [palette]="palette()"
           [shape]="shape()"
           [finish]="finish()"
+          [family]="family()"
+          [face]="face()"
+          [mood]="mood()"
+          [expression]="expression()"
+          [backdrop]="backdrop()"
+          [material]="material()"
+          [body]="body()"
+          [ears]="ears()"
+          [text]="text()"
+          [accessory]="accessory()"
+          [form]="form()"
+          [animal]="animal()"
+          [coat]="coat()"
+          [object]="object()"
+          [tone]="tone()"
+          [scheme]="scheme()"
+          [hair]="hair()"
+          [outfit]="outfit()"
+          [glasses]="glasses()"
+          [mouth]="mouth()"
+          [prop]="prop()"
+          [topper]="topper()"
+          [pattern]="pattern()"
+          [terrain]="terrain()"
         />
       </span>
     }
@@ -68,9 +109,36 @@ export class OpalineAvatarGroup {
   readonly size = input(40, { transform: numberAttribute })
   /** Accessible name for the whole group, e.g. "Project members". */
   readonly alt = input<string>()
-  readonly palette = input<PaletteName>()
-  readonly shape = input<Shape>()
-  readonly finish = input<Finish>()
+  // Style options reach every member; a style ignores what it does not use.
+  readonly palette = input<LookOptions['palette']>()
+  readonly shape = input<LookOptions['shape']>()
+  readonly finish = input<LookOptions['finish']>()
+  readonly family = input<LookOptions['family']>()
+  readonly face = input<LookOptions['face']>()
+  readonly mood = input<LookOptions['mood']>()
+  readonly expression = input<LookOptions['expression']>()
+  readonly backdrop = input<LookOptions['backdrop']>()
+  readonly material = input<LookOptions['material']>()
+  readonly body = input<LookOptions['body']>()
+  readonly ears = input<LookOptions['ears']>()
+  readonly text = input<LookOptions['text']>()
+  readonly accessory = input<LookOptions['accessory']>()
+  readonly form = input<LookOptions['form']>()
+  readonly animal = input<LookOptions['animal']>()
+  readonly coat = input<LookOptions['coat']>()
+  readonly object = input<LookOptions['object']>()
+  readonly tone = input<LookOptions['tone'], unknown>(undefined, {
+    transform: (v: unknown) => (v == null || v === '' ? undefined : numberAttribute(v)),
+  })
+  readonly scheme = input<LookOptions['scheme']>()
+  readonly hair = input<LookOptions['hair']>()
+  readonly outfit = input<LookOptions['outfit']>()
+  readonly glasses = input<LookOptions['glasses']>()
+  readonly mouth = input<LookOptions['mouth']>()
+  readonly prop = input<LookOptions['prop']>()
+  readonly topper = input<LookOptions['topper']>()
+  readonly pattern = input<LookOptions['pattern']>()
+  readonly terrain = input<LookOptions['terrain']>()
 
   protected readonly g = computed(() =>
     avatarGroup(this.members(), { max: this.max(), size: this.size(), shape: this.shape() }),

@@ -4,19 +4,20 @@ import { KINDS, RANGES, STYLE_INFO } from '../../data/styles'
 import StyleTile from '../../components/StyleTile.astro'
 
 const SEED = 'Ada Lovelace'
-const ORDER = ['critters', 'gradient', 'plush', 'folk', 'cosmos', 'clay', 'doodle', 'morph', 'pip', 'aura', 'initials']
+// Grouped as the filter tabs are, so "All" reads tab by tab.
+const ORDER = ['folk', 'moji', 'inkwell', 'doodle', 'critters', 'plush', 'clay', 'isometric', 'gradient', 'morph', 'pip', 'cosmos', 'aura', 'contour', 'initials']
 const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
-const PLURAL: Record<string, string> = { family: 'families', body: 'bodies', accessory: 'accessories' }
+const PLURAL: Record<string, string> = { family: 'families', body: 'bodies', accessory: 'accessories', hair: 'hairstyles' }
 // What the style is known for, counted from the data: "19 animals", "14 forms".
 const count = (id: string) => `${RANGES[id]!.values.length} ${PLURAL[RANGES[id]!.option] ?? `${RANGES[id]!.option}s`}`
 ---
 
-<Base page="styles" title="Opaline styles: eleven avatar looks from one seed" description="Every Opaline avatar style, drawn for the same name: Gradient, Morph, Aura, Pip, Cosmos, Clay, Plush, Critters, Folk, Doodle and Initials.">
+<Base page="styles" title="Opaline styles: fifteen avatar looks from one seed" description="Every Opaline avatar style, drawn for the same name: Gradient, Morph, Aura, Pip, Cosmos, Contour, Clay, Plush, Critters, Isometric, Folk, Doodle, Moji, Inkwell and Initials.">
   <div class="field page-field">
     <div class="wrap page-head st-head">
       <div>
-        <h1>Eleven styles, one seed.</h1>
-        <p>Every tile draws the same name. Type another and watch all eleven change.</p>
+        <h1>Fifteen styles, one seed.</h1>
+        <p>Every tile draws the same name. Type another and watch all fifteen change.</p>
       </div>
       <label class="pill-field">
         <span>Name</span>
@@ -57,7 +58,6 @@ const count = (id: string) => `${RANGES[id]!.values.length} ${PLURAL[RANGES[id]!
     document.getElementById('style-filter')!.addEventListener('change', (e) => {
       const kind = (e.target as HTMLInputElement).value
       const show = () => {
-        wall.toggleAttribute('data-filtered', !!kind)
         for (const c of wall.querySelectorAll<HTMLElement>('[data-kind]')) c.hidden = !!kind && c.dataset.kind !== kind
       }
       // Tiles glide to their new place where the browser can; everywhere else they just move.

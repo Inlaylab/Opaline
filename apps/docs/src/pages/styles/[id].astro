@@ -1,8 +1,8 @@
 ---
 import { createAvatar } from '@inlaylab/opaline'
 import Base from '../../layouts/Base.astro'
-import { RANGES, STYLE_INFO } from '../../data/styles'
-import { STYLES, isPerson, onTile } from '../../scripts/styles'
+import { CAST_FACES, EXTRA_OPTIONS, RANGES, SCHEMES, STYLE_INFO } from '../../data/styles'
+import { STYLES, hueOf, isPerson, onTile } from '../../scripts/styles'
 import { siteHue } from '../../scripts/hue'
 import { LOOKS, LOOK_FIELDS } from '../../data/looks'
 
@@ -22,20 +22,31 @@ const draw = (opts: Record<string, string>, size: number, instance: string) =>
   createAvatar(look, { seed: SEED, ...opts, size, instance } as never).svg
 
 // Every option this style reads, each value drawn. The first row is the one it is known for.
-const NO_FINISH = ['aura', 'initials', 'cosmos', 'folk', 'doodle']
-const PERSONA = ['folk', 'doodle']
+const CAST = ['moji', 'inkwell', 'isometric']
+const NO_FINISH = ['aura', 'initials', 'cosmos', 'folk', 'doodle', ...CAST, 'contour']
+// Styles that colour each part on their own and read no palette.
+const NO_PALETTE = ['cosmos', 'moji', 'inkwell']
+// Styles that draw their own tile and can drop it with `none`, and the tile they draw when unset.
+const OWN_TILE: Record<string, string> = { folk: 'square', doodle: 'square', moji: 'circle', inkwell: 'square', isometric: 'square' }
 const range = RANGES[id]!
 const rows: { name: string; note: string; values: string[]; with?: Record<string, string> }[] = [
   { name: range.option, note: 'Seeded unless set', values: range.values },
 ]
 if (id === 'clay') rows.push({ name: 'ears', note: 'Hood body only', values: ['cat', 'bear', 'bunny', 'fox', 'mouse'], with: { body: 'hood' } })
 if (id === 'critters') rows.push({ name: 'coat', note: 'Natural unless set', values: ['natural', 'palette'] })
-if (PERSONA.includes(id)) rows.push({ name: 'scheme', note: 'Colour look', values: ['natural', 'bare', 'sepia', 'greyscale', 'duotone', 'muted', 'electric', 'inverted', 'pastel', 'bold', 'sunrise'] })
-if (range.option !== 'palette' && id !== 'cosmos')
+if (id === 'folk' || id === 'doodle') rows.push({ name: 'scheme', note: 'Colour look', values: SCHEMES })
+for (const o of EXTRA_OPTIONS[id] ?? []) rows.push({ name: o.option, note: 'Seeded unless set', values: o.values })
+if (CAST.includes(id)) rows.push({ name: 'expression', note: 'Seeded unless set', values: CAST_FACES })
+if (range.option !== 'palette' && !NO_PALETTE.includes(id))
   rows.push({ name: 'palette', note: id === 'critters' ? 'With coat: palette' : 'Unset: vivid', values: ['vivid', 'pastel', 'electric', 'muted', 'warm', 'cool', 'mono'], with: id === 'critters' ? { coat: 'palette' } : undefined })
 if (id === 'plush') rows.push({ name: 'material', note: 'Plush ignores finish', values: ['gummy', 'flat', 'soft'] })
 else if (!NO_FINISH.includes(id)) rows.push({ name: 'finish', note: id === 'clay' || id === 'critters' ? 'Unset: soft' : 'Unset: flat', values: ['flat', 'soft', 'gloss', 'gummy'] })
-if (range.option !== 'shape') rows.push({ name: 'shape', note: PERSONA.includes(id) ? 'Unset: square' : 'Unset: no tile', values: PERSONA.includes(id) ? ['none', 'circle', 'squircle', 'square'] : ['circle', 'squircle', 'square'] })
+if (range.option !== 'shape')
+  rows.push(
+    OWN_TILE[id]
+      ? { name: 'shape', note: `Unset: ${OWN_TILE[id]}`, values: ['none', 'circle', 'squircle', 'square'] }
+      : { name: 'shape', note: id === 'contour' ? 'Unset: square' : 'Unset: no tile', values: ['circle', 'squircle', 'square'] },
+  )
 rows.push({ name: 'status', note: 'Read out with alt', values: ['online', 'away', 'busy', 'offline'] })
 
 // The known-for option first, then long rows, then the short ones, which pair up.
@@ -44,7 +55,7 @@ rows.push(...rows.splice(1).sort((a, b) => Number(a.values.length < 5) - Number(
 const PLATE = ['Ada', 'Grace', 'Linus', 'Margaret', 'Alan', 'Katherine', 'Edsger', 'Barbara', 'Ken', 'Dennis', 'Radia', 'Frances'].map((seed) => {
   const a = createAvatar(look, { seed, size: 80, instance: 'p', ...onTile(id) } as never)
   const j = a.toJSON() as Record<string, unknown>
-  return { seed, svg: a.svg, hue: j.hue as number, pick: String(j[range.option] ?? '') }
+  return { seed, svg: a.svg, hue: hueOf(j, seed), pick: String(j[range.option] ?? '') }
 })
 
 // Where the chosen options go in each sample: the script fills that span as you pick values.
@@ -175,7 +186,8 @@ const IMPORT = `import { ${id} } from '@inlaylab/opaline/${id}'`
 
   <script>
     import { createAvatar } from '@inlaylab/opaline'
-    import { STYLES, isPerson, onTile } from '../../scripts/styles'
+    import { STYLES, onTile } from '../../scripts/styles'
+    import { controlFor } from '../../data/styles'
 
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
     const tabs = document.querySelector<HTMLElement>('.sp-use .tabs')!
@@ -209,9 +221,8 @@ const IMPORT = `import { ${id} } from '@inlaylab/opaline/${id}'`
         el.textContent = list.map(([k, v]) => (el.dataset.spAttrs === 'core' ? `, ${k}: '${v}'` : ` ${k}="${v}"`)).join('')
       $('sp-picked').textContent = list.map(([k, v]) => `${k}: ${v}`).join(', ') || 'Nothing picked yet, so the name decides.'
       $('sp-clear').hidden = !list.length
-      // The playground names three options its own way and has no control for ears or family.
-      const alias: Record<string, string> = { material: 'finish', ...(id === 'gradient' && { form: 'gform' }), ...(isPerson(id) && { expression: 'face' }) }
-      const q = new URLSearchParams([['style', id], ...list.map(([k, v]) => [alias[k] ?? k, v])])
+      // The playground names some options its own way and has no control for ears or family.
+      const q = new URLSearchParams([['style', id], ...list.map(([k, v]) => [k === 'material' ? 'finish' : controlFor(id, k), v])])
       if (input.value !== first) q.set('seed', input.value)
       go.href = `${base}?${q}`
       sync()

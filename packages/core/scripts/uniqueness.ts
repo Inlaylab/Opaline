@@ -10,9 +10,25 @@ import { initials } from '../src/styles/initials.ts'
 import { morph } from '../src/styles/morph.ts'
 import { pip } from '../src/styles/pip.ts'
 import { plush } from '../src/styles/plush.ts'
+import { moji } from '../src/styles/moji.ts'
+import { inkwell } from '../src/styles/inkwell.ts'
+import { isometric } from '../src/styles/isometric.ts'
+import { contour } from '../src/styles/contour.ts'
 
 const N = Number(process.argv[2] ?? 100_000)
-const STYLES: Style<any>[] = [morph, gradient, aura, clay, plush, pip, initials]
+const STYLES: Style<any>[] = [
+  morph,
+  gradient,
+  aura,
+  clay,
+  plush,
+  pip,
+  initials,
+  moji,
+  inkwell,
+  isometric,
+  contour,
+]
 // Seeds shaped like real ones: emails, display names and opaque IDs.
 const seed = (i: number) =>
   i % 3 === 0

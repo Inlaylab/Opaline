@@ -90,11 +90,11 @@ const STYLES = STYLE_INFO.map((s) => [s.id, s.name, s.blurb])
 const OPTIONS = [
   ['seed', 'string · number · null', 'Any string: user ID, email, name. Emails are lower-cased; whitespace is trimmed.'],
   ['size', 'number', 'Pixel size. Default 64 (40 in groups).'],
-  ['palette', 'vivid · pastel · electric · muted · warm · cool · mono', 'Color family. Default vivid.'],
-  ['shape', 'circle · squircle · square · none', 'Every style. Aura and Initials default to circle; Folk and Doodle to square (none drops it); on the others it adds a tile.'],
+  ['palette', 'vivid · pastel · electric · muted · warm · cool · mono', 'Color family. Default vivid. Moji and Inkwell colour each part on its own and ignore it.'],
+  ['shape', 'circle · squircle · square · none', 'Every style. Aura, Initials and Moji default to circle; Folk, Doodle, Inkwell, Isometric and Contour to square; none drops it (not on Contour); on the others it adds a tile.'],
   ['finish', 'flat · soft · gloss · gummy', 'Light and shade. Morph, Gradient and Pip default to flat, Clay and Critters to soft. Plush ignores it.'],
   ['material', 'gummy · flat · soft', 'Plush only. Default gummy, its jelly look.'],
-  ['expression', 'beam · content · … · wow', 'Fix the face. Or set mood: happy · calm · surprised · playful. Folk and Doodle have their own: grin · smug · moody · … and moods happy · playful · attitude · moody · surprised.'],
+  ['expression', 'beam · content · … · wow', 'Fix the face. Or set mood: happy · calm · surprised · playful. Folk and Doodle have their own: grin · smug · moody · … and moods happy · playful · attitude · moody · surprised. Moji, Inkwell and Isometric share 26: calm · grin · cool · … · oops.'],
   ['status', 'online · away · busy · offline', 'Every style: a presence badge, bottom right. With a title or alt it is read out, e.g. Ada (away).'],
   ['face', 'boolean', 'Every style but Aura and Initials shows a face unless false.'],
   ['family', 'egg · duo · tri · cushion · clover · petal · star · drop · bloom', 'Morph and Gradient blob shape.'],
@@ -102,6 +102,10 @@ const OPTIONS = [
   ['object · tone', 'sun · galaxy · ufo · … · satellite · number', 'Cosmos only. Seeded object and colour theme.'],
   ['scheme', 'natural · bare · sepia · greyscale · duotone · muted · electric · inverted · pastel · bold · sunrise', 'Folk and Doodle: the colour look. Folk defaults to duotone in the seed palette hue; Doodle to natural.'],
   ['body · ears', 'jelly · hood · ghost · cat · bear · bunny · fox · mouse', 'Clay only. Ears go with the hood.'],
+  ['hair · outfit', 'crop · afro · bun · … · beanie · crew · hoodie · … · heart', 'Moji only. Seeded when unset.'],
+  ['hair · glasses · mouth · prop', 'crop · … · bun · none · round · … · shield · smile · … · teeth · none · mug · … · pencil', 'Inkwell only. Seeded when unset. No glasses over the shades some expressions wear.'],
+  ['body · topper · prop · pattern', 'cube · house · … · robot · none · bow · … · bird · none · ball · … · icecream · none · stripes · … · pocket', 'Isometric only. Seeded when unset.'],
+  ['terrain', 'layers · island · lakes · thermal', 'Contour only. Seeded when unset.'],
   ['text', 'string', 'Initials only. Up to 3 letters, shown as given.'],
   ['accessory', 'none · beret · cap · beanie · glasses · shades · flower · sprout · bow · star · pumpkin · party · headphones · crown', 'Plush only. Seeded when unset (the last four only when set); glasses and shades need the face.'],
   ['form', 'Pip: circle · … · dome · star · clover · shield · octagon · ghost. Gradient: pebble · bean · cloud · leaf · shell · wave · bun · kite · cushion', 'Pip: seeded when unset. Gradient: its classic outline when unset.'],
@@ -161,7 +165,7 @@ const fw0 = FRAMEWORKS[0]!.id
 
       <section id="styles" class="doc-sec">
         <h2>Styles</h2>
-        <p>Eleven looks, one API. A seed keeps its color in every look except Critters (natural coats) and Cosmos. Each is its own import path: <code>@inlaylab/opaline/&lt;style&gt;</code>. <a href={`${BASE}styles/`}>See every style up close</a>.</p>
+        <p>Fifteen looks, one API. A seed keeps its color in every look except Critters (natural coats), Cosmos, Moji and Inkwell. Each is its own import path: <code>@inlaylab/opaline/&lt;style&gt;</code>. <a href={`${BASE}styles/`}>See every style up close</a>.</p>
         <ul class="card style-list">
           {STYLES.map(([id, name, desc]) => (
             <li>

@@ -1,5 +1,21 @@
 # @inlaylab/opaline-angular
 
+## 1.4.0
+
+### Minor Changes
+
+- Opaline 1.4 adds four styles. Every 1.3 seed and option set renders the same bytes.
+  
+  - The new styles are `moji` (bright cartoon people; `hair`, `outfit`, a `circle` by default), `inkwell` (ink-line people; `hair`, `glasses`, `mouth`, `prop`, a `square` tile by default), `isometric` (little block characters; `body`, `topper`, `prop`, `pattern`, `palette`, a `square` tile by default) and `contour` (a contour map in the seed's hue; `terrain`: `layers`, `island`, `lakes` or `thermal`). Moji, Inkwell and Isometric share 26 expressions and take `shape: 'none'` to drop their tile. Skin tone in Moji and Inkwell depends on nothing but the seed.
+  - The Angular group takes `shape: 'none'` and passes every per-style option to its members, as the React, Vue and Svelte groups do. Its size budget rises from 3.35 to 4 KB.
+  - The wrappers and `LookOptions` take every new style and option.
+  - Bundles are slightly smaller with the same output: core + morph 6.61 to 6.56 KB gzipped. Making shared parts optional moves to 2.0, since it would change what 1.3 calls such as `finish: 'gummy'` load.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inlaylab/opaline@1.4.0
+
 ## 1.3.0
 
 ### Minor Changes

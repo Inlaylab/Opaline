@@ -112,7 +112,8 @@ export const cosmos: Style<CosmosOptions> = {
       )
     const twinkle = (x: number, y: number, r: number, col: string) =>
       `<path d="M${n(x)} ${n(y - r)}Q${n(x + r * 0.18)} ${n(y - r * 0.18)} ${n(x + r)} ${n(y)}Q${n(x + r * 0.18)} ${n(y + r * 0.18)} ${n(x)} ${n(y + r)}Q${n(x - r * 0.18)} ${n(y + r * 0.18)} ${n(x - r)} ${n(y)}Q${n(x - r * 0.18)} ${n(y - r * 0.18)} ${n(x)} ${n(y - r)}Z" fill="${col}"/>`
-    const sparkles = (cols: readonly string[]) => {
+    // `round`: dots only, where a star beside the object would look like a symbol.
+    const sparkles = (cols: readonly string[], round = false) => {
       const s = rng.fork('sparkles')
       let out = ''
       for (let i = 0; i < 5; i++) {
@@ -121,7 +122,7 @@ export const cosmos: Style<CosmosOptions> = {
         const x = 50 + d * Math.cos(a)
         const y = 50 + d * Math.sin(a)
         out +=
-          i % 2
+          i % 2 || round
             ? `<circle cx="${n(x)}" cy="${n(y)}" r="${n(s.float(1, 1.8))}" fill="${cols[i % cols.length]}" opacity=".8"/>`
             : twinkle(x, y, s.float(2.4, 3.6), cols[i % cols.length]!)
       }
@@ -321,9 +322,8 @@ export const cosmos: Style<CosmosOptions> = {
         out +=
           `<circle cx="46" cy="52" r="44" fill="${glow('g', '#ffd36b', 0.35)}"/><path d="M62 12A40 40 0 1 0 88 72A31 31 0 1 1 62 12Z" fill="${ball('c', [0.88, 0.12, 80])}"/>` +
           shine(30, 34, 7, 3.5) +
-          twinkle(78, 22, 5, '#ffd36b') +
-          twinkle(84, 40, 3, '#c58cff') +
-          sparkles(['#fff'])
+          `<circle cx="78" cy="22" r="2.4" fill="#ffd36b"/><circle cx="84" cy="40" r="1.6" fill="#c58cff"/>` +
+          sparkles(['#fff'], true)
         fx = 38
         fy = 56
         fr = 15

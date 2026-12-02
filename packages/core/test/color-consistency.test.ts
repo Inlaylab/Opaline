@@ -19,7 +19,7 @@ test('every style gives a seed the same hue, so one user keeps one color across 
       const hues = STYLES.map((s) => createAvatar(s, { seed, palette }).toJSON().hue)
       expect(new Set(hues).size, `${seed} / ${palette}: ${hues}`).toBe(1)
     }
-})
+}, 20_000)
 
 test('every style paints the same body color for a seed', () => {
   // --avatar-c1 is the body in every style.

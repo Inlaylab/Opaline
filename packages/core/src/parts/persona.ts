@@ -93,20 +93,17 @@ export const PERSONA_MOODS: Record<PersonaMood, true> = {
 }
 
 /**
- * The expression: always drawn from the mood's pool (minus `skip`), so a set expression keeps the
- * draws of the free one. `skip` leaves out faces a look must never get (tongue-out under a headscarf).
+ * The expression: always drawn from the mood's pool, so a set expression keeps the draws of the
+ * free one.
  */
 export function pickPersona(
   g: Rng,
   opts: { mood?: unknown; expression?: unknown },
-  skip: readonly PersonaExpression[] = [],
 ): PersonaExpression {
   const mood = known(PERSONA_MOODS, opts.mood)
-  const pool = NAMES.filter((n) => (!mood || PERSONA[n].mood === mood) && !skip.includes(n))
+  const pool = NAMES.filter((n) => !mood || PERSONA[n].mood === mood)
   const drawn = g.pick(pool.length ? pool : NAMES)
-  // A requested face the look must never get (in `skip`) falls back to the drawn one.
-  const asked = known(PERSONA, opts.expression)
-  return asked && !skip.includes(asked) ? asked : drawn
+  return known(PERSONA, opts.expression) ?? drawn
 }
 
 /** Colours a face is drawn with. `w` and `bw` thicken lines and brows on darker skin. */
@@ -347,6 +344,8 @@ const HAIRS = [
 
 export type Colors = Ink & {
   hair: string
+  /** Set on darker skin under pale hair: a pale beard there reads as a caricature. */
+  beard?: string
   cloth: string
   cloth2: string
   /** The wall: a colour, `sunrise`, or null for none. */
@@ -374,7 +373,13 @@ export function schemeColors(g: Rng, scheme: Scheme, hue: number): Colors {
     tongue: lch(0.7, 0.15, 15),
   }
   // Darker skin: near-black ink and thicker lines, so brows, eyes and mouth keep their contrast.
-  if (skin[0] < 0.62) Object.assign(nat, { ink: '#0b080c', w: 2.8, bw: 3 })
+  if (skin[0] < 0.62)
+    Object.assign(nat, {
+      ink: '#0b080c',
+      w: 2.8,
+      bw: 3,
+      ...(hair[0] > 0.5 && { beard: lch(0.27, 0.02, 40) }),
+    })
   const walls = WALLS[scheme]
   if (walls)
     return {
@@ -387,6 +392,7 @@ export function schemeColors(g: Rng, scheme: Scheme, hue: number): Colors {
       flat: true,
       w: undefined,
       bw: undefined,
+      beard: undefined,
       bg: walls[Math.floor(wallPick * walls.length)]!,
     }
   // Duotone follows the seed's palette hue, so a person keeps their colour across styles.
@@ -414,6 +420,7 @@ export function schemeColors(g: Rng, scheme: Scheme, hue: number): Colors {
     flat: true,
     w: undefined,
     bw: undefined,
+    beard: undefined,
     tongue: t.tongue ?? '#ff8fa3',
   }
 }

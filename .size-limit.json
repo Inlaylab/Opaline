@@ -3,7 +3,7 @@
     "name": "core",
     "path": "packages/core/dist/index.js",
     "import": "{ createAvatar }",
-    "limit": "3 KB",
+    "limit": "1.6 KB",
     "gzip": true
   },
   {
@@ -13,7 +13,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/morph.js": "{ morph }"
     },
-    "limit": "7 KB",
+    "limit": "6.6 KB",
     "gzip": true
   },
   {
@@ -23,7 +23,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/gradient.js": "{ gradient }"
     },
-    "limit": "7.8 KB",
+    "limit": "7.4 KB",
     "gzip": true
   },
   {
@@ -33,7 +33,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/aura.js": "{ aura }"
     },
-    "limit": "4 KB",
+    "limit": "2.8 KB",
     "gzip": true
   },
   {
@@ -43,7 +43,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/clay.js": "{ clay }"
     },
-    "limit": "8 KB",
+    "limit": "7.6 KB",
     "gzip": true
   },
   {
@@ -53,7 +53,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/initials.js": "{ initials }"
     },
-    "limit": "4 KB",
+    "limit": "3.2 KB",
     "gzip": true
   },
   {
@@ -63,7 +63,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/plush.js": "{ plush }"
     },
-    "limit": "9.3 KB",
+    "limit": "8.9 KB",
     "gzip": true
   },
   {
@@ -73,7 +73,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/pip.js": "{ pip }"
     },
-    "limit": "5.65 KB",
+    "limit": "5.4 KB",
     "gzip": true
   },
   {
@@ -83,7 +83,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/critters.js": "{ critters }"
     },
-    "limit": "9.1 KB",
+    "limit": "8.9 KB",
     "gzip": true
   },
   {
@@ -93,7 +93,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/cosmos.js": "{ cosmos }"
     },
-    "limit": "8.3 KB",
+    "limit": "8 KB",
     "gzip": true
   },
   {
@@ -103,7 +103,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/folk.js": "{ folk }"
     },
-    "limit": "7.7 KB",
+    "limit": "7.4 KB",
     "gzip": true
   },
   {
@@ -113,21 +113,61 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/doodle.js": "{ doodle }"
     },
-    "limit": "6.75 KB",
+    "limit": "5.9 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + moji",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/moji.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/moji.js": "{ moji }"
+    },
+    "limit": "9.2 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + inkwell",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/inkwell.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/inkwell.js": "{ inkwell }"
+    },
+    "limit": "10.7 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + isometric",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/isometric.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/isometric.js": "{ isometric }"
+    },
+    "limit": "8.3 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + contour",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/contour.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/contour.js": "{ contour }"
+    },
+    "limit": "4.2 KB",
     "gzip": true
   },
   {
     "name": "png (toPng)",
     "path": "packages/core/dist/png.js",
     "import": "{ toPng }",
-    "limit": "1 KB",
+    "limit": "0.7 KB",
     "gzip": true
   },
   {
     "name": "core avatarGroup",
     "path": "packages/core/dist/index.js",
     "import": "{ avatarGroup }",
-    "limit": "0.6 KB",
+    "limit": "0.5 KB",
     "gzip": true
   },
   {
@@ -145,30 +185,34 @@
       "@inlaylab/opaline/critters",
       "@inlaylab/opaline/cosmos",
       "@inlaylab/opaline/folk",
-      "@inlaylab/opaline/doodle"
+      "@inlaylab/opaline/doodle",
+      "@inlaylab/opaline/moji",
+      "@inlaylab/opaline/inkwell",
+      "@inlaylab/opaline/isometric",
+      "@inlaylab/opaline/contour"
     ],
-    "limit": "2 KB",
+    "limit": "1.9 KB",
     "gzip": true
   },
   {
     "name": "react (own code, avatar + group)",
     "path": "packages/react/dist/index.js",
     "ignore": ["react", "react/jsx-runtime", "@inlaylab/opaline"],
-    "limit": "1.5 KB",
+    "limit": "0.9 KB",
     "gzip": true
   },
   {
     "name": "vue (own code, avatar + group)",
     "path": "packages/vue/dist/index.js",
     "ignore": ["vue", "@inlaylab/opaline"],
-    "limit": "1.5 KB",
+    "limit": "0.9 KB",
     "gzip": true
   },
   {
     "name": "angular (own code, avatar + group, partial-compiled FESM)",
     "path": "packages/angular/dist/fesm2022/inlaylab-opaline-angular.mjs",
     "ignore": ["@angular/core", "@angular/platform-browser", "@inlaylab/opaline"],
-    "limit": "3.35 KB",
+    "limit": "4 KB",
     "gzip": true
   }
 ]

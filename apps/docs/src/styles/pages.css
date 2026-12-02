@@ -109,51 +109,76 @@
   --w: 47%;
   translate: calc(-50% + var(--px, 0) * 16px) calc(-50% + var(--py, 0) * 16px);
 }
+/* Fourteen faces on an ellipse round the centre, large and small in turn. */
 .c[data-slot='1'] {
-  --x: 17%;
-  --y: 22%;
-  --w: 19%;
+  --x: 11%;
+  --y: 37%;
+  --w: 14%;
 }
 .c[data-slot='2'] {
-  --x: 40%;
-  --y: 10%;
+  --x: 20%;
+  --y: 22%;
+  --w: 12.5%;
 }
 .c[data-slot='3'] {
-  --x: 63%;
-  --y: 10%;
+  --x: 36%;
+  --y: 12%;
+  --w: 14%;
 }
 .c[data-slot='4'] {
-  --x: 85%;
-  --y: 23%;
-  --w: 19%;
+  --x: 54%;
+  --y: 10%;
+  --w: 12.5%;
 }
 .c[data-slot='5'] {
-  --x: 91%;
-  --y: 49%;
-  --w: 16%;
+  --x: 71%;
+  --y: 15%;
+  --w: 14%;
 }
 .c[data-slot='6'] {
-  --x: 85%;
-  --y: 75%;
+  --x: 84%;
+  --y: 28%;
+  --w: 12.5%;
 }
 .c[data-slot='7'] {
-  --x: 63%;
-  --y: 89%;
-  --w: 16%;
+  --x: 91%;
+  --y: 45%;
+  --w: 14%;
 }
 .c[data-slot='8'] {
-  --x: 39%;
-  --y: 89%;
+  --x: 89%;
+  --y: 63%;
+  --w: 12.5%;
 }
 .c[data-slot='9'] {
-  --x: 16%;
-  --y: 76%;
-  --w: 19%;
+  --x: 80%;
+  --y: 78%;
+  --w: 14%;
 }
 .c[data-slot='10'] {
+  --x: 64%;
+  --y: 88%;
+  --w: 12.5%;
+}
+.c[data-slot='11'] {
+  --x: 46%;
+  --y: 90%;
+  --w: 14%;
+}
+.c[data-slot='12'] {
+  --x: 29%;
+  --y: 85%;
+  --w: 12.5%;
+}
+.c[data-slot='13'] {
+  --x: 16%;
+  --y: 72%;
+  --w: 14%;
+}
+.c[data-slot='14'] {
   --x: 9%;
-  --y: 49%;
-  --w: 16%;
+  --y: 55%;
+  --w: 12.5%;
 }
 /* Once, on load: the ring opens out from the face in the middle. */
 @media (prefers-reduced-motion: no-preference) {
@@ -236,11 +261,13 @@
   text-decoration: underline;
 }
 
-/* Style tiles: one colour each, the face cropped by the tile. */
+/* Style tiles: one colour each, the face cropped by the tile. Every tile is the same size,
+   and the column count divides the fifteen styles into full rows: 5 on the home page, 3 on the styles page. */
 .st-cards {
+  --cols: 5;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-auto-rows: clamp(230px, 21vw, 310px);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-auto-rows: clamp(230px, 20vw, 290px);
   gap: 14px;
 }
 .sec .st-cards {
@@ -248,7 +275,8 @@
 }
 .st-card {
   position: relative;
-  grid-column: span 3;
+  /* Sized by the grid, so faces can be measured against the tile's height too. */
+  container-type: size;
   overflow: hidden;
   padding: 20px 24px;
   border-radius: var(--r-field);
@@ -257,12 +285,6 @@
 }
 .st-card:hover {
   translate: 0 -3px;
-}
-.st-card:nth-child(1) {
-  grid-column: span 5;
-}
-.st-card:nth-child(2) {
-  grid-column: span 4;
 }
 .st-title {
   display: flex;
@@ -283,19 +305,17 @@
 }
 .st-blurb {
   position: relative;
+  display: block;
+  max-width: 24ch;
   font-size: 15px;
 }
 .st-face {
   position: absolute;
   right: -2%;
   bottom: -15%;
-  width: min(84%, 250px);
+  /* At most 70% of the tile height (cqh counts the content box, so add back 70% of the 40px padding): a short tile keeps its blurb clear. */
+  width: min(84%, 250px, calc(70cqh + 28px));
   transition: translate 0.35s var(--ease);
-}
-.st-card:nth-child(-n + 2) .st-face {
-  right: 4%;
-  bottom: -22%;
-  width: min(66%, 310px);
 }
 .st-face svg {
   display: block;
@@ -321,23 +341,11 @@
 .st-body .skin {
   margin-top: 28px;
 }
-/* A mosaic: two wide tiles open it, three to a row after that. */
 .st-body .st-cards {
+  --cols: 3;
   grid-auto-rows: clamp(250px, 25vw, 370px);
 }
-@media (min-width: 1001px) {
-  .st-body .st-card {
-    grid-column: span 4;
-  }
-  .st-body .st-cards:not([data-filtered]) .st-card:nth-child(1) {
-    grid-column: span 7;
-  }
-  .st-body .st-cards:not([data-filtered]) .st-card:nth-child(2) {
-    grid-column: span 5;
-  }
-}
-.st-body .st-face,
-.st-body .st-card:nth-child(-n + 2) .st-face {
+.st-body .st-face {
   right: 1%;
   bottom: -12%;
   width: min(80%, clamp(200px, 24vw, 340px));
@@ -345,20 +353,23 @@
 .st-body .st-card .st-title b {
   font-size: clamp(26px, 2.6vw, 38px);
 }
-.st-body .st-cards[data-filtered] .st-card.st-card {
-  grid-column: span 4;
-}
 .st-head .pill-field {
   flex: none;
   width: min(360px, 100%);
 }
-@media (max-width: 1000px) {
-  .st-cards .st-card.st-card,
-  .st-body .st-cards[data-filtered] .st-card.st-card {
-    grid-column: span 6;
+@media (max-width: 1100px) {
+  .st-cards {
+    --cols: 3;
   }
-  .st-cards:not([data-filtered]) .st-card.st-card:nth-child(1) {
-    grid-column: 1 / -1;
+}
+@media (max-width: 1000px) {
+  .st-body .st-cards {
+    --cols: 2;
+  }
+}
+@media (max-width: 700px) {
+  .st-cards {
+    --cols: 2;
   }
 }
 @media (max-width: 560px) {

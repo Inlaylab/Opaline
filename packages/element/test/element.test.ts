@@ -69,6 +69,7 @@ test('element: an empty tone lets the seed pick the theme', () => {
 
 runGroupContract({
   name: 'element',
+  styleOptions: false,
   async render({ members, ...props }) {
     const group = document.createElement('opaline-avatar-group')
     for (const [k, v] of Object.entries(props))

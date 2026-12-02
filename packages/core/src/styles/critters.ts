@@ -259,6 +259,7 @@ const COATS: Record<Critter, readonly (readonly [Lch, Lch])[]> = {
   ],
 }
 const NAMES = Object.keys(COATS) as Critter[]
+const GIVEN = NAMES.filter((n) => n !== 'pig')
 export const CRITTERS = Object.fromEntries(NAMES.map((k) => [k, true])) as Record<Critter, true>
 const COAT_KINDS = { natural: true, palette: true }
 const BUN = 'M50 26C76 26 90 42 90 62C90 80 74 88 50 88C26 88 10 80 10 62C10 42 24 26 50 26Z'
@@ -291,7 +292,9 @@ export const critters: Style<CrittersOptions> = {
     const palette = known(PALETTES, opts.palette) ?? 'vivid'
     // Every draw is always taken, in this order, so a set option never shifts the others.
     const g = rng.fork('critter')
-    const drawn = g.pick(NAMES)
+    // A pig offends in some communities, so no one is given one; `animal: 'pig'` still draws it.
+    const first = g.pick(NAMES)
+    const drawn = first === 'pig' ? rng.fork('critter-swap').pick(GIVEN) : first
     const coatPick = g.int(0, 2)
     const pc = pickBase(rng, palette)
     const animal = known(CRITTERS, opts.animal) ?? drawn

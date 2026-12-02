@@ -38,7 +38,7 @@ type Hair =
   | 'puffs'
   | 'buzz'
   | 'bald'
-  | 'scarf'
+  | 'shag'
   | 'afro'
   | 'ponytail'
   | 'braids'
@@ -53,13 +53,13 @@ const HAIR: Hair[] = [
   'puffs',
   'buzz',
   'bald',
-  'scarf',
+  'shag',
   'afro',
   'ponytail',
   'braids',
   'quiff',
 ]
-/** Beards and moustaches only ever go with these short styles, never with earrings or a headscarf. */
+/** Beards and moustaches only ever go with these short styles, never with earrings. */
 export const BEARDABLE: readonly Hair[] = [
   'short',
   'curly',
@@ -72,6 +72,7 @@ export const BEARDABLE: readonly Hair[] = [
 const OUTFITS = ['crew', 'collar', 'hoodie', 'stripes', 'overalls'] as const
 const SHIRT = 'M12 101C12 84 26 76 40 75L60 75C74 76 88 84 88 101Z'
 const HEAD = 'M50 22C66 22 74 34 74 48C74 62 64 72 50 72C36 72 26 62 26 48C26 34 34 22 50 22Z'
+const MOUSTACHE = 'M48.8 55.4Q45.4 54.2 42 56.6M51.2 55.4Q54.6 54.2 58 56.6'
 const FRONT: Partial<Record<Hair, string>> = {
   short: 'M25 47C22 27 35 17 51 18C67 19 78 29 75 47C71 37 62 31 51 31C41 31 31 36 25 47Z',
   bob: 'M26 44C26 28 37 19 50 19C63 19 74 28 74 44C66 42 58 36 55 29C49 37 38 42 26 44Z',
@@ -81,7 +82,7 @@ const FRONT: Partial<Record<Hair, string>> = {
     'M26 44L27 26L35 31L39 17L47 27L53 13L59 27L67 19L69 31L76 29L74 45C68 36 58 32 50 32C40 32 32 36 26 44Z',
   puffs: 'M25 45C24 27 36 19 50 19C64 19 76 27 75 45C68 36 58 31 50 31C42 31 32 36 25 45Z',
   buzz: 'M26.5 44C27 29 37 21.5 50 21.5C63 21.5 73 29 73.5 44C67 35 59 31.5 50 31.5C41 31.5 33 35 26.5 44Z',
-  scarf: 'M26 42C29 26 39 19 50 19C61 19 71 26 74 42C67 33 59 29 50 29C41 29 33 33 26 42Z',
+  shag: 'M25 46C23 27 35 16 50 16C65 16 77 27 75 46L70 38L66 41L61 34L55 39L50 33L44 39L39 34L34 41L30 38Z',
   afro: 'M27 44C27 30 38 22 50 22C62 22 73 30 73 44C66 37 58 34 50 34C42 34 34 37 27 44Z',
   ponytail: 'M25 45C24 27 36 19 50 19C64 19 76 27 75 45C68 34 60 30 50 30C40 30 32 34 25 45Z',
   braids: 'M26 46C25 28 36 18 50 18C64 18 75 28 74 46C68 38 58 30 50 25C42 30 32 38 26 46Z',
@@ -104,7 +105,7 @@ export const folk: Style<FolkOptions> = {
     const facialRoll = g.next()
     const glassesRoll = g.next()
     const extraRoll = g.next()
-    const expression = pickPersona(g.fork('expr'), opts, hair === 'scarf' ? ['cheeky'] : [])
+    const expression = pickPersona(g.fork('expr'), opts)
     const c = schemeColors(g.fork('colour'), scheme, hue)
     const { ink } = c
     const n = num
@@ -128,10 +129,10 @@ export const folk: Style<FolkOptions> = {
         F('M38 88H62V101H38Z', c.cloth2) +
         stroke('M37 77L39 90M63 77L61 90', ink) +
         `<circle cx="41" cy="91.5" r="1.3" fill="${ink}"/><circle cx="59" cy="91.5" r="1.3" fill="${ink}"/>`
-    if (hair === 'scarf')
+    if (hair === 'shag')
       out += F(
-        'M50 14C71 14 83 31 83 52C83 70 77 84 67 94L33 94C23 84 17 70 17 52C17 31 29 14 50 14Z',
-        c.cloth2,
+        'M24 44C18 56 22 65 17 74L25 72L27 79L34 74L66 74L73 79L75 72L83 74C78 65 82 56 76 44C78 24 64 14 50 14C36 14 22 24 24 44Z',
+        c.hair,
       )
     if (hair === 'long')
       out += F(
@@ -162,7 +163,7 @@ export const folk: Style<FolkOptions> = {
     if (outfit === 'crew') out += stroke('M41 76Q50 82 59 76', ink, 1.6)
 
     // Head, then hair in front.
-    if (hair !== 'scarf') out += C(26.5, 50, 4.6, c.skin) + C(73.5, 50, 4.6, c.skin)
+    if (hair !== 'shag') out += C(26.5, 50, 4.6, c.skin) + C(73.5, 50, 4.6, c.skin)
     out += F(HEAD, c.skin)
     if (hair === 'curly') {
       for (let a = -170; a <= -10; a += 20) {
@@ -170,11 +171,11 @@ export const folk: Style<FolkOptions> = {
         out += C(50 + 24 * Math.cos(r), 43 + 23 * Math.sin(r), 7.6, c.hair)
       }
       out += `<path d="M28 46C28 30 38 23 50 23C62 23 72 30 72 46C66 38 58 34 50 34C42 34 34 38 28 46Z" fill="${c.hair}"/>`
-    } else if (FRONT[hair]) out += F(FRONT[hair]!, hair === 'scarf' ? c.cloth2 : c.hair)
+    } else if (FRONT[hair]) out += F(FRONT[hair]!, c.hair)
 
     // Earrings and facial hair. Facial hair sits under the mouth line, so the mouth always shows.
     const beardable = BEARDABLE.includes(hair)
-    const earrings = !beardable && hair !== 'scarf' && extraRoll < 0.35
+    const earrings = !beardable && hair !== 'shag' && extraRoll < 0.35
     const freckles = extraRoll > 0.82
     const facial = beardable
       ? facialRoll < 0.16
@@ -188,10 +189,11 @@ export const folk: Style<FolkOptions> = {
     if (facial === 'beard')
       out += F(
         'M27 52C28 66 38 73 50 73C62 73 72 66 73 52C70 62 64 66 50 66C36 66 30 62 27 52Z',
-        c.hair,
+        c.beard ?? c.hair,
       )
     if (facial === 'moustache')
-      out += `<path d="M41.5 56Q45.5 52.4 50 54.4Q54.5 52.4 58.5 56Q54.5 57 50 55.8Q45.5 57 41.5 56Z" fill="${c.hair}" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>`
+      // Two thin strokes: one filled shape here, or a pale one on dark skin, can read as a lip.
+      out += stroke(MOUSTACHE, ink, 3.4) + (c.w ? '' : stroke(MOUSTACHE, c.hair, 1.6))
 
     // Face.
     const s = 8.6

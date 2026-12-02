@@ -2,50 +2,67 @@ import { siteHue } from './hue'
 import { createAvatar } from '@inlaylab/opaline'
 import { toPng } from '@inlaylab/opaline/png'
 import { randomHero } from './heroes'
-import { STYLES, inCrowd } from './styles'
+import { STYLES, hueOf, inCrowd } from './styles'
 import { LOOKS, LOOK_FIELDS } from '../data/looks'
+import { CONTROLS } from '../data/styles'
 /** Styles that always fill a tile, so their shape defaults to circle and they have no face. */
 const TILED = new Set(['aura', 'initials'])
-/** Every control, by name. Its value is `#pg-<name>` (input or select) or the checked `pg-<name>` radio. */
+/**
+ * Every control, by name. Its value is `#pg-<name>` (input or select) or the checked `pg-<name>`
+ * radio. A link carries them in this order.
+ */
 const FIELDS = [
   'seed',
   'style',
   'finish',
   'palette',
   'expression',
-  'body',
-  'accessory',
-  'form',
   'shape',
   'text',
-  'gform',
-  'animal',
   'coat',
-  'object',
-  'scheme',
-  'face',
+  ...CONTROLS.map((c) => c.id),
   'status',
   'size',
 ]
-/** Aura and Initials keep their sheen; Cosmos glows on its own; Folk and Doodle are line drawings. */
-const NO_FINISH = new Set(['aura', 'initials', 'cosmos', 'folk', 'doodle'])
-/** Pip has pill eyes; Folk and Doodle have their own faces (the Face control). */
-const NO_EXPRESSION = new Set(['aura', 'initials', 'pip', 'folk', 'doodle'])
-/** Folk and Doodle sit on a square tile unless told otherwise, and can drop it (`none`). */
-const PERSONA = new Set(['folk', 'doodle'])
+/**
+ * Aura and Initials keep their sheen; Cosmos glows on its own; Folk and Doodle are line drawings;
+ * the 1.4 styles are drawn flat by design.
+ */
+const NO_FINISH = new Set([
+  'aura',
+  'initials',
+  'cosmos',
+  'folk',
+  'doodle',
+  'moji',
+  'inkwell',
+  'isometric',
+  'contour',
+])
+/** Pip has pill eyes; Folk, Doodle and the 1.4 faces have their own Face or Expression control. */
+const NO_EXPRESSION = new Set([
+  'aura',
+  'initials',
+  'pip',
+  'folk',
+  'doodle',
+  'moji',
+  'inkwell',
+  'isometric',
+  'contour',
+])
+/** Moji and Inkwell colour each part on its own and read no palette. */
+const NO_PALETTE = new Set(['moji', 'inkwell'])
+/** Styles that draw their own tile unless told otherwise, and can drop it (`none`). */
+const OWN_TILE = new Set(['folk', 'doodle', 'moji', 'inkwell', 'isometric'])
+/** Styles whose own tile is square when no shape is set. */
+const SQUARE = new Set(['folk', 'doodle', 'inkwell', 'isometric', 'contour'])
 const DEFAULTS: Record<string, string> = { seed: 'Starfire', style: 'gradient', size: '64' }
-/** Which core option each tile group sets. Gradient's form and the persona faces have their own controls. */
+/** Which core option each tile group sets. */
 const TILE_KEY: Record<string, string> = {
   palette: 'palette',
-  gform: 'form',
-  body: 'body',
-  accessory: 'accessory',
-  form: 'form',
-  animal: 'animal',
-  object: 'object',
-  scheme: 'scheme',
   expression: 'expression',
-  face: 'expression',
+  ...Object.fromEntries(CONTROLS.map((c) => [c.id, c.key])),
 }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
@@ -75,44 +92,40 @@ function setField(name: string, v: string): void {
 
 type Opts = Record<string, string | number | undefined>
 
-/** The options the user set, leaving out defaults so snippets stay short. */
-function chosen(): { style: string; opts: Opts } {
+/**
+ * The options the user set, leaving out defaults so snippets stay short. `controls` holds the same
+ * values under the names of the controls that set them, for the link.
+ */
+function chosen(): { style: string; opts: Opts; controls: Record<string, string> } {
   const style = field('style')
   const opts: Opts = {}
-  const set = (key: string) => {
-    const v = field(key)
-    if (v) opts[key] = v
+  const controls: Record<string, string> = {}
+  const set = (name: string, key = name) => {
+    const v = field(name)
+    if (v) ((opts[key] = v), (controls[name] = v))
   }
-  if (style === 'plush' && field('finish')) opts.material = field('finish')
+  if (style === 'plush') set('finish', 'material')
   else if (!NO_FINISH.has(style)) set('finish')
   if (!NO_EXPRESSION.has(style)) set('expression')
-  set('palette')
-  if (style === 'clay') set('body')
-  if (style === 'plush') set('accessory')
-  if (style === 'pip') set('form')
-  if (style === 'gradient' && field('gform')) opts.form = field('gform')
-  if (style === 'critters') (set('animal'), set('coat'))
-  if (style === 'cosmos') set('object')
-  if (PERSONA.has(style)) {
-    set('scheme')
-    if (field('face')) opts.expression = field('face')
-  }
+  if (!NO_PALETTE.has(style)) set('palette')
+  for (const c of CONTROLS) if (c.styles.includes(style)) set(c.id, c.key)
+  if (style === 'critters') set('coat')
   set('status')
-  if (field('shape') !== 'none' || PERSONA.has(style)) set('shape')
-  if (style === 'initials' && field('text').trim()) opts.text = field('text')
-  return { style, opts }
+  if (field('shape') !== 'none' || OWN_TILE.has(style)) set('shape')
+  if (style === 'initials' && field('text').trim()) set('text')
+  return { style, opts, controls }
 }
 
 /** The link to exactly this avatar: only what differs from the defaults, so links stay short. */
 function link(): string {
   const params = new URLSearchParams()
-  const { style, opts } = chosen()
-  const all: Record<string, string> = { seed: field('seed'), style, size: field('size') }
-  for (const [k, v] of Object.entries(opts)) all[k] = String(v)
-  // Gradient's form and the persona faces have controls of their own.
-  if (style === 'gradient' && opts.form) ((all.gform = String(opts.form)), delete all.form)
-  if (PERSONA.has(style) && opts.expression)
-    ((all.face = String(opts.expression)), delete all.expression)
+  const { style, controls } = chosen()
+  const all: Record<string, string> = {
+    ...controls,
+    seed: field('seed'),
+    style,
+    size: field('size'),
+  }
   for (const key of FIELDS)
     if (all[key] !== undefined && all[key] !== (DEFAULTS[key] ?? '')) params.set(key, all[key]!)
   const q = params.toString()
@@ -246,10 +259,8 @@ function render(): void {
   // The light pane carries the plain output; every other copy needs an instance so IDs never clash.
   const avatar = createAvatar(look, { seed, ...opts, size: 176 })
   // The site accent follows the seed's hue, like every style does.
-  document.documentElement.style.setProperty(
-    '--hue',
-    String(siteHue(avatar.toJSON().hue as number)),
-  )
+  const json = avatar.toJSON() as Record<string, unknown>
+  document.documentElement.style.setProperty('--hue', String(siteHue(hueOf(json, seed))))
   $('pg-light').innerHTML = avatar.svg
   $('pg-dark').innerHTML = createAvatar(look, { seed, ...opts, size: 176, instance: 'd' }).svg
   for (const el of document.querySelectorAll<HTMLElement>('[data-at]'))
@@ -274,24 +285,18 @@ function render(): void {
       : tab === 'json'
         ? JSON.stringify(avatar.toJSON(), null, 2)
         : snippet(tab, seed, style, opts, size)
-  $('pg-body-field').hidden = style !== 'clay'
+  for (const c of CONTROLS) $(`pg-${c.id}-field`).hidden = !c.styles.includes(style)
   $('pg-text-field').hidden = style !== 'initials'
-  $('pg-accessory-field').hidden = style !== 'plush'
-  $('pg-form-field').hidden = style !== 'pip'
-  $('pg-gform-field').hidden = style !== 'gradient'
-  $('pg-animal-field').hidden = style !== 'critters'
   $('pg-coat-field').hidden = style !== 'critters'
-  $('pg-object-field').hidden = style !== 'cosmos'
-  $('pg-scheme-field').hidden = !PERSONA.has(style)
-  $('pg-face-field').hidden = !PERSONA.has(style)
-  $('pg-shape-none').hidden = !PERSONA.has(style)
+  $('pg-shape-none').hidden = !OWN_TILE.has(style)
   $('pg-finish-field').hidden = NO_FINISH.has(style)
   $('pg-expression-field').hidden = NO_EXPRESSION.has(style)
-  // The first shape option is each style's own default: a circle tile, or no tile at all.
-  $('pg-shape-default').textContent = TILED.has(style)
-    ? 'Circle'
-    : PERSONA.has(style)
-      ? 'Square'
+  $('pg-palette-field').hidden = NO_PALETTE.has(style)
+  // The first shape option is each style's own default: a tile of some shape, or no tile at all.
+  $('pg-shape-default').textContent = SQUARE.has(style)
+    ? 'Square'
+    : TILED.has(style) || OWN_TILE.has(style)
+      ? 'Circle'
       : 'None'
   // After the groups show or hide, so a newly shown group is drawn at once.
   drawTiles(look, seed, opts)
@@ -301,10 +306,11 @@ function render(): void {
   $('pg-style-hint').textContent = name?.dataset.hint ?? ''
   $('pg-palette-name').textContent = field('palette') || 'vivid'
   $('pg-expression-name').textContent = field('expression') || 'seeded'
-  $('pg-face-name').textContent = field('face') || 'seeded'
-  const hue = avatar.toJSON().hue
+  for (const c of CONTROLS) if (c.more) $(`pg-${c.id}-name`).textContent = field(c.id) || c.seeded
+  // Moji and Inkwell have no one hue, so their caption leaves it out.
+  const hue = typeof json.hue === 'number' ? `hue ${json.hue}°, ` : ''
   const bytes = new TextEncoder().encode(lastSvg)
-  const caption = `${style}, ${size}px, hue ${hue}°, ${bytes.length.toLocaleString('en')} bytes`
+  const caption = `${style}, ${size}px, ${hue}${bytes.length.toLocaleString('en')} bytes`
   $('pg-caption').textContent = caption
   // The checksum is measured, not stored: the same bytes give the same sum on every machine.
   crypto.subtle

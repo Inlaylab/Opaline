@@ -15,9 +15,9 @@ avatar.svg // '<svg …>'
 avatar.toJSON() // { style: 'clay', seed: 'ada@inlay.dev', body: 'hood', … }
 ```
 
-Styles are separate imports, so you ship only what you use: `@inlaylab/opaline/morph`, `/gradient`, `/aura`, `/clay`, `/plush`, `/pip`, `/initials`, and from 1.3 `/critters`, `/cosmos`, `/folk` and `/doodle`.
+Styles are separate imports, so you ship only what you use: `@inlaylab/opaline/morph`, `/gradient`, `/aura`, `/clay`, `/plush`, `/pip`, `/initials`, from 1.3 `/critters`, `/cosmos`, `/folk` and `/doodle`, and from 1.4 `/moji`, `/inkwell`, `/isometric` and `/contour`.
 
-The options are `seed`, `size`, `palette`, `shape` (`circle`, `squircle` or `square`, on every style), `finish`, `expression` or `mood`, `face`, `family`, `backdrop`, `status`, plus `body` and `ears` (Clay), `text` (Initials), `accessory` and `material` (Plush), `form` (Pip and Gradient), `animal` and `coat` (Critters), `object` and `tone` (Cosmos), and `scheme` (Folk and Doodle). Any option you set fixes that part; the seed fills in the rest. `LookOptions` is the type with all of them.
+The options are `seed`, `size`, `palette`, `shape` (`circle`, `squircle` or `square`, on every style), `finish`, `expression` or `mood`, `face`, `family`, `backdrop`, `status`, plus `body` and `ears` (Clay), `text` (Initials), `accessory` and `material` (Plush), `form` (Pip and Gradient), `animal` and `coat` (Critters), `object` and `tone` (Cosmos), `scheme` (Folk and Doodle), `hair` (Moji and Inkwell), `outfit` (Moji), `glasses`, `mouth` and `prop` (Inkwell), `body`, `topper`, `prop` and `pattern` (Isometric), and `terrain` (Contour). Any option you set fixes that part; the seed fills in the rest. `LookOptions` is the type with all of them.
 
 `status: 'online' | 'away' | 'busy' | 'offline'` draws a presence badge, except below 20px. With `title`, the label reads `Ada (away)`.
 

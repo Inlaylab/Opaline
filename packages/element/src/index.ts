@@ -10,6 +10,10 @@ import { initials } from '@inlaylab/opaline/initials'
 import { morph } from '@inlaylab/opaline/morph'
 import { pip } from '@inlaylab/opaline/pip'
 import { plush } from '@inlaylab/opaline/plush'
+import { moji } from '@inlaylab/opaline/moji'
+import { inkwell } from '@inlaylab/opaline/inkwell'
+import { isometric } from '@inlaylab/opaline/isometric'
+import { contour } from '@inlaylab/opaline/contour'
 
 export { OpalineAvatarGroup } from './group.ts'
 
@@ -25,6 +29,10 @@ const LOOKS: Record<string, Style<any>> = {
   cosmos,
   folk,
   doodle,
+  moji,
+  inkwell,
+  isometric,
+  contour,
 }
 const ATTRS = [
   'seed',
@@ -51,6 +59,14 @@ const ATTRS = [
   'object',
   'tone',
   'scheme',
+  'hair',
+  'outfit',
+  'glasses',
+  'mouth',
+  'prop',
+  'topper',
+  'pattern',
+  'terrain',
   'status',
 ] as const
 const IMG_STYLE =
@@ -113,6 +129,14 @@ export class OpalineAvatar extends HTMLElement {
         // A number only when the attribute is one; anything else, '' included, lets the seed pick.
         tone: tone && Number.isFinite(Number(tone)) ? Number(tone) : undefined,
         scheme: get('scheme'),
+        hair: get('hair'),
+        outfit: get('outfit'),
+        glasses: get('glasses'),
+        mouth: get('mouth'),
+        prop: get('prop'),
+        topper: get('topper'),
+        pattern: get('pattern'),
+        terrain: get('terrain'),
         status: get('status'),
       } as never,
     ).svg

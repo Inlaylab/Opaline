@@ -1,6 +1,6 @@
 # Opaline for Web Components: seeded avatars with no framework
 
-<img src="../assets/cover.png" alt="Give every user a face: one person drawn in all eleven Opaline styles" width="100%">
+<img src="../assets/cover.png" alt="Give every user a face: one person drawn in all fifteen Opaline styles" width="100%">
 
 Most users never upload a photo. This guide shows how to give each of them their own avatar with one custom element, `<opaline-avatar>`. It works in plain HTML, a server-rendered template, a CMS or any framework.
 
@@ -52,14 +52,14 @@ With a bundler, put `import '@inlaylab/opaline-element'` in your entry file.
 
 Attributes:
 
-| Attribute | What it does                                                                                                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `seed`    | The string that decides the avatar. Use a stable ID or email.                                                                                                                                                            |
-| `look`    | The style name: `aura`, `morph`, `gradient`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk` or `doodle`.                                                                                               |
-| `size`    | Width and height in pixels.                                                                                                                                                                                              |
-| `src`     | A photo URL. See [photo fallback](#6-photo-fallback).                                                                                                                                                                    |
-| `alt`     | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech.                                                                                                        |
-| others    | `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `animal`, `coat`, `object`, `tone`, `scheme` and Plush `material`. |
+| Attribute | What it does                                                                                                                                                                                                                                                                                                    |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `seed`    | The string that decides the avatar. Use a stable ID or email.                                                                                                                                                                                                                                                   |
+| `look`    | The style name: `aura`, `morph`, `gradient`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk`, `doodle`, `moji`, `inkwell`, `isometric` or `contour`.                                                                                                                                           |
+| `size`    | Width and height in pixels.                                                                                                                                                                                                                                                                                     |
+| `src`     | A photo URL. See [photo fallback](#6-photo-fallback).                                                                                                                                                                                                                                                           |
+| `alt`     | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech.                                                                                                                                                                                               |
+| others    | `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `animal`, `coat`, `object`, `tone`, `scheme`, from 1.4 `hair`, `outfit`, `glasses`, `mouth`, `prop`, `topper`, `pattern`, `terrain` and Plush `material`. |
 
 Use the user ID rather than an email if people can change their email. Changing the seed changes the face.
 
@@ -67,7 +67,7 @@ Here `look` is a name, not an object, so there is nothing else to import.
 
 ## 4. Choose a style
 
-<img src="../assets/styles.png" alt="All eleven styles on colour tiles: Gradient, Critters, Cosmos, Plush, Folk, Clay, Morph, Doodle, Pip, Aura and Initials" width="100%">
+<img src="../assets/styles.png" alt="All fifteen styles on colour tiles: Gradient, Critters, Moji, Cosmos, Plush, Inkwell, Folk, Isometric, Clay, Morph, Contour, Doodle, Pip, Aura and Initials" width="100%">
 
 ```html
 <opaline-avatar seed="ada@inlay.dev" look="aura"></opaline-avatar>
@@ -77,19 +77,23 @@ Here `look` is a name, not an object, so there is nothing else to import.
 <opaline-avatar seed="ada@inlay.dev" look="initials"></opaline-avatar>
 ```
 
-| Style    | Looks like                                 |
-| -------- | ------------------------------------------ |
-| Aura     | A glowing orb of blended color             |
-| Morph    | An organic blob with a face                |
-| Gradient | Smooth shapes with expressive faces        |
-| Clay     | Small characters with jelly or hood bodies |
-| Plush    | Gummy critters with a seeded accessory     |
-| Pip      | Geometric shapes with two pill eyes        |
-| Initials | Letters from the seed on a seeded tile     |
-| Critters | Soft vinyl-toy animals, nineteen of them   |
-| Cosmos   | Glowing pastel space objects               |
-| Folk     | Human-like people with personality faces   |
-| Doodle   | Face-only line drawings                    |
+| Style     | Looks like                                 |
+| --------- | ------------------------------------------ |
+| Aura      | A glowing orb of blended color             |
+| Morph     | An organic blob with a face                |
+| Gradient  | Smooth shapes with expressive faces        |
+| Clay      | Small characters with jelly or hood bodies |
+| Plush     | Gummy critters with a seeded accessory     |
+| Pip       | Geometric shapes with two pill eyes        |
+| Initials  | Letters from the seed on a seeded tile     |
+| Critters  | Soft vinyl-toy animals, nineteen of them   |
+| Cosmos    | Glowing pastel space objects               |
+| Folk      | Human-like people with personality faces   |
+| Doodle    | Face-only line drawings                    |
+| Moji      | Bright cartoon people                      |
+| Inkwell   | Ink-line people with props                 |
+| Isometric | Little block characters                    |
+| Contour   | Contour-map tiles                          |
 
 ## 5. Customize Clay and Initials
 
@@ -124,7 +128,11 @@ Any attribute you set fixes that part. The seed fills in everything else.
 
 Letters come from the seed: `Zoë Nguyễn` gives ZN. Set `text` for your own, up to 3 characters. Every script works, and the letters clear WCAG AA (4.5:1) contrast.
 
-Every style accepts `shape`: `circle`, `squircle` or `square`. Folk and Doodle also take `none`, which drops their tile.
+Every style accepts `shape`: `circle`, `squircle` or `square`. Folk, Doodle, Moji, Inkwell and Isometric also take `none`, which drops their tile.
+
+### New in 1.4: Moji, Inkwell, Isometric and Contour
+
+Moji takes `hair`, `outfit` and `expression`; Inkwell takes `hair`, `glasses`, `mouth`, `prop` and `expression`; Isometric takes `body`, `topper`, `prop`, `pattern`, `expression` and `palette`; Contour takes `terrain` and `palette`. Moji, Inkwell and Isometric share 26 expressions.
 
 ### New in 1.3: Critters, Cosmos, Folk, Doodle and status
 

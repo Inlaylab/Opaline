@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import { createAvatar } from '../src/index.ts'
-import { FROZEN, FROZEN_13, FROZEN_SEEDS } from './frozen-cases.ts'
+import { FROZEN, FROZEN_13, FROZEN_14, FROZEN_SEEDS } from './frozen-cases.ts'
 
 const read = (file: string): Record<string, string[]> =>
   JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'))
@@ -11,6 +11,7 @@ const digest = (svg: string) => createHash('sha256').update(svg).digest('hex').s
 for (const [label, cases, manifest] of [
   ['1.x', FROZEN, read('./frozen-1.json')],
   ['1.3', FROZEN_13, read('./frozen-1.3.json')],
+  ['1.4', FROZEN_14, read('./frozen-1.4.json')],
 ] as const) {
   for (const [name, style, sets] of cases)
     for (const opts of sets) {

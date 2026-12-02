@@ -31,7 +31,7 @@ const RING = 'var(--avatar-ring, #fff)'
  */
 export function avatarGroup(
   members: readonly GroupMember[],
-  // `none` (Folk and Doodle without a tile) rings like a circle.
+  // `none` (a style without its tile) rings like a circle.
   { max, size = 40, shape }: { max?: number; size?: number; shape?: Shape | 'none' } = {},
 ): GroupLayout {
   const all = members.map((m) => (m !== null && typeof m === 'object' ? m : { seed: m }))

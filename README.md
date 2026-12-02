@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/cover.png" alt="Give every user a face: one person drawn in all eleven Opaline styles" width="100%">
+  <img src="docs/assets/cover.png" alt="Give every user a face: one person drawn in all fifteen Opaline styles" width="100%">
 </p>
 
 <p align="center">
@@ -63,23 +63,27 @@ Each style can draw about 4.3 billion faces, because the seed is hashed to 32 bi
 
 ## Styles
 
-<img src="docs/assets/styles.png" alt="All eleven styles on colour tiles: Gradient, Critters, Cosmos, Plush, Folk, Clay, Morph, Doodle, Pip, Aura and Initials" width="100%">
+<img src="docs/assets/styles.png" alt="All fifteen styles on colour tiles: Gradient, Critters, Moji, Cosmos, Plush, Inkwell, Folk, Isometric, Clay, Morph, Contour, Doodle, Pip, Aura and Initials" width="100%">
 
-| Style        | Import                       | Looks like                                                      |
-| ------------ | ---------------------------- | --------------------------------------------------------------- |
-| **Aura**     | `@inlaylab/opaline/aura`     | A glowing orb of blended color                                  |
-| **Morph**    | `@inlaylab/opaline/morph`    | An organic blob with a face                                     |
-| **Gradient** | `@inlaylab/opaline/gradient` | Smooth shapes with expressive faces                             |
-| **Clay**     | `@inlaylab/opaline/clay`     | Small characters: a jelly body, or a hood with animal ears      |
-| **Plush**    | `@inlaylab/opaline/plush`    | Gummy critters, now and then wearing a hat, glasses or a flower |
-| **Pip**      | `@inlaylab/opaline/pip`      | Bold geometric shapes with two pill eyes, legible down to 24px  |
-| **Initials** | `@inlaylab/opaline/initials` | The person's initials on a seeded tile with the Opaline sheen   |
-| **Critters** | `@inlaylab/opaline/critters` | Soft vinyl-toy animals, nineteen of them, with jolly faces      |
-| **Cosmos**   | `@inlaylab/opaline/cosmos`   | Glowing pastel space objects with colour themes                 |
-| **Folk**     | `@inlaylab/opaline/folk`     | Human-like people with funny, moody or cocky faces              |
-| **Doodle**   | `@inlaylab/opaline/doodle`   | Face-only line drawings with big, expressive features           |
+| Style         | Import                        | Looks like                                                      |
+| ------------- | ----------------------------- | --------------------------------------------------------------- |
+| **Aura**      | `@inlaylab/opaline/aura`      | A glowing orb of blended color                                  |
+| **Morph**     | `@inlaylab/opaline/morph`     | An organic blob with a face                                     |
+| **Gradient**  | `@inlaylab/opaline/gradient`  | Smooth shapes with expressive faces                             |
+| **Clay**      | `@inlaylab/opaline/clay`      | Small characters: a jelly body, or a hood with animal ears      |
+| **Plush**     | `@inlaylab/opaline/plush`     | Gummy critters, now and then wearing a hat, glasses or a flower |
+| **Pip**       | `@inlaylab/opaline/pip`       | Bold geometric shapes with two pill eyes, legible down to 24px  |
+| **Initials**  | `@inlaylab/opaline/initials`  | The person's initials on a seeded tile with the Opaline sheen   |
+| **Critters**  | `@inlaylab/opaline/critters`  | Soft vinyl-toy animals, nineteen of them, with jolly faces      |
+| **Cosmos**    | `@inlaylab/opaline/cosmos`    | Glowing pastel space objects with colour themes                 |
+| **Folk**      | `@inlaylab/opaline/folk`      | Human-like people with funny, moody or cocky faces              |
+| **Doodle**    | `@inlaylab/opaline/doodle`    | Face-only line drawings with big, expressive features           |
+| **Moji**      | `@inlaylab/opaline/moji`      | Bright cartoon people with big hair and bold outfits            |
+| **Inkwell**   | `@inlaylab/opaline/inkwell`   | Ink-line people with a splash of colour and something in hand   |
+| **Isometric** | `@inlaylab/opaline/isometric` | Little block characters: houses, robots, sofas, with toppers    |
+| **Contour**   | `@inlaylab/opaline/contour`   | A contour map of a made-up land, in the seed's hue              |
 
-A seed keeps its color in every style, so switching looks never recolors your users. Two exceptions, by design: Critters use natural animal coats (set `coat: 'palette'` to follow the seed), and Cosmos objects keep their own colours.
+A seed keeps its color in every style, so switching looks never recolors your users. The exceptions, by design: Critters use natural animal coats (set `coat: 'palette'` to follow the seed), Cosmos objects keep their own colours, and Moji and Inkwell colour hair, skin and clothes on their own.
 
 You can try all of them in the [playground](https://inlaylab.github.io/Opaline/playground/).
 
@@ -236,6 +240,24 @@ createAvatar(pip, { seed: 'ada@inlay.dev', form: 'heart', finish: 'gloss' })
 
 Plush takes `mood`, `expression` and `family` like Morph, and `material`: `gummy` (its 1.2 look, the default), `flat` or `soft`. Plush ignores `finish`, as in 1.2, so a finish shared across looks never changes it. Pip takes `finish` (`flat` by default) and has pill eyes instead of expressions.
 
+### New in 1.4
+
+Every 1.3 seed and option set renders the same bytes in 1.4, except the Folk, Cosmos and Critters avatars below.
+
+```ts
+import { moji } from '@inlaylab/opaline/moji'
+import { inkwell } from '@inlaylab/opaline/inkwell'
+import { isometric } from '@inlaylab/opaline/isometric'
+import { contour } from '@inlaylab/opaline/contour'
+
+createAvatar(moji, { seed, hair: 'curls', outfit: 'hoodie', expression: 'grin' })
+createAvatar(inkwell, { seed, glasses: 'round', prop: 'mug' })
+createAvatar(isometric, { seed, body: 'house', topper: 'sprout', palette: 'pastel' })
+createAvatar(contour, { seed, terrain: 'lakes', shape: 'circle' })
+```
+
+Moji takes `hair` (23), `outfit` (15) and `expression`, and sits on a `circle` by default. Inkwell takes `hair` (27), `glasses`, `mouth` (25), `prop` and `expression`, on a `square` tile. Isometric takes `body` (12), `topper`, `prop`, `pattern`, `expression` and `palette`, on a `square` tile. All three take `shape: 'none'` to drop the tile, and share 26 expressions, from `calm` to `oops`. Contour takes `terrain` (`layers`, `island`, `lakes`, `thermal`) and `palette`, and always fills its tile.
+
 ### New in 1.3
 
 Every 1.2 seed and option set renders the same bytes in 1.3. The new styles and values appear only when you set them.
@@ -263,7 +285,7 @@ Every style takes `status` (`online`, `away`, `busy`, `offline`), which draws a 
 
 The older styles gain values too. `finish: 'gummy'` works on Morph, Gradient, Pip, Clay and Critters. Eight more expressions (`starry`, `love`, `laugh`, `cool`, `nice`, `smug`, `yawn`, `wow`) can be set by name. Gradient takes `form` for its own smooth outlines, and Morph takes three more `family` values (`star`, `drop`, `bloom`).
 
-Bundles are larger in 1.3, because the shared faces, the gummy finish, Gradient forms and the status badge ship with every style. Core + Morph is 6.6 KB gzipped (4.9 KB in 1.2). Making them optional is planned for 1.4 (see the [roadmap](ROADMAP.md)).
+Bundles are larger since 1.3, because the shared faces, the gummy finish, Gradient forms and the status badge ship with every style. Core + Morph is 6.56 KB gzipped in 1.4 (4.9 KB in 1.2). Making them optional is planned for 2.0 (see the [roadmap](ROADMAP.md)).
 
 ### Initials and shapes
 
@@ -283,7 +305,8 @@ Every style takes `shape`: `circle`, `squircle` or `square`.
 - Aura and Initials draw their tile in that shape. They default to `circle`.
 - Morph, Gradient, Clay, Plush, Pip and Critters draw a soft tinted tile in that shape behind the character. Leave `shape` unset for a transparent background.
 - Cosmos sits on a night-sky tile in that shape.
-- Folk and Doodle default to `square`; `none` drops the tile.
+- Folk, Doodle, Inkwell and Isometric default to `square`, and Moji to `circle`; `none` drops the tile.
+- Contour is always a tile, `square` by default.
 
 ### Theming
 
@@ -351,7 +374,7 @@ SSR samples render the same avatars on the server and check in a browser that hy
 
 [inlaylab.github.io/Opaline](https://inlaylab.github.io/Opaline/) is built with Astro from `apps/docs`.
 
-- On the home page, type a name and the page takes its colour. One person stands in the middle with their other ten styles around them. You can change the style of a whole product at once, try groups, presence and PNG export, and see a checksum measured on the server and again in your browser.
+- On the home page, type a name and the page takes its colour. One person stands in the middle with their other fourteen styles around them. You can change the style of a whole product at once, try groups, presence and PNG export, and see a checksum measured on the server and again in your browser.
 - The [playground](https://inlaylab.github.io/Opaline/playground/) is a full-screen tool. Pick a style from the dock, tune it with tiles that show your own avatar, then download SVG or PNG, or copy the code for your framework. Every setting is in the address, so you can share a link to an exact avatar: [`?seed=grace+hopper&style=initials&shape=squircle`](https://inlaylab.github.io/Opaline/playground/?seed=grace+hopper&style=initials&shape=squircle).
 - [Styles](https://inlaylab.github.io/Opaline/styles/) has a page for each style, where every option value is a button that changes the face, the code and the playground link.
 - The [docs](https://inlaylab.github.io/Opaline/docs/) have a quick start, a guide page per framework and search.

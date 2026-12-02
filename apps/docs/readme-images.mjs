@@ -14,9 +14,13 @@ import { doodle } from '@inlaylab/opaline/doodle'
 import { folk } from '@inlaylab/opaline/folk'
 import { gradient } from '@inlaylab/opaline/gradient'
 import { initials } from '@inlaylab/opaline/initials'
+import { inkwell } from '@inlaylab/opaline/inkwell'
+import { isometric } from '@inlaylab/opaline/isometric'
+import { moji } from '@inlaylab/opaline/moji'
 import { morph } from '@inlaylab/opaline/morph'
 import { pip } from '@inlaylab/opaline/pip'
 import { plush } from '@inlaylab/opaline/plush'
+import { contour } from '@inlaylab/opaline/contour'
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url))
 const { version } = JSON.parse(readFileSync(path('../../packages/core/package.json'), 'utf8'))
@@ -37,6 +41,8 @@ let n = 0
 // Branding shows only smiling and playful faces; styles without expressions ignore this.
 const FUN = ['beam', 'cheeky', 'giggle', 'wink', 'proud', 'content']
 const PEOPLE = new Set([folk, doodle])
+// Styles that draw their own tile: on a colour tile they stand alone, in the ring they get a circle.
+const OWN_TILE = new Set([folk, doodle, moji, inkwell, isometric])
 const face = (style, seed, opts = {}) =>
   createAvatar(style, {
     seed,
@@ -66,33 +72,41 @@ pre{font:400 27px/1.62 'Geist Mono';color:#1f2328;white-space:pre-wrap}
 const STYLES = [
   ['Gradient', gradient, 245, 'Smooth and expressive', 'Ada'],
   ['Critters', critters, 75, 'Vinyl-toy animals', 'Kofi'],
+  ['Moji', moji, 340, 'Bright cartoon people', 'Aiko'],
   ['Cosmos', cosmos, 262, 'Glowing space objects', 'Hana'],
   ['Plush', plush, 350, 'Gummy critters', 'Mateo'],
+  ['Inkwell', inkwell, 40, 'Inked people with props', 'Søren'],
   ['Folk', folk, 25, 'People with personality', 'Priya'],
+  ['Isometric', isometric, 200, 'Little block characters', 'Zoë'],
   ['Clay', clay, 145, 'Little characters', 'Lena'],
   ['Morph', morph, 190, 'Blob with a face', 'Grace'],
+  ['Contour', contour, 160, 'Contour-map tiles', 'Linus'],
   ['Doodle', doodle, 100, 'Face-only line drawing', 'Ravi'],
   ['Pip', pip, 55, 'Shapes with pill eyes', 'Ines'],
   ['Aura', aura, 220, 'Glowing orb', 'Maya'],
   ['Initials', initials, 165, 'Letters on a tile', 'Olu'],
 ]
-// One person in the middle, their other ten styles around them: the site's hero.
+// One person in the middle, their other fourteen styles around them: the site's hero.
 const RING = [
   [50, 50, 47],
-  [17, 22, 19],
-  [40, 10, 17],
-  [63, 10, 17],
-  [85, 23, 19],
-  [91, 49, 16],
-  [85, 75, 17],
-  [63, 89, 16],
-  [39, 89, 17],
-  [16, 76, 19],
-  [9, 49, 16],
+  [11, 37, 14],
+  [20, 22, 12.5],
+  [36, 12, 14],
+  [54, 10, 12.5],
+  [71, 15, 14],
+  [84, 28, 12.5],
+  [91, 45, 14],
+  [89, 63, 12.5],
+  [80, 78, 14],
+  [64, 88, 12.5],
+  [46, 90, 14],
+  [29, 85, 12.5],
+  [16, 72, 14],
+  [9, 55, 12.5],
 ]
 const crowd = STYLES.map(([, style], i) => {
   const [x, y, w] = RING[i]
-  return `<div class="c" style="--x:${x}%;--y:${y}%;--w:${w}%">${face(style, 'Starfire', PEOPLE.has(style) ? { shape: 'circle' } : { expression: undefined })}</div>`
+  return `<div class="c" style="--x:${x}%;--y:${y}%;--w:${w}%">${face(style, 'Starfire', OWN_TILE.has(style) || style === contour ? { shape: 'circle' } : { expression: undefined })}</div>`
 }).join('')
 
 const cover = `<div class="field" style="--t:244;height:840px">
@@ -117,7 +131,7 @@ const og = `<div class="field" style="--t:244;width:1200px;height:630px;border-r
 const tile = ([name, style, hue, hint, seed], i) =>
   `<div class="tile" style="--t:${hue};grid-column:span ${[5, 4][i] ?? 3};height:310px;padding:24px 28px">
     <h3 style="font-size:42px">${name}</h3><p style="margin-top:6px;font-size:22px">${hint}</p>
-    <div style="position:absolute;right:${i < 2 ? 4 : -2}%;bottom:${i < 2 ? -64 : -44}px;width:${i < 2 ? 320 : 250}px">${face(style, seed, PEOPLE.has(style) ? { shape: 'none' } : {})}</div>
+    <div style="position:absolute;right:${i < 2 ? 4 : -2}%;bottom:${i < 2 ? -64 : -44}px;width:${i < 2 ? 320 : 250}px">${face(style, seed, OWN_TILE.has(style) ? { shape: 'none' } : style === contour ? { shape: 'circle' } : {})}</div>
   </div>`
 const styles = `<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:16px">${STYLES.map(tile).join('')}</div>`
 

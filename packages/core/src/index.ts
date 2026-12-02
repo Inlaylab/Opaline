@@ -31,6 +31,17 @@ export type { Critter, CrittersOptions } from './styles/critters.ts'
 export type { CosmosObject, CosmosOptions } from './styles/cosmos.ts'
 export type { FolkOptions } from './styles/folk.ts'
 export type { DoodleOptions } from './styles/doodle.ts'
+export type { MojiHair, MojiOptions, MojiOutfit } from './styles/moji.ts'
+export type { InkGlasses, InkHair, InkMouth, InkProp, InkwellOptions } from './styles/inkwell.ts'
+export type {
+  IsoBody,
+  IsometricOptions,
+  IsoPattern,
+  IsoProp,
+  IsoTopper,
+} from './styles/isometric.ts'
+export type { Terrain, ContourOptions } from './styles/contour.ts'
+export type { CastExpression } from './parts/cast.ts'
 export type { PersonaExpression, PersonaMood, PersonaShape, Scheme } from './parts/persona.ts'
 export { statusLabel, type Status } from './parts/status.ts'
 export type { Accessory } from './parts/accessory.ts'
@@ -53,6 +64,11 @@ import type { CrittersOptions as _Critters } from './styles/critters.ts'
 import type { CosmosOptions as _Cosmos } from './styles/cosmos.ts'
 import type { FolkOptions as _Folk } from './styles/folk.ts'
 import type { DoodleOptions as _Doodle } from './styles/doodle.ts'
+import type { MojiOptions as _Moji } from './styles/moji.ts'
+import type { InkwellOptions as _Inkwell } from './styles/inkwell.ts'
+import type { IsometricOptions as _Isometric } from './styles/isometric.ts'
+import type { ContourOptions as _Contour } from './styles/contour.ts'
+import type { CastExpression as _CE } from './parts/cast.ts'
 import type { Finish as _Finish } from './parts/finish.ts'
 import type { Expression as _Expression, Mood as _Mood } from './parts/face.ts'
 import type {
@@ -66,9 +82,12 @@ import type { Status as _Status } from './parts/status.ts'
 type Shared = {
   finish?: _Finish
   mood?: _Mood | _PM
-  expression?: _Expression | _PE
+  expression?: _Expression | _PE | _CE
   shape?: _PS
   form?: _PipForm | _GradientForm
+  body?: _Clay['body'] | _Isometric['body']
+  hair?: _Moji['hair'] | _Inkwell['hair']
+  prop?: _Inkwell['prop'] | _Isometric['prop']
 }
 type AllOptions = _Clay &
   _Aura &
@@ -79,7 +98,11 @@ type AllOptions = _Clay &
   _Critters &
   _Cosmos &
   _Folk &
-  _Doodle
+  _Doodle &
+  _Moji &
+  _Inkwell &
+  _Isometric &
+  _Contour
 /**
  * Every option of every style, for wrappers that take any style. A style ignores what it does not
  * use, and unknown values fall back to the style's default.

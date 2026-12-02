@@ -7,6 +7,24 @@ export type Notes = { New?: string[]; Improved?: string[]; Changed?: string[]; F
 export type Human = { title: string; summary: string; date?: string; notes: Notes }
 
 export const RELEASES: Record<string, Human> = {
+  '1.4.0': {
+    title: 'Moji, Inkwell, Isometric and Contour',
+    summary:
+      'Four new styles and Angular group options. Every 1.3 seed and option set renders the same bytes.',
+    notes: {
+      New: [
+        '`moji`: bright cartoon people, with `hair`, `outfit` and `expression`. A circle by default.',
+        '`inkwell`: ink-line people, with `hair`, `glasses`, `mouth`, `prop` and `expression`. A square tile by default.',
+        '`isometric`: little block characters, with `body`, `topper`, `prop`, `pattern`, `expression` and `palette`.',
+        '`contour`: a contour map in the seed hue, with `terrain`: `layers`, `island`, `lakes` or `thermal`.',
+        'Moji, Inkwell and Isometric share 26 expressions. Skin tone never depends on hair, clothes or props.',
+      ],
+      Improved: [
+        "The Angular group takes `shape: 'none'` and passes every per-style option to its members.",
+        'Bundles are slightly smaller with the same output: core + Morph is 6.56 KB gzipped, down from 6.61 KB. Optional shared parts move to 2.0.',
+      ],
+    },
+  },
   '1.3.0': {
     title: 'Critters, Cosmos, Folk and Doodle',
     date: '2026-11-30',

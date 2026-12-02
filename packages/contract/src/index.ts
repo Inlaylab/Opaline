@@ -1,10 +1,4 @@
-import {
-  createAvatar,
-  type GroupMember,
-  type LookOptions,
-  type Shape,
-  type Style,
-} from '@inlaylab/opaline'
+import { createAvatar, type GroupMember, type LookOptions, type Style } from '@inlaylab/opaline'
 import { aura } from '@inlaylab/opaline/aura'
 import { clay } from '@inlaylab/opaline/clay'
 import { cosmos } from '@inlaylab/opaline/cosmos'
@@ -16,6 +10,10 @@ import { initials } from '@inlaylab/opaline/initials'
 import { morph } from '@inlaylab/opaline/morph'
 import { pip } from '@inlaylab/opaline/pip'
 import { plush } from '@inlaylab/opaline/plush'
+import { moji } from '@inlaylab/opaline/moji'
+import { inkwell } from '@inlaylab/opaline/inkwell'
+import { isometric } from '@inlaylab/opaline/isometric'
+import { contour } from '@inlaylab/opaline/contour'
 import { afterEach, expect, test } from 'vitest'
 
 /** The props every wrapper accepts. `look` is a name here; each adapter maps it to its own input. */
@@ -36,6 +34,10 @@ export type Props = {
     | 'cosmos'
     | 'folk'
     | 'doodle'
+    | 'moji'
+    | 'inkwell'
+    | 'isometric'
+    | 'contour'
 } & LookOptions
 
 export type Adapter = {
@@ -61,6 +63,10 @@ export const STYLES: Record<NonNullable<Props['look']>, Style<any>> = {
   cosmos,
   folk,
   doodle,
+  moji,
+  inkwell,
+  isometric,
+  contour,
 }
 
 // A real 1×1 PNG, and bytes that are not an image, so no test needs the network.
@@ -149,7 +155,18 @@ export function runContract(adapter: Adapter): void {
     for (const name of Object.keys(props)) expect(root.hasAttribute(name)).toBe(false)
   })
 
-  for (const look of ['gradient', 'clay', 'critters', 'cosmos', 'folk', 'doodle'] as const)
+  for (const look of [
+    'gradient',
+    'clay',
+    'critters',
+    'cosmos',
+    'folk',
+    'doodle',
+    'moji',
+    'inkwell',
+    'isometric',
+    'contour',
+  ] as const)
     test(`${adapter.name}: instance ids differ for the same ${look} avatar`, async () => {
       const a = await adapter.render({ seed: 'same', look })
       const b = await adapter.render({ seed: 'same', look })
@@ -194,6 +211,27 @@ export function runContract(adapter: Adapter): void {
       { seed: 'b', look: 'doodle', scheme: 'duotone', mood: 'attitude', shape: 'none' },
       { seed: 'b', look: 'gradient', form: 'bean', finish: 'gummy' },
       { seed: 'b', look: 'plush', material: 'flat', accessory: 'crown' },
+    ] as Props[]) {
+      const root = await adapter.render(props)
+      expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
+    }
+  })
+
+  test(`${adapter.name}: 1.4 styles and options reach the core`, async () => {
+    for (const props of [
+      { seed: 'b', look: 'moji', hair: 'cap', outfit: 'polka' },
+      {
+        seed: 'b',
+        look: 'inkwell',
+        glasses: 'round',
+        prop: 'mug',
+        mouth: 'wide',
+        expression: 'calm',
+      },
+      { seed: 'b', look: 'isometric', body: 'house', topper: 'bow', pattern: 'dots', prop: 'gem' },
+      { seed: 'b', look: 'contour', terrain: 'lakes', shape: 'circle' },
+      // A Clay body means nothing to Isometric, which keeps its own.
+      { seed: 'b', look: 'isometric', body: 'hood' },
     ] as Props[]) {
       const root = await adapter.render(props)
       expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
@@ -282,12 +320,12 @@ export type GroupProps = {
   size?: number
   alt?: string
   look?: NonNullable<Props['look']>
-  shape?: Shape
-  palette?: Props['palette']
-}
+} & LookOptions
 
 export type GroupAdapter = {
   name: string
+  /** False where avatars are the caller's own children and carry their own options. */
+  styleOptions?: false
   /** Mounts the group and resolves with its root `[data-opaline-group]` element. */
   render(props: GroupProps): Promise<HTMLElement>
   cleanup?(): void
@@ -322,6 +360,22 @@ export function runGroupContract(adapter: GroupAdapter): void {
     expect(more.getAttribute('aria-label')).toBe('2 more')
     expect(more.getBoundingClientRect().width).toBeCloseTo(40, 0)
   })
+
+  if (adapter.styleOptions !== false)
+    test(`${adapter.name} group: style options reach every member`, async () => {
+      for (const props of [
+        { look: 'folk', shape: 'none', scheme: 'sepia' },
+        { look: 'critters', animal: 'fox', coat: 'palette' },
+        { look: 'isometric', body: 'house', topper: 'bow' },
+      ] as Omit<GroupProps, 'members'>[]) {
+        const root = await adapter.render({ members: people, size: 40, ...props })
+        membersOf(root).forEach((m, i) =>
+          expect(stripInstance(svgOf(m).outerHTML)).toBe(
+            expectedSvg({ ...props, seed: people[i] as string, size: 40 }),
+          ),
+        )
+      }
+    })
 
   test(`${adapter.name} group: everyone and no chip without max`, async () => {
     const root = await adapter.render({ members: people })

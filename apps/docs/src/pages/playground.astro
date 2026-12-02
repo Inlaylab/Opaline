@@ -1,19 +1,12 @@
 ---
 import Base from '../layouts/Base.astro'
-import { STYLE_INFO } from '../data/styles'
+import { CONTROLS, ROW, STYLE_INFO } from '../data/styles'
 
 // The dock: every style, drawn for your name. Same order as the home page.
-const DOCK = ['gradient', 'critters', 'cosmos', 'plush', 'folk', 'clay', 'morph', 'doodle', 'pip', 'aura', 'initials']
+const DOCK = ROW
 const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
 const PALETTES = ['', 'pastel', 'electric', 'muted', 'warm', 'cool', 'mono']
 const EXPRESSIONS = ['beam', 'content', 'proud', 'dreamy', 'hmm', 'shy', 'sleepy', 'curious', 'oh', 'cheeky', 'wink', 'giggle', 'starry', 'love', 'laugh', 'cool', 'nice', 'smug', 'yawn', 'wow']
-const FACES = ['grin', 'beam', 'laugh', 'hearts', 'starry', 'wink', 'cheeky', 'whistle', 'smug', 'cool', 'boss', 'meh', 'chill', 'thinking', 'moody', 'dreamy', 'shook', 'oops']
-const ANIMALS = ['cat', 'sloth', 'dog', 'hamster', 'rabbit', 'ferret', 'fox', 'panda', 'koala', 'penguin', 'deer', 'frog', 'owl', 'chick', 'axolotl', 'lion', 'pig', 'mouse', 'octopus']
-const OBJECTS = ['sun', 'galaxy', 'black hole', 'nebula', 'comet', 'moon', 'crescent', 'star', 'quasar', 'pulsar', 'ufo', 'rocket', 'asteroid', 'supernova', 'satellite']
-const SCHEMES = ['natural', 'bare', 'sepia', 'greyscale', 'duotone', 'muted', 'electric', 'inverted', 'pastel', 'bold', 'sunrise']
-const GFORMS = ['pebble', 'bean', 'cloud', 'leaf', 'shell', 'wave', 'bun', 'kite', 'cushion']
-const ACCESSORIES = ['none', 'beret', 'cap', 'beanie', 'glasses', 'shades', 'flower', 'sprout', 'bow', 'star', 'pumpkin', 'party', 'headphones', 'crown']
-const FORMS = ['circle', 'squircle', 'triangle', 'hexagon', 'diamond', 'heart', 'drop', 'pill', 'dome', 'star', 'clover', 'shield', 'octagon', 'ghost']
 const TABS = [
   ['core', 'Core'],
   ['react', 'React'],
@@ -26,15 +19,9 @@ const TABS = [
 ]
 const AT = [20, 32, 48, 64]
 // Tile groups: each value is drawn as the avatar would look with it. '' is the seed's own pick.
-const TILES: { id: string; label: string; values: string[]; seeded: string }[] = [
-  { id: 'gform', label: 'Form', values: GFORMS, seeded: 'Classic' },
-  { id: 'body', label: 'Body', values: ['jelly', 'hood', 'ghost'], seeded: 'Seeded' },
-  { id: 'accessory', label: 'Wears', values: ACCESSORIES, seeded: 'Seeded' },
-  { id: 'form', label: 'Form', values: FORMS, seeded: 'Seeded' },
-  { id: 'animal', label: 'Animal', values: ANIMALS, seeded: 'Seeded' },
-  { id: 'object', label: 'Object', values: OBJECTS, seeded: 'Seeded' },
-  { id: 'scheme', label: 'Colour look', values: SCHEMES, seeded: 'Default' },
-]
+const TILES = CONTROLS.filter((c) => !c.more)
+// Long lists of faces wait in a closed drawer.
+const DRAWERS = CONTROLS.filter((c) => c.more)
 ---
 
 <Base page="playground" app title="Opaline playground: design and export an SVG avatar" description="Pick a style, tune it, and download it as SVG or PNG, or copy the code for your framework.">
@@ -180,13 +167,15 @@ const TILES: { id: string; label: string; values: string[]; seeded: string }[] =
           </div>
         </details>
 
-        <details class="psec more" id="pg-face-field" hidden>
-          <summary>Face <span class="psec-note" id="pg-face-name">seeded</span></summary>
-          <div class="tiles">
-            <label class="tile"><input type="radio" name="pg-face" value="" checked /><span data-tile="face" data-val=""></span><small>seeded</small></label>
-            {FACES.map((v) => <label class="tile"><input type="radio" name="pg-face" value={v} /><span data-tile="face" data-val={v}></span><small>{v}</small></label>)}
-          </div>
-        </details>
+        {DRAWERS.map((d) => (
+          <details class="psec more" id={`pg-${d.id}-field`} hidden>
+            <summary>{d.label} <span class="psec-note" id={`pg-${d.id}-name`}>{d.seeded}</span></summary>
+            <div class="tiles">
+              <label class="tile"><input type="radio" name={`pg-${d.id}`} value="" checked /><span data-tile={d.id} data-val=""></span><small>{d.seeded}</small></label>
+              {d.values.map((v) => <label class="tile"><input type="radio" name={`pg-${d.id}`} value={v} /><span data-tile={d.id} data-val={v}></span><small>{v}</small></label>)}
+            </div>
+          </details>
+        ))}
       </div>
 
       <div class="panel-actions">

@@ -80,21 +80,8 @@ export const EXPRESSIONS: Record<Expression, Spec> = {
   yawn: { mood: 'calm', eyes: ['lid', 'lid'], mouth: 'yawn' },
   wow: { mood: 'surprised', eyes: ['sparkle', 'sparkle'], mouth: 'o', brow: 'raise' },
 }
-/** The 1.2 set. Free and mood picks draw only from it unless a style passes its own `pool`. */
-export const LEGACY_EXPRESSIONS = [
-  'beam',
-  'content',
-  'proud',
-  'dreamy',
-  'hmm',
-  'shy',
-  'sleepy',
-  'curious',
-  'oh',
-  'cheeky',
-  'wink',
-  'giggle',
-] as const satisfies readonly Expression[]
+/** The 1.2 set: the first twelve, in this order. Free and mood picks draw only from it unless a style passes its own `pool`. */
+export const LEGACY_EXPRESSIONS = Object.keys(EXPRESSIONS).slice(0, 12) as Expression[]
 /** Happy and playful only: the default pool of Critters and Cosmos. */
 export const JOLLY: readonly Expression[] = [
   'beam',

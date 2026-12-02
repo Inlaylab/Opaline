@@ -20,7 +20,7 @@ npm i @inlaylab/opaline-element
 ></opaline-avatar>
 ```
 
-The attributes are `seed`, `look` (`morph`, `gradient`, `aura`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk` or `doodle`), `size`, `src`, `alt`, `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `material`, `animal`, `coat`, `object`, `tone` and `scheme`. An attribute value the style does not know falls back to the default.
+The attributes are `seed`, `look` (`morph`, `gradient`, `aura`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk`, `doodle`, `moji`, `inkwell`, `isometric` or `contour`), `size`, `src`, `alt`, `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `material`, `animal`, `coat`, `object`, `tone`, `scheme`, and from 1.4 `hair`, `outfit`, `glasses`, `mouth`, `prop`, `topper`, `pattern` and `terrain`. An attribute value the style does not know falls back to the default.
 
 With `status` and `alt`, the avatar is read out as `Ada (away)`.
 

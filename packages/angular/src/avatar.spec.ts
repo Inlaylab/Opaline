@@ -44,6 +44,14 @@ const INPUTS = [
   'object',
   'tone',
   'scheme',
+  'hair',
+  'outfit',
+  'glasses',
+  'mouth',
+  'prop',
+  'topper',
+  'pattern',
+  'terrain',
   'status',
 ] as const
 

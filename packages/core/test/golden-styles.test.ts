@@ -9,6 +9,10 @@ import { initials } from '../src/styles/initials.ts'
 import { morph } from '../src/styles/morph.ts'
 import { pip } from '../src/styles/pip.ts'
 import { plush } from '../src/styles/plush.ts'
+import { moji } from '../src/styles/moji.ts'
+import { inkwell } from '../src/styles/inkwell.ts'
+import { isometric } from '../src/styles/isometric.ts'
+import { contour } from '../src/styles/contour.ts'
 import { goldenSuite } from './golden.ts'
 
 goldenSuite(morph, 'morph')
@@ -35,3 +39,8 @@ goldenSuite(cosmos, 'cosmos')
 goldenSuite(folk, 'folk')
 goldenSuite(doodle, 'doodle')
 goldenSuite(morph, 'morph-status', { status: 'away' })
+goldenSuite(moji, 'moji')
+goldenSuite(inkwell, 'inkwell')
+goldenSuite(isometric, 'isometric')
+goldenSuite(contour, 'contour')
+goldenSuite(contour, 'contour-lakes', { terrain: 'lakes' })

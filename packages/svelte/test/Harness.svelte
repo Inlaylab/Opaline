@@ -5,6 +5,10 @@
   import { cosmos } from '@inlaylab/opaline/cosmos'
   import { critters } from '@inlaylab/opaline/critters'
   import { doodle } from '@inlaylab/opaline/doodle'
+  import { moji } from '@inlaylab/opaline/moji'
+  import { inkwell } from '@inlaylab/opaline/inkwell'
+  import { isometric } from '@inlaylab/opaline/isometric'
+  import { contour } from '@inlaylab/opaline/contour'
   import { folk } from '@inlaylab/opaline/folk'
   import { gradient } from '@inlaylab/opaline/gradient'
   import { initials } from '@inlaylab/opaline/initials'
@@ -19,7 +23,7 @@
   export const state = $state({ props: initial })
   const view = $derived.by(() => {
     const { look = 'morph', ...rest } = state.props
-    return { look: { morph, gradient, aura, clay, initials, plush, pip, critters, cosmos, folk, doodle }[look], ...rest }
+    return { look: { morph, gradient, aura, clay, initials, plush, pip, critters, cosmos, folk, doodle, moji, inkwell, isometric, contour }[look], ...rest }
   })
 </script>
 
