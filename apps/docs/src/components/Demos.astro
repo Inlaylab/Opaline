@@ -1,6 +1,6 @@
 ---
 import { createAvatar } from '@inlaylab/opaline'
-import { STYLE_INFO } from '../data/styles'
+import { HERO_KINDS, STYLE_INFO } from '../data/styles'
 import { STYLES, inCrowd } from '../scripts/styles'
 
 /** Real product screens built only from <opaline-avatar> and <opaline-avatar-group>. */
@@ -25,6 +25,14 @@ const INBOX = [
   ['Hana Sato', 'Your invoice is ready', 'Invoice #2041 for October is attached.', 'Tue', false],
   ['Mateo Rossi', 'Re: launch checklist', 'All green on my side. Shipping Friday!', 'Mon', false],
 ]
+const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
+const CALL = ['Amara Obi', 'Tomás Reyes', 'Yuki Mori', 'Noor Haddad', 'Felix Wren', 'Ines Duarte']
+const AGENTS = [
+  ['Triage', 'thinking', 'Reading 14 new tickets'],
+  ['Release notes', 'working', 'Drafting notes for v2.8'],
+  ['Test runner', 'done', '312 checks passed'],
+]
+const TEAMS = ['Platform team', 'Northwind', 'Design guild']
 const NOTES = [
   ['Grace Hopper', 'mentioned you in', 'API rate limits', '2m'],
   ['Søren Berg', 'approved', 'PR #412, new billing page', '1h'],
@@ -36,16 +44,21 @@ const NOTES = [
   <div class="wrap">
     <div class="sec-top">
       <h2 class="big">Change the style of a whole product.</h2>
-      <p>Pick a style and all five screens follow. Every face comes from its seed; nothing is uploaded or stored.</p>
+      <p>Pick a style and all seven screens follow. Every face comes from its seed; nothing is uploaded or stored.</p>
     </div>
     <fieldset class="skin" id="skin">
       <legend class="sr-only">Style for every screen</legend>
       <label><input type="radio" name="skin" value="" checked autocomplete="off" /><span>Mixed</span></label>
-      {STYLE_INFO.map((s) => (
-        <label>
-          <input type="radio" name="skin" value={s.id} autocomplete="off" />
-          <span><i set:html={createAvatar(STYLES[s.id]!, { seed: 'Ada', size: 28, instance: `k${s.id}`, ...inCrowd(s.id) } as never).svg} />{s.name}</span>
-        </label>
+      {HERO_KINDS.map(([, label, ids]) => (
+        <div class="skin-group" role="group" aria-label={label}>
+          <span class="skin-kind" aria-hidden="true">{label}</span>
+          {ids.map((id) => (
+            <label>
+              <input type="radio" name="skin" value={id} autocomplete="off" />
+              <span><i set:html={createAvatar(STYLES[id]!, { seed: 'Ada', size: 28, instance: `k${id}`, ...inCrowd(id) } as never).svg} />{INFO[id]!.name}</span>
+            </label>
+          ))}
+        </div>
       ))}
     </fieldset>
 
@@ -100,7 +113,7 @@ const NOTES = [
         <ul class="inbox">
           {INBOX.map(([name, subject, preview, time, unread]) => (
             <li class={unread ? 'unread' : undefined}>
-              <opaline-avatar seed={name as string} look="plush" size="40" alt={name as string}></opaline-avatar>
+              <opaline-avatar seed={name as string} look="faces" size="40" alt={name as string}></opaline-avatar>
               <div class="inbox-text">
                 <div class="inbox-top"><b>{name}</b><span class="muted">{time}</span></div>
                 <span class="inbox-subject">{subject}</span>
@@ -109,7 +122,7 @@ const NOTES = [
             </li>
           ))}
         </ul>
-        <footer class="demo-foot"><span class="demo-tag">Inbox</span><code>look="plush"</code></footer>
+        <footer class="demo-foot"><span class="demo-tag">Inbox</span><code>look="faces"</code></footer>
       </article>
 
       <article class="card demo span-8">
@@ -154,6 +167,40 @@ const NOTES = [
           ))}
         </ol>
         <footer class="demo-foot"><span class="demo-tag">Leaderboard</span><code>look="doodle"</code></footer>
+      </article>
+
+      <article class="card demo span-4">
+        <div class="list-head"><b>Agents</b><span class="muted">3 running</span></div>
+        <ul class="agents">
+          {AGENTS.map(([name, state, line]) => (
+            <li>
+              <opaline-avatar seed={name} look="automata" state={state} size="40" alt={`${name}, ${state}`}></opaline-avatar>
+              <div><b>{name}</b><span class="muted">{line}</span></div>
+              <span class={`status ${state}`}>{state}</span>
+            </li>
+          ))}
+        </ul>
+        <div class="teams">
+          {TEAMS.map((t) => (
+            <span class="team"><opaline-avatar seed={t} look="glass" text={t} size="28"></opaline-avatar>{t}</span>
+          ))}
+        </div>
+        <footer class="demo-foot"><span class="demo-tag">Agents and teams</span><code>look="automata" state="thinking"</code></footer>
+      </article>
+
+      <article class="card demo span-8">
+        <div class="call" aria-label="Video call">
+          {CALL.map((name, i) => (
+            <div class={`call-tile${i === 1 ? ' speaking' : ''}`}>
+              <opaline-avatar seed={name} look="faces" size="72" alt={name}></opaline-avatar>
+              <span class="call-name">{name}{i === 1 && <span class="sr-only">, speaking</span>}</span>
+            </div>
+          ))}
+        </div>
+        <div class="call-bar" aria-hidden="true">
+          <span>Mute</span><span>Camera</span><span>Share</span><span class="leave">Leave</span>
+        </div>
+        <footer class="demo-foot"><span class="demo-tag">Meeting</span><code>look="faces"</code></footer>
       </article>
 
     </div>

@@ -52,6 +52,15 @@ const INPUTS = [
   'topper',
   'pattern',
   'terrain',
+  'eyes',
+  'brows',
+  'moustache',
+  'extra',
+  'head',
+  'antenna',
+  'state',
+  'top',
+  'limbs',
   'status',
 ] as const
 

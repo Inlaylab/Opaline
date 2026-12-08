@@ -18,7 +18,6 @@ import {
   statusLabel,
   type Accessory,
   type BlobOptions,
-  type ClayOptions,
   type LookOptions,
   type Family,
   type PaletteName,
@@ -27,6 +26,14 @@ import {
 import { OpalineIds } from './ids'
 
 type ImageState = 'loading' | 'loaded' | 'error'
+
+/** Cosmos takes a theme number, Automata `friendly` or `pro`: numbers become numbers, words stay. */
+export const toneAttribute = (v: unknown): LookOptions['tone'] =>
+  v == null || v === ''
+    ? undefined
+    : typeof v === 'string' && !Number.isFinite(Number(v))
+      ? (v as LookOptions['tone'])
+      : numberAttribute(v)
 
 /** `<op-avatar seed="ada@inlay.dev" [look]="morph" />`: a seeded avatar with an optional photo. */
 @Component({
@@ -74,18 +81,27 @@ type ImageState = 'loading' | 'loaded' | 'error'
     '[attr.topper]': 'null',
     '[attr.pattern]': 'null',
     '[attr.terrain]': 'null',
+    '[attr.eyes]': 'null',
+    '[attr.brows]': 'null',
+    '[attr.moustache]': 'null',
+    '[attr.extra]': 'null',
+    '[attr.head]': 'null',
+    '[attr.antenna]': 'null',
+    '[attr.state]': 'null',
+    '[attr.top]': 'null',
+    '[attr.limbs]': 'null',
     '[attr.status]': 'null',
   },
   template: `<span style="display:contents" [innerHTML]="svg()"></span>
-    @if (src() && state() !== 'error') {
+    @if (src() && image() !== 'error') {
       <img
         #img
         [src]="src()"
         alt=""
         style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit"
-        [hidden]="state() !== 'loaded'"
-        (load)="state.set('loaded')"
-        (error)="state.set('error')"
+        [hidden]="image() !== 'loaded'"
+        (load)="image.set('loaded')"
+        (error)="image.set('error')"
       />
     }`,
 })
@@ -112,8 +128,8 @@ export class OpalineAvatar {
   /** Plush only: `gummy` (default), `flat` or `soft`. Plush ignores `finish`. */
   readonly material = input<LookOptions['material']>()
   readonly body = input<LookOptions['body']>()
-  readonly ears = input<ClayOptions['ears']>()
-  /** Initials only: letters to show instead of the ones from the seed. */
+  readonly ears = input<LookOptions['ears']>()
+  /** Initials and Glass: letters, or a team name, to show instead of the seed's. */
   readonly text = input<string>()
   /** Plush only: something the critter wears. */
   readonly accessory = input<Accessory>()
@@ -125,7 +141,7 @@ export class OpalineAvatar {
   /** Cosmos only: the object and its colour theme. */
   readonly object = input<LookOptions['object']>()
   readonly tone = input(undefined, {
-    transform: (v: unknown) => (v == null || v === '' ? undefined : numberAttribute(v)),
+    transform: toneAttribute,
   })
   /** Folk and Doodle: the colour look. */
   readonly scheme = input<LookOptions['scheme']>()
@@ -143,6 +159,20 @@ export class OpalineAvatar {
   readonly pattern = input<LookOptions['pattern']>()
   /** Contour only. */
   readonly terrain = input<LookOptions['terrain']>()
+  /** Faces, Automata and Beasties. */
+  readonly eyes = input<LookOptions['eyes']>()
+  /** Faces only. */
+  readonly brows = input<LookOptions['brows']>()
+  readonly moustache = input<LookOptions['moustache']>()
+  readonly extra = input<LookOptions['extra']>()
+  /** Automata only. */
+  readonly head = input<LookOptions['head']>()
+  readonly antenna = input<LookOptions['antenna']>()
+  /** Automata only: what the agent is doing. */
+  readonly state = input<LookOptions['state']>()
+  /** Beasties only. */
+  readonly top = input<LookOptions['top']>()
+  readonly limbs = input<LookOptions['limbs']>()
   /** A presence badge; with `alt` it is read out too, e.g. `Ada (away)`. */
   readonly status = input<LookOptions['status']>()
 
@@ -151,7 +181,7 @@ export class OpalineAvatar {
     return alt ? statusLabel(alt, this.status()) : null
   })
 
-  protected readonly state = signal<ImageState>('loading')
+  protected readonly image = signal<ImageState>('loading')
 
   protected readonly svg = computed<SafeHtml>(() => {
     const svg = createAvatar(this.look(), {
@@ -185,6 +215,15 @@ export class OpalineAvatar {
       topper: this.topper(),
       pattern: this.pattern(),
       terrain: this.terrain(),
+      eyes: this.eyes(),
+      brows: this.brows(),
+      moustache: this.moustache(),
+      extra: this.extra(),
+      head: this.head(),
+      antenna: this.antenna(),
+      state: this.state(),
+      top: this.top(),
+      limbs: this.limbs(),
       status: this.status(),
     } as never).svg
     // Safe: the core escapes every input that reaches the SVG, and the default sanitizer strips SVG.
@@ -195,12 +234,12 @@ export class OpalineAvatar {
     // A new src is a new image: hide it until it loads.
     effect(() => {
       this.src()
-      untracked(() => this.state.set('loading'))
+      untracked(() => this.image.set('loading'))
     })
     // With SSR the image can finish before hydration, so its load event is missed. Read it once.
     afterNextRender(() => {
       const img = this.img()?.nativeElement
-      if (img?.complete) this.state.set(img.naturalWidth > 0 ? 'loaded' : 'error')
+      if (img?.complete) this.image.set(img.naturalWidth > 0 ? 'loaded' : 'error')
     })
   }
 }

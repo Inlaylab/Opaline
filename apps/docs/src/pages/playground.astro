@@ -1,9 +1,8 @@
 ---
 import Base from '../layouts/Base.astro'
-import { CONTROLS, ROW, STYLE_INFO } from '../data/styles'
+import { CONTROLS, HERO_KINDS, STYLE_INFO } from '../data/styles'
 
-// The dock: every style, drawn for your name. Same order as the home page.
-const DOCK = ROW
+// The dock: every style, drawn for your name, grouped by kind like the home page.
 const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
 const PALETTES = ['', 'pastel', 'electric', 'muted', 'warm', 'cool', 'mono']
 const EXPRESSIONS = ['beam', 'content', 'proud', 'dreamy', 'hmm', 'shy', 'sleepy', 'curious', 'oh', 'cheeky', 'wink', 'giggle', 'starry', 'love', 'laugh', 'cool', 'nice', 'smug', 'yawn', 'wow']
@@ -59,12 +58,17 @@ const DRAWERS = CONTROLS.filter((c) => c.more)
       </div>
       <fieldset class="pg3-dock">
         <legend class="sr-only">Style</legend>
-        {DOCK.map((id) => (
-          <label class="dock-item" data-hint={INFO[id]!.hint}>
-            <input type="radio" name="pg-style" value={id} checked={id === 'gradient'} />
-            <span class="dock-thumb" data-thumb={id}></span>
-            <span class="dock-name">{INFO[id]!.name}</span>
-          </label>
+        {HERO_KINDS.map(([kind, label, ids]) => (
+          <div class="dock-group" role="group" aria-label={label} data-kind={kind} style={`--n:${ids.length};--cols:${Math.ceil(ids.length / 2)}`}>
+            <span class="dock-label" aria-hidden="true">{label}</span>
+            {ids.map((id) => (
+              <label class="dock-item" data-hint={INFO[id]!.hint}>
+                <input type="radio" name="pg-style" value={id} checked={id === 'gradient'} />
+                <span class="dock-thumb" data-thumb={id}></span>
+                <span class="dock-name">{INFO[id]!.name}</span>
+              </label>
+            ))}
+          </div>
         ))}
       </fieldset>
     </section>
@@ -130,8 +134,8 @@ const DRAWERS = CONTROLS.filter((c) => c.more)
         </fieldset>
 
         <div class="psec" id="pg-text-field" hidden>
-          <label class="psec-label" for="pg-text">Text <span class="psec-note">up to 3 letters</span></label>
-          <input class="input" id="pg-text" placeholder="From the seed" maxlength="3" autocomplete="off" spellcheck="false" />
+          <label class="psec-label" for="pg-text">Text <span class="psec-note" id="pg-text-note">up to 3 letters</span></label>
+          <input class="input" id="pg-text" placeholder="From the seed" maxlength="40" autocomplete="off" spellcheck="false" />
         </div>
 
         <fieldset class="psec" id="pg-finish-field">

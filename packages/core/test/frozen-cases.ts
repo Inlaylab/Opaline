@@ -14,6 +14,10 @@ import { moji } from '../src/styles/moji.ts'
 import { inkwell } from '../src/styles/inkwell.ts'
 import { isometric } from '../src/styles/isometric.ts'
 import { contour } from '../src/styles/contour.ts'
+import { faces } from '../src/styles/faces.ts'
+import { automata } from '../src/styles/automata.ts'
+import { beasties } from '../src/styles/beasties.ts'
+import { glass } from '../src/styles/glass.ts'
 
 /** 100 seeds in the shapes real apps pass: emails, names, IDs, numbers, unicode. */
 export const FROZEN_SEEDS: readonly string[] = Array.from({ length: 100 }, (_, i) =>
@@ -193,4 +197,36 @@ export const FROZEN_14: readonly (readonly [string, Style<any>, readonly object[
       { shape: 'circle' },
     ],
   ],
+]
+
+/** 1.5 additions, locked in `frozen-1.5.json`. */
+export const FROZEN_15: readonly (readonly [string, Style<any>, readonly object[]])[] = [
+  [
+    'faces',
+    faces,
+    [
+      {},
+      { hair: 'curls' },
+      { extra: 'glasses', eyes: 'round' },
+      { moustache: 'handlebar' },
+      { shape: 'none' },
+    ],
+  ],
+  [
+    'automata',
+    automata,
+    [{}, { state: 'thinking' }, { tone: 'pro', head: 'tv' }, { body: 'arms' }, { shape: 'none' }],
+  ],
+  [
+    'beasties',
+    beasties,
+    [
+      {},
+      { body: 'fuzzy' },
+      { top: 'floppy', limbs: 'both' },
+      { pattern: 'spots' },
+      { shape: 'none' },
+    ],
+  ],
+  ['glass', glass, [{}, { form: 'full' }, { text: 'Northwind Labs' }, { shape: 'circle' }]],
 ]

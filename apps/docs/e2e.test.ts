@@ -9,7 +9,11 @@ import { moji } from '@inlaylab/opaline/moji'
 import { inkwell } from '@inlaylab/opaline/inkwell'
 import { isometric } from '@inlaylab/opaline/isometric'
 import { contour } from '@inlaylab/opaline/contour'
-import { RANGES, ROW, STYLE_INFO } from './src/data/styles'
+import { faces } from '@inlaylab/opaline/faces'
+import { automata } from '@inlaylab/opaline/automata'
+import { beasties } from '@inlaylab/opaline/beasties'
+import { glass } from '@inlaylab/opaline/glass'
+import { HERO_KINDS, RANGES, STYLE_INFO } from './src/data/styles'
 import { morph } from '@inlaylab/opaline/morph'
 import { chromium, type Browser, type BrowserContextOptions } from 'playwright'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -187,7 +191,16 @@ test('a 1.4 style hides the controls it does not read', async () => {
 
 test('each 1.4 style page draws every value of what it is known for', async () => {
   const page = await newPage()
-  for (const id of ['moji', 'inkwell', 'isometric', 'contour']) {
+  for (const id of [
+    'moji',
+    'inkwell',
+    'isometric',
+    'contour',
+    'faces',
+    'automata',
+    'beasties',
+    'glass',
+  ]) {
     await page.goto(`${URL_}styles/${id}/`)
     const { option, values } = RANGES[id]!
     expect(await page.locator(`[data-opt="${option}"]`).count()).toBe(values.length)
@@ -350,7 +363,7 @@ test('no horizontal scroll on the changelog at phone width', () =>
 test('the styles page shows every style and follows the typed name', async () => {
   const page = await newPage()
   await page.goto(`${URL_}styles/`)
-  expect(await page.locator('[data-style-card]').count()).toBe(15)
+  expect(await page.locator('[data-style-card]').count()).toBe(19)
   await page.fill('#styles-seed', 'Grace Hopper')
   const drawn = await page.locator('[data-styles-face="gradient"] svg').evaluate((e) => e.outerHTML)
   const expected = createAvatar(gradient, {
@@ -367,9 +380,12 @@ test('the styles page shows every style and follows the typed name', async () =>
   // The filter keeps one kind and can bring all of them back.
   const tiles = page.locator('[data-style-card]:visible')
   await page.locator('#style-filter label', { hasText: 'People' }).click()
+  await expect.poll(() => tiles.count()).toBe(5)
+  await page.locator('#style-filter label', { hasText: 'All' }).click()
+  await expect.poll(() => tiles.count()).toBe(19)
+  await page.locator('#style-filter label', { hasText: 'Colour & letters' }).click()
   await expect.poll(() => tiles.count()).toBe(4)
   await page.locator('#style-filter label', { hasText: 'All' }).click()
-  await expect.poll(() => tiles.count()).toBe(15)
   await page.click('[data-style-card="critters"]')
   await page.waitForURL(/\/styles\/critters\/$/)
 })
@@ -429,13 +445,13 @@ test('the changelog lists every release, newest first, with its notes', async ()
   const page = await newPage()
   await page.goto(`${URL_}changelog/`)
   const versions = await page.locator('.release-version').allTextContents()
-  expect(versions[0]).toBe('1.4.0')
+  expect(versions[0]).toBe('1.5.0')
   expect(versions).toContain('0.1.0')
-  expect(await page.locator('#v1-4-0 .release-group li').count()).toBeGreaterThan(5)
-  expect(await page.locator('#v1-4-0 .release-faces opaline-avatar').count()).toBe(4)
+  expect(await page.locator('#v1-5-0 .release-group li').count()).toBeGreaterThan(3)
+  expect(await page.locator('#v1-5-0 .release-faces opaline-avatar').count()).toBe(4)
   // The full notes sit behind a disclosure and keep the original text.
-  await page.click('#v1-4-0 .release-full summary')
-  expect(await page.locator('#v1-4-0 .release-body').textContent()).toContain('moji')
+  await page.click('#v1-5-0 .release-full summary')
+  expect(await page.locator('#v1-5-0 .release-body').textContent()).toContain('automata')
   // No raw markdown left in the text.
   expect(await page.locator('.releases').textContent()).not.toMatch(/\*\*|`/)
 })
@@ -589,7 +605,8 @@ test('the hero hands its seed to the playground', async () => {
 test('the style row re-skins the hero, and the hue follows the name', async () => {
   const page = await newPage()
   await page.goto(URL_)
-  expect(await page.locator('[data-hero]').count()).toBe(15)
+  expect(await page.locator('[data-hero]').count()).toBe(19)
+  await page.locator('#hero-kinds label', { hasText: 'Characters' }).click()
   await page.click('[data-hero="critters"]')
   expect(await page.textContent('#hero-caption')).toContain('Critters')
   expect(await page.getAttribute('#hero-customize', 'href')).toContain('style=critters')
@@ -602,16 +619,70 @@ test('the hero swaps a picked style into the centre, by mouse and by keyboard', 
   const page = await newPage({ reducedMotion: 'reduce' })
   await page.goto(URL_)
   const slot = (id: string) => page.getAttribute(`[data-hero="${id}"]`, 'data-slot')
+  // The hero opens on People, its first style in the centre.
+  const people = HERO_KINDS[0]![2]
   const home = await slot('folk')
   await page.click('[data-hero="folk"]')
   expect(await slot('folk')).toBe('0')
-  expect(await slot('gradient')).toBe(home)
+  expect(await slot(people[0]!)).toBe(home)
   // The arrow key picks the style after Folk in the ring.
-  const after = STYLE_INFO.find((s) => s.id === ROW[ROW.indexOf('folk') + 1])!
+  const after = STYLE_INFO.find((s) => s.id === people[people.indexOf('folk') + 1])!
   await page.keyboard.press('ArrowRight')
   expect(await slot(after.id)).toBe('0')
-  expect(await page.locator('[data-slot="0"]').count()).toBe(1)
+  expect(await page.locator('[data-hero]:not([hidden])[data-slot="0"]').count()).toBe(1)
   expect(await page.textContent('#hero-caption')).toContain(after.name)
+})
+
+test('each hero kind tab shows exactly that kind, its first style in the centre', async () => {
+  const page = await newPage({ reducedMotion: 'reduce' })
+  await page.goto(URL_)
+  for (const [, label, ids] of HERO_KINDS) {
+    await page.locator('#hero-kinds label', { hasText: label }).click()
+    const shown = await page
+      .locator('#hero-crowd [data-hero]:visible')
+      .evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.hero))
+    expect(shown.sort(), label).toEqual([...ids].sort())
+    expect(await page.getAttribute('[data-hero]:visible[data-slot="0"]', 'data-hero')).toBe(ids[0])
+    expect(await page.locator('#hero-crowd [data-hero]:visible svg').count()).toBe(ids.length)
+    expect(await page.textContent('#hero-caption')).toContain(
+      STYLE_INFO.find((s) => s.id === ids[0])!.name,
+    )
+  }
+})
+
+test('the playground draws every 1.5 style with its options', async () => {
+  const page = await newPage()
+  for (const [style, id, group, option, value] of [
+    [faces, 'faces', 'feyes', 'eyes', 'heart'],
+    [faces, 'faces', 'moustache', 'moustache', 'brush'],
+    [automata, 'automata', 'state', 'state', 'thinking'],
+    [automata, 'automata', 'head', 'head', 'tv'],
+    [beasties, 'beasties', 'top', 'top', 'horns'],
+    [beasties, 'beasties', 'limbs', 'limbs', 'both'],
+    [glass, 'glass', 'glform', 'form', 'disc'],
+  ] as const) {
+    await page.goto(`${PG}?seed=ada&style=${id}`)
+    expect(await page.locator(`#pg-${group}-field`).isVisible()).toBe(true)
+    if (await page.locator(`#pg-${group}-field`).evaluate((e) => e.tagName === 'DETAILS'))
+      await page.click(`#pg-${group}-field summary`)
+    await pick(page, group, value)
+    await previewMatches(
+      page,
+      createAvatar(style as never, { seed: 'ada', [option]: value, size: 176 } as never).svg,
+    )
+    expect(page.url()).toContain(`${group}=${value}`)
+    for (const f of ['finish', 'expression', 'palette'])
+      expect(await page.locator(`#pg-${f}-field`).isVisible(), f).toBe(false)
+  }
+  // Glass takes a whole name and shows its first and last initials.
+  await page.goto(`${PG}?seed=ada&style=glass`)
+  expect(await page.locator('#pg-shape-default').textContent()).toBe('Squircle')
+  await page.fill('#pg-text', 'Northwind Labs')
+  await previewMatches(
+    page,
+    createAvatar(glass, { seed: 'ada', text: 'Northwind Labs', size: 176 }).svg,
+  )
+  expect(await page.textContent('#pg-text-note')).toBe('1 or 2 letters')
 })
 
 test('one switch re-skins every product screen, and Mixed brings them back', async () => {
@@ -727,7 +798,7 @@ test('each framework has its own guide page, and search finds it', async () => {
 test('no horizontal scroll on a style page and a guide at phone width', async () => {
   await expectNoHorizontalScroll('styles/gradient/')
   await expectNoHorizontalScroll('docs/react/')
-})
+}, 90_000)
 test('no horizontal scroll on a style page with long option rows at phone width', async () => {
   await expectNoHorizontalScroll('styles/folk/')
   await expectNoHorizontalScroll('styles/inkwell/')

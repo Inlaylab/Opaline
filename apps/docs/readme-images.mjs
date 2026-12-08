@@ -21,6 +21,10 @@ import { morph } from '@inlaylab/opaline/morph'
 import { pip } from '@inlaylab/opaline/pip'
 import { plush } from '@inlaylab/opaline/plush'
 import { contour } from '@inlaylab/opaline/contour'
+import { faces } from '@inlaylab/opaline/faces'
+import { automata } from '@inlaylab/opaline/automata'
+import { beasties } from '@inlaylab/opaline/beasties'
+import { glass } from '@inlaylab/opaline/glass'
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url))
 const { version } = JSON.parse(readFileSync(path('../../packages/core/package.json'), 'utf8'))
@@ -42,7 +46,9 @@ let n = 0
 const FUN = ['beam', 'cheeky', 'giggle', 'wink', 'proud', 'content']
 const PEOPLE = new Set([folk, doodle])
 // Styles that draw their own tile: on a colour tile they stand alone, in the ring they get a circle.
-const OWN_TILE = new Set([folk, doodle, moji, inkwell, isometric])
+const OWN_TILE = new Set([folk, doodle, moji, inkwell, isometric, automata, beasties])
+// Styles that are always a tile: on a colour tile and in the ring they turn round.
+const ROUND = new Set([contour, faces, glass])
 const face = (style, seed, opts = {}) =>
   createAvatar(style, {
     seed,
@@ -85,28 +91,20 @@ const STYLES = [
   ['Pip', pip, 55, 'Shapes with pill eyes', 'Ines'],
   ['Aura', aura, 220, 'Glowing orb', 'Maya'],
   ['Initials', initials, 165, 'Letters on a tile', 'Olu'],
+  ['Faces', faces, 15, 'Full-bleed faces', 'Amara'],
+  ['Automata', automata, 185, 'Bots for your agents', 'Tomás'],
+  ['Beasties', beasties, 125, 'Little monsters', 'Yuki'],
+  ['Glass', glass, 240, 'Glass monograms', 'Noor'],
 ]
-// One person in the middle, their other fourteen styles around them: the site's hero.
-const RING = [
-  [50, 50, 47],
-  [11, 37, 14],
-  [20, 22, 12.5],
-  [36, 12, 14],
-  [54, 10, 12.5],
-  [71, 15, 14],
-  [84, 28, 12.5],
-  [91, 45, 14],
-  [89, 63, 12.5],
-  [80, 78, 14],
-  [64, 88, 12.5],
-  [46, 90, 14],
-  [29, 85, 12.5],
-  [16, 72, 14],
-  [9, 55, 12.5],
-]
+// One person in the middle, their other styles evenly round them on an ellipse: the site's hero.
+const RING = STYLES.map((_, i) => {
+  if (!i) return [50, 50, 47]
+  const a = ((-110 + ((i - 1) * 360) / (STYLES.length - 1)) * Math.PI) / 180
+  return [50 + 41 * Math.cos(a), 50 + 40 * Math.sin(a), i % 2 ? 13 : 11.5]
+})
 const crowd = STYLES.map(([, style], i) => {
   const [x, y, w] = RING[i]
-  return `<div class="c" style="--x:${x}%;--y:${y}%;--w:${w}%">${face(style, 'Starfire', OWN_TILE.has(style) || style === contour ? { shape: 'circle' } : { expression: undefined })}</div>`
+  return `<div class="c" style="--x:${x}%;--y:${y}%;--w:${w}%">${face(style, 'Starfire', OWN_TILE.has(style) || ROUND.has(style) ? { shape: 'circle' } : { expression: undefined })}</div>`
 }).join('')
 
 const cover = `<div class="field" style="--t:244;height:840px">
@@ -131,7 +129,7 @@ const og = `<div class="field" style="--t:244;width:1200px;height:630px;border-r
 const tile = ([name, style, hue, hint, seed], i) =>
   `<div class="tile" style="--t:${hue};grid-column:span ${[5, 4][i] ?? 3};height:310px;padding:24px 28px">
     <h3 style="font-size:42px">${name}</h3><p style="margin-top:6px;font-size:22px">${hint}</p>
-    <div style="position:absolute;right:${i < 2 ? 4 : -2}%;bottom:${i < 2 ? -64 : -44}px;width:${i < 2 ? 320 : 250}px">${face(style, seed, OWN_TILE.has(style) ? { shape: 'none' } : style === contour ? { shape: 'circle' } : {})}</div>
+    <div style="position:absolute;right:${i < 2 ? 4 : -2}%;bottom:${i < 2 ? -64 : -44}px;width:${i < 2 ? 320 : 250}px">${face(style, seed, OWN_TILE.has(style) ? { shape: 'none' } : ROUND.has(style) ? { shape: 'circle' } : {})}</div>
   </div>`
 const styles = `<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:16px">${STYLES.map(tile).join('')}</div>`
 
@@ -226,6 +224,17 @@ const ssr = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${
   )
   .join('')}</div>`
 
+// The new styles of one release, side by side.
+const fresh = (names) =>
+  `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">${STYLES.filter(([n]) =>
+    names.includes(n),
+  )
+    .map(
+      ([name, style, hue, hint, seed]) =>
+        `<div class="tile" style="--t:${hue};height:500px;padding:30px 34px"><h3 style="font-size:46px">${name}</h3><p style="margin-top:6px;font-size:23px">${hint}</p><div style="position:absolute;left:50%;bottom:${ROUND.has(style) ? 34 : -40}px;width:${ROUND.has(style) ? 280 : 340}px;transform:translateX(-50%)">${face(style, seed, ROUND.has(style) ? { shape: 'circle' } : { shape: 'none' })}</div></div>`,
+    )
+    .join('')}</div>`
+
 const b = await chromium.launch()
 const page = await b.newPage({ viewport: { width: 1600, height: 1000 } })
 for (const [file, body] of [
@@ -235,6 +244,8 @@ for (const [file, body] of [
   ['../../docs/assets/why.png', why],
   ['../../docs/assets/finishes.png', finishes],
   ['../../docs/assets/new-in-1-1.png', parts],
+  ['../../docs/assets/new-in-1-4.png', fresh(['Moji', 'Inkwell', 'Isometric', 'Contour'])],
+  ['../../docs/assets/release-1-5.png', fresh(['Faces', 'Automata', 'Beasties', 'Glass'])],
   ['../../docs/assets/ssr.png', ssr],
   ['public/og.png', og],
 ]) {

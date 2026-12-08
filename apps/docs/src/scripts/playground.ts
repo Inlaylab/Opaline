@@ -38,6 +38,10 @@ const NO_FINISH = new Set([
   'inkwell',
   'isometric',
   'contour',
+  'faces',
+  'automata',
+  'beasties',
+  'glass',
 ])
 /** Pip has pill eyes; Folk, Doodle and the 1.4 faces have their own Face or Expression control. */
 const NO_EXPRESSION = new Set([
@@ -50,11 +54,29 @@ const NO_EXPRESSION = new Set([
   'inkwell',
   'isometric',
   'contour',
+  'faces',
+  'automata',
+  'beasties',
+  'glass',
 ])
-/** Moji and Inkwell colour each part on its own and read no palette. */
-const NO_PALETTE = new Set(['moji', 'inkwell'])
+/** Cosmos, Moji, Inkwell and the 1.5 styles colour each part on their own and read no palette. */
+const NO_PALETTE = new Set(['cosmos', 'moji', 'inkwell', 'faces', 'automata', 'beasties', 'glass'])
 /** Styles that draw their own tile unless told otherwise, and can drop it (`none`). */
-const OWN_TILE = new Set(['folk', 'doodle', 'moji', 'inkwell', 'isometric'])
+const OWN_TILE = new Set([
+  'folk',
+  'doodle',
+  'moji',
+  'inkwell',
+  'isometric',
+  'faces',
+  'automata',
+  'beasties',
+  'glass',
+])
+/** Styles whose own tile is a squircle when no shape is set. */
+const SQUIRCLE = new Set(['faces', 'automata', 'glass'])
+/** Styles that read `text`. */
+const TEXT = new Set(['initials', 'glass'])
 /** Styles whose own tile is square when no shape is set. */
 const SQUARE = new Set(['folk', 'doodle', 'inkwell', 'isometric', 'contour'])
 const DEFAULTS: Record<string, string> = { seed: 'Starfire', style: 'gradient', size: '64' }
@@ -112,7 +134,7 @@ function chosen(): { style: string; opts: Opts; controls: Record<string, string>
   if (style === 'critters') set('coat')
   set('status')
   if (field('shape') !== 'none' || OWN_TILE.has(style)) set('shape')
-  if (style === 'initials' && field('text').trim()) set('text')
+  if (TEXT.has(style) && field('text').trim()) set('text')
   return { style, opts, controls }
 }
 
@@ -234,6 +256,10 @@ function drawLooks(look: (typeof STYLES)[string], seed: string, opts: Opts): voi
     .querySelectorAll<HTMLButtonElement>('[data-look]')
     .forEach((b) => {
       const preset = LOOKS[Number(b.dataset.look)]![1]
+      // A look that sets a palette or finish this style ignores would draw a false duplicate.
+      b.hidden =
+        (!!preset.palette && NO_PALETTE.has(style)) || (!!preset.finish && NO_FINISH.has(style))
+      if (b.hidden) return
       b.querySelector('span')!.innerHTML = createAvatar(look, {
         seed,
         ...base,
@@ -286,7 +312,10 @@ function render(): void {
         ? JSON.stringify(avatar.toJSON(), null, 2)
         : snippet(tab, seed, style, opts, size)
   for (const c of CONTROLS) $(`pg-${c.id}-field`).hidden = !c.styles.includes(style)
-  $('pg-text-field').hidden = style !== 'initials'
+  $('pg-text-field').hidden = !TEXT.has(style)
+  // Initials shows up to 3 letters as given; Glass takes a whole name and shows 1 or 2.
+  $<HTMLInputElement>('pg-text').maxLength = style === 'glass' ? 40 : 3
+  $('pg-text-note').textContent = style === 'glass' ? '1 or 2 letters' : 'up to 3 letters'
   $('pg-coat-field').hidden = style !== 'critters'
   $('pg-shape-none').hidden = !OWN_TILE.has(style)
   $('pg-finish-field').hidden = NO_FINISH.has(style)
@@ -295,9 +324,11 @@ function render(): void {
   // The first shape option is each style's own default: a tile of some shape, or no tile at all.
   $('pg-shape-default').textContent = SQUARE.has(style)
     ? 'Square'
-    : TILED.has(style) || OWN_TILE.has(style)
-      ? 'Circle'
-      : 'None'
+    : SQUIRCLE.has(style)
+      ? 'Squircle'
+      : TILED.has(style) || OWN_TILE.has(style)
+        ? 'Circle'
+        : 'None'
   // After the groups show or hide, so a newly shown group is drawn at once.
   drawTiles(look, seed, opts)
   drawLooks(look, seed, opts)
@@ -340,6 +371,11 @@ export function initPlayground(): void {
   })
   for (const d of document.querySelectorAll('details')) d.addEventListener('toggle', () => render())
   readLink()
+  // On a phone the dock is one scrolling row: bring the picked style into view.
+  document
+    .querySelector('input[name="pg-style"]:checked')
+    ?.closest('label')
+    ?.scrollIntoView({ block: 'nearest', inline: 'center' })
   const controls = $('pg-controls')
   controls.addEventListener('input', render)
   controls.addEventListener('change', render)

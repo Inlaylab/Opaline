@@ -23,11 +23,12 @@ const draw = (opts: Record<string, string>, size: number, instance: string) =>
 
 // Every option this style reads, each value drawn. The first row is the one it is known for.
 const CAST = ['moji', 'inkwell', 'isometric']
-const NO_FINISH = ['aura', 'initials', 'cosmos', 'folk', 'doodle', ...CAST, 'contour']
+const NEW = ['faces', 'automata', 'beasties', 'glass']
+const NO_FINISH = ['aura', 'initials', 'cosmos', 'folk', 'doodle', ...CAST, 'contour', ...NEW]
 // Styles that colour each part on their own and read no palette.
-const NO_PALETTE = ['cosmos', 'moji', 'inkwell']
+const NO_PALETTE = ['cosmos', 'moji', 'inkwell', ...NEW]
 // Styles that draw their own tile and can drop it with `none`, and the tile they draw when unset.
-const OWN_TILE: Record<string, string> = { folk: 'square', doodle: 'square', moji: 'circle', inkwell: 'square', isometric: 'square' }
+const OWN_TILE: Record<string, string> = { folk: 'square', doodle: 'square', moji: 'circle', inkwell: 'square', isometric: 'square', faces: 'squircle', automata: 'squircle', beasties: 'circle', glass: 'squircle' }
 const range = RANGES[id]!
 const rows: { name: string; note: string; values: string[]; with?: Record<string, string> }[] = [
   { name: range.option, note: 'Seeded unless set', values: range.values },
@@ -69,10 +70,10 @@ const CODE: [string, string, string][] = [
   ['core', 'Core', `import { createAvatar } from '@inlaylab/opaline'\nimport { ${id} } from '@inlaylab/opaline/${id}'\n\ncreateAvatar(${id}, { seed: 'ada'${SLOT} }).svg`],
 ]
 // Presets: the playground's Looks, as they fall on this style. A finish the style ignores is left out.
-const PRESETS = LOOKS.map(([name, preset]) => {
+// A preset that sets a palette or finish this style ignores would draw a false duplicate.
+const PRESETS = LOOKS.filter(([, p]) => !(p.palette && NO_PALETTE.includes(id)) && !(p.finish && NO_FINISH.includes(id))).map(([name, preset]) => {
   const o: Record<string, string> = {}
   for (const k of LOOK_FIELDS) if (preset[k]) o[k] = preset[k]
-  if (o.finish && NO_FINISH.includes(id)) delete o.finish
   if (o.finish && id === 'plush') ((o.material = o.finish), delete o.finish)
   const q = new URLSearchParams({ style: id, ...o })
   if (q.has('material')) (q.set('finish', q.get('material')!), q.delete('material'))

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, numberAttribute } from '@angular/core'
 import { avatarGroup, type GroupMember, type LookOptions, type Style } from '@inlaylab/opaline'
-import { OpalineAvatar } from './avatar'
+import { OpalineAvatar, toneAttribute } from './avatar'
 
 /**
  * `<op-avatar-group [members]="people" [look]="clay" [max]="3" />`: overlapping avatars with a
@@ -47,6 +47,15 @@ import { OpalineAvatar } from './avatar'
     '[attr.topper]': 'null',
     '[attr.pattern]': 'null',
     '[attr.terrain]': 'null',
+    '[attr.eyes]': 'null',
+    '[attr.brows]': 'null',
+    '[attr.moustache]': 'null',
+    '[attr.extra]': 'null',
+    '[attr.head]': 'null',
+    '[attr.antenna]': 'null',
+    '[attr.state]': 'null',
+    '[attr.top]': 'null',
+    '[attr.limbs]': 'null',
   },
   template: `@for (m of g().shown; track $index) {
       <span data-opaline-member [style]="$index ? g().css.member : g().css.first">
@@ -84,6 +93,15 @@ import { OpalineAvatar } from './avatar'
           [topper]="topper()"
           [pattern]="pattern()"
           [terrain]="terrain()"
+          [eyes]="eyes()"
+          [brows]="brows()"
+          [moustache]="moustache()"
+          [extra]="extra()"
+          [head]="head()"
+          [antenna]="antenna()"
+          [state]="state()"
+          [top]="top()"
+          [limbs]="limbs()"
         />
       </span>
     }
@@ -128,7 +146,7 @@ export class OpalineAvatarGroup {
   readonly coat = input<LookOptions['coat']>()
   readonly object = input<LookOptions['object']>()
   readonly tone = input<LookOptions['tone'], unknown>(undefined, {
-    transform: (v: unknown) => (v == null || v === '' ? undefined : numberAttribute(v)),
+    transform: toneAttribute,
   })
   readonly scheme = input<LookOptions['scheme']>()
   readonly hair = input<LookOptions['hair']>()
@@ -139,6 +157,15 @@ export class OpalineAvatarGroup {
   readonly topper = input<LookOptions['topper']>()
   readonly pattern = input<LookOptions['pattern']>()
   readonly terrain = input<LookOptions['terrain']>()
+  readonly eyes = input<LookOptions['eyes']>()
+  readonly brows = input<LookOptions['brows']>()
+  readonly moustache = input<LookOptions['moustache']>()
+  readonly extra = input<LookOptions['extra']>()
+  readonly head = input<LookOptions['head']>()
+  readonly antenna = input<LookOptions['antenna']>()
+  readonly state = input<LookOptions['state']>()
+  readonly top = input<LookOptions['top']>()
+  readonly limbs = input<LookOptions['limbs']>()
 
   protected readonly g = computed(() =>
     avatarGroup(this.members(), { max: this.max(), size: this.size(), shape: this.shape() }),

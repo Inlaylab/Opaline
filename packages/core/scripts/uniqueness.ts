@@ -14,6 +14,10 @@ import { moji } from '../src/styles/moji.ts'
 import { inkwell } from '../src/styles/inkwell.ts'
 import { isometric } from '../src/styles/isometric.ts'
 import { contour } from '../src/styles/contour.ts'
+import { faces } from '../src/styles/faces.ts'
+import { automata } from '../src/styles/automata.ts'
+import { beasties } from '../src/styles/beasties.ts'
+import { glass } from '../src/styles/glass.ts'
 
 const N = Number(process.argv[2] ?? 100_000)
 const STYLES: Style<any>[] = [
@@ -28,6 +32,10 @@ const STYLES: Style<any>[] = [
   inkwell,
   isometric,
   contour,
+  faces,
+  automata,
+  beasties,
+  glass,
 ]
 // Seeds shaped like real ones: emails, display names and opaque IDs.
 const seed = (i: number) =>

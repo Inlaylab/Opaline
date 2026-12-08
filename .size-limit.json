@@ -157,6 +157,46 @@
     "gzip": true
   },
   {
+    "name": "core + faces",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/faces.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/faces.js": "{ faces }"
+    },
+    "limit": "6 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + automata",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/automata.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/automata.js": "{ automata }"
+    },
+    "limit": "7.5 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + beasties",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/beasties.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/beasties.js": "{ beasties }"
+    },
+    "limit": "7.6 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + glass",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/glass.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/glass.js": "{ glass }"
+    },
+    "limit": "4.2 KB",
+    "gzip": true
+  },
+  {
     "name": "png (toPng)",
     "path": "packages/core/dist/png.js",
     "import": "{ toPng }",
@@ -189,9 +229,13 @@
       "@inlaylab/opaline/moji",
       "@inlaylab/opaline/inkwell",
       "@inlaylab/opaline/isometric",
-      "@inlaylab/opaline/contour"
+      "@inlaylab/opaline/contour",
+      "@inlaylab/opaline/faces",
+      "@inlaylab/opaline/automata",
+      "@inlaylab/opaline/beasties",
+      "@inlaylab/opaline/glass"
     ],
-    "limit": "1.9 KB",
+    "limit": "2.2 KB",
     "gzip": true
   },
   {
@@ -212,7 +256,7 @@
     "name": "angular (own code, avatar + group, partial-compiled FESM)",
     "path": "packages/angular/dist/fesm2022/inlaylab-opaline-angular.mjs",
     "ignore": ["@angular/core", "@angular/platform-browser", "@inlaylab/opaline"],
-    "limit": "4 KB",
+    "limit": "4.6 KB",
     "gzip": true
   }
 ]

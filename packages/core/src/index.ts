@@ -41,6 +41,37 @@ export type {
   IsoTopper,
 } from './styles/isometric.ts'
 export type { Terrain, ContourOptions } from './styles/contour.ts'
+export type {
+  FacesBrows,
+  FacesExtra,
+  FacesEyes,
+  FacesHair,
+  FacesMoustache,
+  FacesMouth,
+  FacesOptions,
+} from './styles/faces.ts'
+export type {
+  AutomataAntenna,
+  AutomataBody,
+  AutomataEars,
+  AutomataEyes,
+  AutomataHead,
+  AutomataMaterial,
+  AutomataMouth,
+  AutomataOptions,
+  AutomataState,
+  AutomataTone,
+} from './styles/automata.ts'
+export type {
+  BeastiesBody,
+  BeastiesEyes,
+  BeastiesLimbs,
+  BeastiesMouth,
+  BeastiesOptions,
+  BeastiesPattern,
+  BeastiesTop,
+} from './styles/beasties.ts'
+export type { GlassForm, GlassOptions } from './styles/glass.ts'
 export type { CastExpression } from './parts/cast.ts'
 export type { PersonaExpression, PersonaMood, PersonaShape, Scheme } from './parts/persona.ts'
 export { statusLabel, type Status } from './parts/status.ts'
@@ -68,6 +99,10 @@ import type { MojiOptions as _Moji } from './styles/moji.ts'
 import type { InkwellOptions as _Inkwell } from './styles/inkwell.ts'
 import type { IsometricOptions as _Isometric } from './styles/isometric.ts'
 import type { ContourOptions as _Contour } from './styles/contour.ts'
+import type { FacesOptions as _Faces } from './styles/faces.ts'
+import type { AutomataOptions as _Automata } from './styles/automata.ts'
+import type { BeastiesOptions as _Beasties } from './styles/beasties.ts'
+import type { GlassOptions as _Glass } from './styles/glass.ts'
 import type { CastExpression as _CE } from './parts/cast.ts'
 import type { Finish as _Finish } from './parts/finish.ts'
 import type { Expression as _Expression, Mood as _Mood } from './parts/face.ts'
@@ -84,10 +119,17 @@ type Shared = {
   mood?: _Mood | _PM
   expression?: _Expression | _PE | _CE
   shape?: _PS
-  form?: _PipForm | _GradientForm
-  body?: _Clay['body'] | _Isometric['body']
-  hair?: _Moji['hair'] | _Inkwell['hair']
+  form?: _PipForm | _GradientForm | _Glass['form']
+  body?: _Clay['body'] | _Isometric['body'] | _Automata['body'] | _Beasties['body']
+  hair?: _Moji['hair'] | _Inkwell['hair'] | _Faces['hair']
   prop?: _Inkwell['prop'] | _Isometric['prop']
+  eyes?: _Faces['eyes'] | _Automata['eyes'] | _Beasties['eyes']
+  mouth?: _Inkwell['mouth'] | _Faces['mouth'] | _Automata['mouth'] | _Beasties['mouth']
+  ears?: _Clay['ears'] | _Automata['ears']
+  material?: _Plush['material'] | _Automata['material']
+  pattern?: _Isometric['pattern'] | _Beasties['pattern']
+  /** Cosmos takes a theme number; Automata `friendly` or `pro`. */
+  tone?: _Cosmos['tone'] | _Automata['tone']
 }
 type AllOptions = _Clay &
   _Aura &
@@ -102,7 +144,11 @@ type AllOptions = _Clay &
   _Moji &
   _Inkwell &
   _Isometric &
-  _Contour
+  _Contour &
+  _Faces &
+  _Automata &
+  _Beasties &
+  _Glass
 /**
  * Every option of every style, for wrappers that take any style. A style ignores what it does not
  * use, and unknown values fall back to the style's default.

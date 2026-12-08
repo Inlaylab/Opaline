@@ -15,7 +15,7 @@ export type InitialsOptions = {
 
 const WORDS = /[\s._+-]+/
 const STARTS_WITH_LETTER = /^[\p{L}\p{N}]/u
-const FONT = 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif'
+export const FONT = 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif'
 
 /**
  * The letters an initials avatar shows. `text` wins when it has any; otherwise the first letter

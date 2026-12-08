@@ -1,14 +1,33 @@
 /**
  * The readable layer of the changelog: a title, a plain summary and short notes per release.
  * Every line restates `packages/core/CHANGELOG.md`, which stays the source of truth and is shown
- * in full under each entry. Dates come from the release tags (1.3.0: the release day).
+ * in full under each entry. Dates match the root `CHANGELOG.md`.
  */
 export type Notes = { New?: string[]; Improved?: string[]; Changed?: string[]; Fixed?: string[] }
 export type Human = { title: string; summary: string; date?: string; notes: Notes }
 
 export const RELEASES: Record<string, Human> = {
+  '1.5.0': {
+    title: 'Faces, Automata, Beasties and Glass',
+    date: '2026-12-14',
+    summary:
+      'Four new styles: human faces, bots for AI agents, little monsters and glass monograms for teams. Every 1.4 seed and option set renders the same bytes.',
+    notes: {
+      New: [
+        '`faces`: a face that fills the whole tile, with `eyes`, `brows`, `mouth`, `moustache`, `extra` and `hair`. A squircle by default.',
+        '`automata`: bots for AI agents, with `head`, `antenna`, `ears`, `body`, `tone` and `material`. `state` (`thinking`, `working`, `done` and more) changes only the face.',
+        '`beasties`: little monsters, with `body`, `top`, `eyes`, `mouth`, `pattern` and `limbs`. A circle by default.',
+        '`glass`: liquid-glass monograms for teams and workspaces. `text` takes a whole name and shows 1 or 2 letters; `form` sets the glass piece.',
+      ],
+      Improved: [
+        'The site groups styles by kind on the home page, the styles page and the playground, and the product demos add a meeting and an agents screen.',
+        'The element and Angular wrappers take `tone` as a number (Cosmos) or a word (Automata).',
+      ],
+    },
+  },
   '1.4.0': {
     title: 'Moji, Inkwell, Isometric and Contour',
+    date: '2026-12-03',
     summary:
       'Four new styles and Angular group options. Every 1.3 seed and option set renders the same bytes.',
     notes: {
@@ -111,6 +130,7 @@ export const RELEASES: Record<string, Human> = {
   },
   '0.4.0': {
     title: 'Clay',
+    date: '2026-11-04',
     summary: 'Little characters, and two new finishes.',
     notes: {
       New: [
@@ -121,6 +141,7 @@ export const RELEASES: Record<string, Human> = {
   },
   '0.3.0': {
     title: 'Vue and Svelte',
+    date: '2026-11-03',
     summary: 'Two more frameworks, and sample apps for server rendering.',
     notes: {
       New: [
@@ -131,6 +152,7 @@ export const RELEASES: Record<string, Human> = {
   },
   '0.2.0': {
     title: 'The blob family',
+    date: '2026-11-03',
     summary: 'The first three styles and the first wrappers, all on one contract.',
     notes: {
       New: [
@@ -141,6 +163,7 @@ export const RELEASES: Record<string, Human> = {
   },
   '0.1.0': {
     title: 'Foundation',
+    date: '2026-11-03',
     summary: 'The seeded core, an SVG builder, OKLCH color and golden tests.',
     notes: {},
   },

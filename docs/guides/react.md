@@ -1,6 +1,6 @@
 # Opaline for React: seeded avatars from end to end
 
-<img src="../assets/cover.png" alt="Give every user a face: one person drawn in all fifteen Opaline styles" width="100%">
+<img src="../assets/cover.png" alt="Give every user a face: one person drawn in all nineteen Opaline styles" width="100%">
 
 Most users never upload a photo. This guide shows how to give each of them their own avatar in a React app, with no hydration warnings and no extra state.
 
@@ -46,7 +46,7 @@ Props:
 | Prop        | What it does                                                                                                                                                                                                                                                                                       |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `seed`      | The string that decides the avatar. Use a stable ID or email.                                                                                                                                                                                                                                      |
-| `look`      | The style object: `aura`, `morph`, `gradient`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk`, `doodle`, `moji`, `inkwell`, `isometric` or `contour`.                                                                                                                            |
+| `look`      | The style object: `aura`, `morph`, `gradient`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk`, `doodle`, `moji`, `inkwell`, `isometric`, `contour`, `faces`, `automata`, `beasties` or `glass`.                                                                                  |
 | `size`      | Width and height in pixels.                                                                                                                                                                                                                                                                        |
 | `src`       | A photo URL. See [photo fallback](#6-photo-fallback).                                                                                                                                                                                                                                              |
 | `alt`       | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech.                                                                                                                                                                                  |
@@ -56,7 +56,7 @@ Use the user ID rather than an email if people can change their email. Changing 
 
 ## 4. Choose a style
 
-<img src="../assets/styles.png" alt="All fifteen styles on colour tiles: Gradient, Critters, Moji, Cosmos, Plush, Inkwell, Folk, Isometric, Clay, Morph, Contour, Doodle, Pip, Aura and Initials" width="100%">
+<img src="../assets/styles.png" alt="All nineteen styles on colour tiles" width="100%">
 
 ```tsx
 import { aura } from '@inlaylab/opaline/aura'
@@ -86,6 +86,10 @@ import { initials } from '@inlaylab/opaline/initials'
 | Inkwell   | Ink-line people with props                 |
 | Isometric | Little block characters                    |
 | Contour   | Contour-map tiles                          |
+| Faces     | Human faces that fill the tile             |
+| Automata  | Bots for AI agents, with a state           |
+| Beasties  | Little monsters                            |
+| Glass     | Glass monograms for teams                  |
 
 ## 5. Customize Clay and Initials
 
@@ -114,7 +118,11 @@ Any option you set fixes that part. The seed fills in everything else.
 
 Letters come from the seed: `Zoë Nguyễn` gives ZN. Set `text` for your own, up to 3 characters. Every script works, and the letters clear WCAG AA (4.5:1) contrast.
 
-Every style accepts `shape`: `circle`, `squircle` or `square`. Folk, Doodle, Moji, Inkwell and Isometric also take `none`, which drops their tile.
+Every style accepts `shape`: `circle`, `squircle` or `square`. Folk, Doodle, Moji, Inkwell, Isometric, Faces, Automata, Beasties and Glass also take `none`, which drops their tile.
+
+### New in 1.5: Faces, Automata, Beasties and Glass
+
+Faces takes `eyes`, `brows`, `mouth`, `moustache`, `extra` and `hair`, and fills its tile with the face. Automata takes `head`, `antenna`, `ears`, `body`, `tone` (`friendly` or `pro`) and `material`; `state` (`idle`, `thinking`, `working`, `done`, `alert` or `offline`) changes only the face, so an AI agent keeps its look while it works. Beasties takes `body`, `top`, `eyes`, `mouth`, `pattern` and `limbs`. Glass takes `text`, a team or company name, and shows its first and last initials on liquid glass; `form` sets the glass piece. Faces, Automata and Glass default to `squircle`, Beasties to `circle`.
 
 ### New in 1.4: Moji, Inkwell, Isometric and Contour
 

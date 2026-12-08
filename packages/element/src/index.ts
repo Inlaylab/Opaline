@@ -14,6 +14,10 @@ import { moji } from '@inlaylab/opaline/moji'
 import { inkwell } from '@inlaylab/opaline/inkwell'
 import { isometric } from '@inlaylab/opaline/isometric'
 import { contour } from '@inlaylab/opaline/contour'
+import { faces } from '@inlaylab/opaline/faces'
+import { automata } from '@inlaylab/opaline/automata'
+import { beasties } from '@inlaylab/opaline/beasties'
+import { glass } from '@inlaylab/opaline/glass'
 
 export { OpalineAvatarGroup } from './group.ts'
 
@@ -33,6 +37,10 @@ const LOOKS: Record<string, Style<any>> = {
   inkwell,
   isometric,
   contour,
+  faces,
+  automata,
+  beasties,
+  glass,
 }
 const ATTRS = [
   'seed',
@@ -67,6 +75,15 @@ const ATTRS = [
   'topper',
   'pattern',
   'terrain',
+  'eyes',
+  'brows',
+  'moustache',
+  'extra',
+  'head',
+  'antenna',
+  'state',
+  'top',
+  'limbs',
   'status',
 ] as const
 const IMG_STYLE =
@@ -126,8 +143,8 @@ export class OpalineAvatar extends HTMLElement {
         animal: get('animal'),
         coat: get('coat'),
         object: get('object'),
-        // A number only when the attribute is one; anything else, '' included, lets the seed pick.
-        tone: tone && Number.isFinite(Number(tone)) ? Number(tone) : undefined,
+        // Cosmos takes a theme number, Automata `friendly` or `pro`; '' lets the seed pick.
+        tone: tone ? (Number.isFinite(Number(tone)) ? Number(tone) : tone) : undefined,
         scheme: get('scheme'),
         hair: get('hair'),
         outfit: get('outfit'),
@@ -137,6 +154,15 @@ export class OpalineAvatar extends HTMLElement {
         topper: get('topper'),
         pattern: get('pattern'),
         terrain: get('terrain'),
+        eyes: get('eyes'),
+        brows: get('brows'),
+        moustache: get('moustache'),
+        extra: get('extra'),
+        head: get('head'),
+        antenna: get('antenna'),
+        state: get('state'),
+        top: get('top'),
+        limbs: get('limbs'),
         status: get('status'),
       } as never,
     ).svg

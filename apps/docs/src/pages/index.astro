@@ -4,8 +4,8 @@ import { createAvatar } from '@inlaylab/opaline'
 import { gradient } from '@inlaylab/opaline/gradient'
 import Base from '../layouts/Base.astro'
 import { FRAMEWORK_PAGES } from '../data/docs'
-import { ROW, STYLE_INFO } from '../data/styles'
-import { STYLES, inCrowd } from '../scripts/styles'
+import { HERO_KINDS, KINDS, ROW, STYLE_INFO } from '../data/styles'
+import { STYLES, inCrowd, spotStyle } from '../scripts/styles'
 import { siteHue } from '../scripts/hue'
 import Demos from '../components/Demos.astro'
 import StyleTile from '../components/StyleTile.astro'
@@ -13,8 +13,9 @@ import StyleTile from '../components/StyleTile.astro'
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 const SEED = 'Starfire'
 const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
-// The ring and the wall follow ROW, where Gradient leads. Slot 0 is the centre.
-const TILE_SEEDS = ['Ada', 'Kofi', 'Hana', 'Mateo', 'Priya', 'Lena', 'Grace', 'Ravi', 'Ines', 'Maya', 'Olu', 'Aiko', 'Søren', 'Zoë', 'Linus']
+// The hero opens on People; each kind's first style takes the centre (slot 0). The wall follows ROW.
+const TILE_SEEDS = ['Ada', 'Kofi', 'Hana', 'Mateo', 'Priya', 'Lena', 'Grace', 'Ravi', 'Ines', 'Maya', 'Olu', 'Aiko', 'Søren', 'Zoë', 'Linus', 'Amara', 'Tomás', 'Yuki', 'Noor']
+const [, , OPEN] = HERO_KINDS[0]!
 // One name each, the way an app would pass them, in hue order so the wall reads as a spectrum.
 const PLATE = ['ada', 'grace', 'linus', 'margaret', 'alan', 'katherine', 'edsger', 'barbara', 'ken', 'dennis', 'radia', 'frances', 'tim', 'vint', 'hedy', 'john', 'annie', 'claude', 'donald', 'sophie', 'yukihiro', 'guido', 'brendan', 'rasmus']
   .map((seed) => {
@@ -51,18 +52,25 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
           </button>
           <a class="btn primary" id="hero-customize" href={`${BASE}playground/?seed=${encodeURIComponent(SEED)}`}>Make yours</a>
         </form>
-        <p class="h-caption" id="hero-caption">{INFO.gradient!.name}, hue {HUE}°. Pick another style around the face.</p>
+        <p class="h-caption" id="hero-caption">{INFO[OPEN[0]!]!.name}, hue {HUE}°. Pick another style around the face.</p>
       </div>
-      <fieldset class="crowd" id="hero-crowd">
-        <legend class="sr-only">Style</legend>
-        {ROW.map((id, i) => (
-          <label class="c" data-hero={id} data-slot={i}>
-            <input type="radio" name="hero-style" value={id} checked={i === 0} />
-            <span class="c-face" data-chip-face={id} set:html={createAvatar(STYLES[id]!, { seed: SEED, size: 232, instance: `c${id}`, ...inCrowd(id) } as never).svg}></span>
-            <span class="c-name">{INFO[id]!.name}</span>
-          </label>
-        ))}
-      </fieldset>
+      <div class="h-stage">
+        <div class="seg h-kinds" id="hero-kinds" role="radiogroup" aria-label="Kind">
+          {HERO_KINDS.map(([kind, label], i) => <label><input type="radio" name="hero-kind" value={kind} checked={i === 0} autocomplete="off" /><span>{label}</span></label>)}
+        </div>
+        <fieldset class="crowd" id="hero-crowd">
+          <legend class="sr-only">Style</legend>
+          {HERO_KINDS.map(([kind, , ids], k) =>
+            ids.map((id, i) => (
+              <label class="c" data-hero={id} data-kind={kind} data-slot={k ? undefined : i} style={k ? undefined : spotStyle(i, ids.length)} hidden={k > 0}>
+                <input type="radio" name="hero-style" value={id} checked={!k && i === 0} />
+                <span class="c-face" data-chip-face={id} set:html={k ? '' : createAvatar(STYLES[id]!, { seed: SEED, size: 232, instance: `c${id}`, ...inCrowd(id) } as never).svg}></span>
+                <span class="c-name">{INFO[id]!.name}</span>
+              </label>
+            )),
+          )}
+        </fieldset>
+      </div>
     </div>
   </section>
 
@@ -78,7 +86,16 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
 
   <section class="sec" aria-labelledby="h-styles-title">
     <div class="wrap">
-      <h2 class="big" id="h-styles-title">Fifteen styles, one import each.</h2>
+      <h2 class="big" id="h-styles-title">Nineteen styles, one import each.</h2>
+      <fieldset class="skin" id="wall-filter">
+        <legend class="sr-only">Show</legend>
+        {[['', 'All'], ...KINDS].map(([kind, name]) => (
+          <label>
+            <input type="radio" name="wall-kind" value={kind} checked={!kind} autocomplete="off" />
+            <span>{name}</span>
+          </label>
+        ))}
+      </fieldset>
       <div class="st-cards" id="style-wall">
         {ROW.map((id, i) => <StyleTile info={INFO[id]!} seed={TILE_SEEDS[i]!} instance={`w${id}`} />)}
       </div>
@@ -186,7 +203,7 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
   <script>
     import { createAvatar, type Style } from '@inlaylab/opaline'
     import { toPng } from '@inlaylab/opaline/png'
-    import { STYLES, inCrowd, onTile } from '../scripts/styles'
+    import { STYLES, filterByKind, inCrowd, onTile, spotStyle } from '../scripts/styles'
     import { randomHero } from '../scripts/heroes'
     import { siteHue } from '../scripts/hue'
 
@@ -198,15 +215,28 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
     const base = go.getAttribute('href')!.split('?')[0]
     const still = matchMedia('(prefers-reduced-motion: reduce)')
     const label = (id: string) => crowd.querySelector<HTMLElement>(`[data-hero="${id}"]`)!
-    // Browsers may restore a radio after a reload; the centre always shows the first style at start.
-    const first = crowd.querySelector<HTMLInputElement>('input')!
-    first.checked = true
-    let look = first.value
+    const kinds = $('hero-kinds')
+    let look = ''
+    /** Shows one kind's faces, its first style in the centre and the rest on the ring. */
+    const showKind = (kind: string) => {
+      const faces = [...crowd.querySelectorAll<HTMLElement>('[data-hero]')]
+      const shown = faces.filter((f) => f.dataset.kind === kind)
+      for (const f of faces) f.hidden = f.dataset.kind !== kind
+      shown.forEach((f, i) => {
+        f.dataset.slot = String(i)
+        f.setAttribute('style', spotStyle(i, shown.length))
+      })
+      shown[0]!.querySelector('input')!.checked = true
+      look = shown[0]!.dataset.hero!
+    }
+    // Browsers may restore a radio after a reload; the hero always opens on the first kind.
+    kinds.querySelector<HTMLInputElement>('input')!.checked = true
+    showKind(kinds.querySelector<HTMLInputElement>('input')!.value)
 
     // Every face, the caption and the page colour follow the typed name.
     const paint = () => {
       const seed = input.value
-      for (const el of crowd.querySelectorAll<HTMLElement>('[data-chip-face]')) {
+      for (const el of crowd.querySelectorAll<HTMLElement>('[data-hero]:not([hidden]) [data-chip-face]')) {
         const id = el.dataset.chipFace!
         el.innerHTML = createAvatar(STYLES[id] as Style<any>, { seed, size: 232, instance: `c${id}`, ...inCrowd(id) }).svg
       }
@@ -235,11 +265,17 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
       paint()
       pop()
     })
+    kinds.addEventListener('change', (e) => {
+      showKind((e.target as HTMLInputElement).value)
+      paint()
+    })
     // The picked style takes the centre and the old one takes its place in the ring.
     crowd.addEventListener('change', (e) => {
       const next = label((e.target as HTMLInputElement).value)
-      const old = crowd.querySelector<HTMLElement>('[data-slot="0"]')!
+      const old = crowd.querySelector<HTMLElement>('[data-hero]:not([hidden])[data-slot="0"]')!
+      const n = crowd.querySelectorAll('[data-hero]:not([hidden])').length
       ;[next.dataset.slot, old.dataset.slot] = [old.dataset.slot, next.dataset.slot]
+      for (const f of [next, old]) f.setAttribute('style', spotStyle(Number(f.dataset.slot), n))
       look = next.dataset.hero!
       paint()
     })
@@ -261,6 +297,7 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
       const id = card.dataset.styleCard!
       card.querySelector('.st-face')!.innerHTML = createAvatar(STYLES[id] as Style<any>, { seed: `${people[n++ % people.length]}${n}`, size: 120, instance: `w${id}`, ...onTile(id) }).svg
     }
+    filterByKind($('wall-filter'), $('style-wall'))
     $('style-wall').addEventListener('pointerover', redraw)
     $('style-wall').addEventListener('focusin', redraw)
 

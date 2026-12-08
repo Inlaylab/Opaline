@@ -67,6 +67,18 @@ test('element: an empty tone lets the seed pick the theme', () => {
   expect(make('tone="0"')).not.toBe(make(''))
 })
 
+test('element: a word tone reaches Automata', () => {
+  const tone = (attrs: string) => {
+    const host = document.createElement('div')
+    host.innerHTML = `<opaline-avatar seed="a" look="automata" ${attrs}></opaline-avatar>`
+    document.body.append(host)
+    const svg = host.querySelector('svg')!.outerHTML
+    host.remove()
+    return svg.replace(/a[0-9a-z]{7}-[a-z0-9]+(-[\w-]+)?/g, 'ID')
+  }
+  expect(tone('tone="pro"')).not.toBe(tone('tone="friendly"'))
+})
+
 runGroupContract({
   name: 'element',
   styleOptions: false,

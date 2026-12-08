@@ -13,6 +13,10 @@ import { moji } from '../src/styles/moji.ts'
 import { inkwell } from '../src/styles/inkwell.ts'
 import { isometric } from '../src/styles/isometric.ts'
 import { contour } from '../src/styles/contour.ts'
+import { faces } from '../src/styles/faces.ts'
+import { automata } from '../src/styles/automata.ts'
+import { beasties } from '../src/styles/beasties.ts'
+import { glass } from '../src/styles/glass.ts'
 import { goldenSuite } from './golden.ts'
 
 goldenSuite(morph, 'morph')
@@ -44,3 +48,9 @@ goldenSuite(inkwell, 'inkwell')
 goldenSuite(isometric, 'isometric')
 goldenSuite(contour, 'contour')
 goldenSuite(contour, 'contour-lakes', { terrain: 'lakes' })
+goldenSuite(faces, 'faces')
+goldenSuite(automata, 'automata')
+goldenSuite(automata, 'automata-working', { state: 'working' })
+goldenSuite(beasties, 'beasties')
+goldenSuite(glass, 'glass')
+goldenSuite(glass, 'glass-text', { text: 'Northwind Labs' })

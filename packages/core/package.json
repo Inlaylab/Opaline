@@ -1,6 +1,6 @@
 {
   "name": "@inlaylab/opaline",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Seeded, deterministic SVG avatars. Zero dependencies.",
   "keywords": [
     "avatar",
@@ -95,6 +95,22 @@
     "./contour": {
       "types": "./dist/contour.d.ts",
       "import": "./dist/contour.js"
+    },
+    "./faces": {
+      "types": "./dist/faces.d.ts",
+      "import": "./dist/faces.js"
+    },
+    "./automata": {
+      "types": "./dist/automata.d.ts",
+      "import": "./dist/automata.js"
+    },
+    "./beasties": {
+      "types": "./dist/beasties.d.ts",
+      "import": "./dist/beasties.js"
+    },
+    "./glass": {
+      "types": "./dist/glass.d.ts",
+      "import": "./dist/glass.js"
     },
     "./png": {
       "types": "./dist/png.d.ts",

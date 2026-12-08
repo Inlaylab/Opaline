@@ -104,81 +104,14 @@
   opacity: 1;
 }
 .c[data-slot='0'] {
-  --x: 50%;
-  --y: 50%;
-  --w: 47%;
   translate: calc(-50% + var(--px, 0) * 16px) calc(-50% + var(--py, 0) * 16px);
 }
-/* Fourteen faces on an ellipse round the centre, large and small in turn. */
-.c[data-slot='1'] {
-  --x: 11%;
-  --y: 37%;
-  --w: 14%;
-}
-.c[data-slot='2'] {
-  --x: 20%;
-  --y: 22%;
-  --w: 12.5%;
-}
-.c[data-slot='3'] {
-  --x: 36%;
-  --y: 12%;
-  --w: 14%;
-}
-.c[data-slot='4'] {
-  --x: 54%;
-  --y: 10%;
-  --w: 12.5%;
-}
-.c[data-slot='5'] {
-  --x: 71%;
-  --y: 15%;
-  --w: 14%;
-}
-.c[data-slot='6'] {
-  --x: 84%;
-  --y: 28%;
-  --w: 12.5%;
-}
-.c[data-slot='7'] {
-  --x: 91%;
-  --y: 45%;
-  --w: 14%;
-}
-.c[data-slot='8'] {
-  --x: 89%;
-  --y: 63%;
-  --w: 12.5%;
-}
-.c[data-slot='9'] {
-  --x: 80%;
-  --y: 78%;
-  --w: 14%;
-}
-.c[data-slot='10'] {
-  --x: 64%;
-  --y: 88%;
-  --w: 12.5%;
-}
-.c[data-slot='11'] {
-  --x: 46%;
-  --y: 90%;
-  --w: 14%;
-}
-.c[data-slot='12'] {
-  --x: 29%;
-  --y: 85%;
-  --w: 12.5%;
-}
-.c[data-slot='13'] {
-  --x: 16%;
-  --y: 72%;
-  --w: 14%;
-}
-.c[data-slot='14'] {
-  --x: 9%;
-  --y: 55%;
-  --w: 12.5%;
+/* Each face's place (--x, --y, --w) is set inline from its slot and how many faces the kind has. */
+.h-stage {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 /* Once, on load: the ring opens out from the face in the middle. */
 @media (prefers-reduced-motion: no-preference) {
@@ -262,7 +195,7 @@
 }
 
 /* Style tiles: one colour each, the face cropped by the tile. Every tile is the same size,
-   and the column count divides the fifteen styles into full rows: 5 on the home page, 3 on the styles page. */
+   and the column count sets the rows: 5 on the home page, 3 on the styles page. */
 .st-cards {
   --cols: 5;
   display: grid;
@@ -711,8 +644,8 @@ body.app main {
 }
 .pg-preview {
   flex: 0 1 auto;
-  /* Whatever the header, title, name field and dock leave free. */
-  width: min(460px, 100vh - 458px, 100%);
+  /* Whatever the header, title, name field and the two-row dock leave free. */
+  width: min(460px, 100vh - 560px, 100%);
   aspect-ratio: 1;
 }
 .pane {
@@ -776,25 +709,39 @@ body.app main {
 .pg3 .pg3-dock {
   display: flex;
   flex: none;
-  justify-content: safe center;
-  gap: 2px;
-  padding: 8px;
+  gap: 16px;
+  padding: 10px;
   border-radius: 24px;
   background: var(--card);
   color: var(--foreground);
   overflow-x: auto;
   scrollbar-width: none;
 }
+/* Each kind is a two-row block under its name. Blocks grow by their column count, so every
+   column in the dock is the same width. */
+.dock-group {
+  display: grid;
+  flex: var(--cols) 1 0;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 2px;
+}
+.dock-label {
+  grid-column: 1 / -1;
+  justify-self: start;
+  padding: 0 8px 2px;
+  color: var(--muted-foreground);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
 .dock-item {
   position: relative;
   display: grid;
-  flex: 1 0 76px;
-  max-width: 104px;
   justify-items: center;
-  gap: 4px;
-  padding: 8px 4px 6px;
-  border-radius: 18px;
-  color: var(--muted-foreground);
+  gap: 2px;
+  padding: 7px 2px 5px;
+  border-radius: 14px;
+  color: var(--foreground);
   font-size: 14px;
   font-weight: 500;
   transition: background 0.15s;
@@ -804,7 +751,6 @@ body.app main {
 }
 .dock-item:has(input:checked) {
   background: var(--accent-soft);
-  color: var(--foreground);
   font-weight: 600;
 }
 .dock-item:has(input:focus-visible),
@@ -831,8 +777,8 @@ body.app main {
 }
 .dock-thumb svg {
   display: block;
-  width: 52px;
-  height: 52px;
+  width: 48px;
+  height: 48px;
 }
 .pg3-panel {
   display: flex;
@@ -1011,10 +957,21 @@ body.app main {
   border-radius: 999px;
   font-size: 15px;
 }
-/* Narrow laptops: the size column would touch the face. */
-@media (max-width: 1240px) {
+/* Narrow or short laptops: the size column would touch the face or the title. */
+@media (max-width: 1240px), (max-height: 760px) {
   .stage-sizes {
     display: none;
+  }
+}
+@media (max-width: 1240px) {
+  .pg3 {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+  .pg3 .pg3-dock {
+    gap: 8px;
+  }
+  .dock-item {
+    font-size: 13px;
   }
 }
 /* Tablets and phones: the field holds the face, the settings follow on the page. The face is last
@@ -1034,7 +991,8 @@ body.app main {
   }
   .pg3-stage {
     position: sticky;
-    top: -132px;
+    /* Scrolls the title and the dock away under the header. */
+    top: -161px;
     z-index: 3;
     margin-inline: var(--gut);
     padding: 12px 8px 14px;
@@ -1053,8 +1011,16 @@ body.app main {
   }
   .pg3 .pg3-dock {
     order: 1;
-    height: 100px;
-    justify-content: safe center;
+    gap: 16px;
+  }
+  /* One scrolling row; the kind's name stays in view while its styles pass. */
+  .dock-group {
+    flex: none;
+    grid-template-columns: repeat(var(--n), 76px);
+  }
+  .dock-label {
+    position: sticky;
+    left: 0;
   }
   .stage-center {
     order: 2;
@@ -1105,9 +1071,6 @@ body.app main {
   }
   .stage-top .btn {
     padding: 0 12px;
-  }
-  .dock-item {
-    flex-basis: 70px;
   }
   .stage-title p {
     display: none;

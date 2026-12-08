@@ -4,7 +4,29 @@ All six packages share one version number. Within 1.x, the same seed and options
 
 Changesets writes the per-package notes in `packages/*/CHANGELOG.md`. The docs site's changelog page reads `packages/core/CHANGELOG.md` and the short summaries in `apps/docs/src/data/releases.ts`.
 
-## 1.4.0 (unreleased)
+Versions 0.1.0 to 0.4.0 were never published to npm; their dates come from the git history.
+
+## 1.5.0 (2026-12-14)
+
+Four new styles: human faces, bots for AI agents, little monsters and glass monograms.
+
+Packages: `@inlaylab/opaline`, `-react`, `-vue`, `-svelte`, `-angular` and `-element` 1.5.0. Every 1.4 seed and option set renders the same bytes.
+
+### New
+
+- `faces`: a human face that fills the whole tile. Set `eyes` (12), `brows` (5 and `none`), `mouth` (14), `moustache` (4 and `none`), `extra` (`freckles`, `blush`, `glasses`, `mole`, `dimples` or `none`) and `hair` (8 and `none`). Skin tone depends only on the seed, and every moustache is darker than the skin. A `squircle` by default; `shape: 'none'` keeps the face and drops the clip.
+- `automata`: bots for AI agents. Set `head` (13), `antenna` (7 and `none`), `ears` (6 and `none`), `body` (`none`, `bust` or `arms`), `tone` (`friendly` or `pro`) and `material` (`gloss`, `metal` or `matte`). `state` (`idle`, `thinking`, `working`, `done`, `alert` or `offline`) changes only the face, so a bot stays recognisable while it works. A `squircle` by default.
+- `beasties`: little monsters. Set `body` (13), `top` (11 and `none`), `eyes` (10), `mouth` (10), `pattern` (7 and `none`) and `limbs` (`none`, `arms`, `feet` or `both`). A `circle` by default.
+- `glass`: liquid-glass monograms for teams, orgs and workspaces. `text` takes a whole name: one word shows its first letter, several show the first and last. Without `text` it uses the Initials rule on the seed. Set `form`: `panel`, `disc`, `drop` or `full`. A `squircle` by default.
+- `LookOptions` and every wrapper take the new styles and options.
+
+### Improvements
+
+- The element and Angular wrappers read `tone` as a number for Cosmos or a word for Automata.
+- The Angular package's size budget rises from 4 to 4.6 KB for the nine new inputs.
+- The docs site shows all nineteen styles, grouped by kind on the home page, the styles page and the playground. The product demos add a meeting screen and an agents screen.
+
+## 1.4.0 (2026-12-03)
 
 Four new styles and Angular group options.
 
@@ -85,13 +107,31 @@ Readable initials, PNG export and groups.
 - `avatarGroup(members, { max, size, shape })` is the layout behind every wrapper's avatar group, with a `+N` chip past `max`.
 - `contrast(a, b)` returns the WCAG contrast ratio of two hex colours.
 
+### Changes
+
+- Initials letters are a deep shade of the tile's hue, at least 4.5:1 on every palette. White letters on 1.1.0's bright tiles were as low as 1.9:1. Only the letter colour changed, and pastel tiles are unchanged. `--avatar-fg` still overrides it.
+- The `ellipse` shape is removed. `shape` takes `circle`, `squircle` or `square`; any other value falls back like an unknown one. 1.0 output is unchanged.
+
+## 1.1.0 (2026-11-04)
+
+Initials and shapes.
+
+### New
+
+- `initials` draws the person's initials on a seeded tile, taken from the seed or set with `text`.
+- `shape` on every style. Aura and Initials draw their tile in it; Morph, Gradient and Clay draw a tinted tile behind the character. Leaving it unset gives exactly the 1.0 output.
+
+## 1.0.0 (2026-11-04)
+
+Stable output. The first version on npm.
+
 ### Improvements
 
 - The same seed and options give a byte-identical SVG in every 1.x release. A checksum file in CI checks it.
 - An option set to its default gives exactly the unset output, gradient IDs included.
 - Every package ships a README, the MIT license and full npm metadata.
 
-## 0.4.0
+## 0.4.0 (2026-11-04)
 
 Clay.
 
@@ -100,7 +140,7 @@ Clay.
 - `clay`, with `jelly` and `hood` bodies, in every wrapper.
 - `soft` and `gloss` finishes for Morph, Gradient and Clay. Morph and Gradient output is unchanged from 0.2.
 
-## 0.3.0
+## 0.3.0 (2026-11-03)
 
 Vue and Svelte.
 
@@ -109,7 +149,7 @@ Vue and Svelte.
 - Vue and Svelte wrappers that pass the shared contract suite.
 - SSR sample apps for Next, Angular SSR, Nuxt and SvelteKit.
 
-## 0.2.0
+## 0.2.0 (2026-11-03)
 
 The blob family.
 
@@ -118,6 +158,6 @@ The blob family.
 - Aura, Morph and Gradient, a seeded shape genome, 12 expressions and OKLCH palettes.
 - The `<opaline-avatar>` custom element, React `Avatar` and Angular `op-avatar`. They share image fallback, an accessible name from `alt` and unique gradient IDs.
 
-## 0.1.0
+## 0.1.0 (2026-11-03)
 
 The seeded core, an SVG builder, OKLCH colour and golden tests.

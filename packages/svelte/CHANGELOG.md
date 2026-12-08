@@ -1,5 +1,20 @@
 # @inlaylab/opaline-svelte
 
+## 1.5.0
+
+### Minor Changes
+
+- Opaline 1.5 adds four styles. Every 1.4 seed and option set renders the same bytes.
+
+  - The new styles are `faces` (a face that fills the tile; `eyes`, `brows`, `mouth`, `moustache`, `extra`, `hair`, a `squircle` by default), `automata` (bots for AI agents; `head`, `antenna`, `ears`, `body`, `tone`, `material`, and `state` for the face), `beasties` (little monsters; `body`, `top`, `eyes`, `mouth`, `pattern`, `limbs`, a `circle` by default) and `glass` (liquid-glass monograms for teams; `text`, `form`, a `squircle` by default). Each takes `shape: 'none'` to drop its tile.
+  - The wrappers and `LookOptions` take every new style and option. The element and Angular wrappers read `tone` as a number for Cosmos or a word for Automata.
+  - The Angular package's size budget rises from 4 to 4.6 KB for the nine new inputs.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inlaylab/opaline@1.5.0
+
 ## 1.4.0
 
 ### Minor Changes

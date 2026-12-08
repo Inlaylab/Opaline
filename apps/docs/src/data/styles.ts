@@ -2,9 +2,35 @@ import { INK_GLASSES, INK_HAIR, INK_MOUTHS, INK_PROPS } from '@inlaylab/opaline/
 import { ISO_BODIES, ISO_PATTERNS, ISO_PROPS, ISO_TOPPERS } from '@inlaylab/opaline/isometric'
 import { MOJI_EXPRESSIONS, MOJI_HAIR, MOJI_OUTFITS } from '@inlaylab/opaline/moji'
 import { TERRAINS } from '@inlaylab/opaline/contour'
+import {
+  AUTOMATA_ANTENNAS,
+  AUTOMATA_BODIES,
+  AUTOMATA_EARS,
+  AUTOMATA_HEADS,
+  AUTOMATA_MATERIALS,
+  AUTOMATA_STATES,
+  AUTOMATA_TONES,
+} from '@inlaylab/opaline/automata'
+import {
+  BEASTIES_BODIES,
+  BEASTIES_EYES,
+  BEASTIES_LIMBS,
+  BEASTIES_MOUTHS,
+  BEASTIES_PATTERNS,
+  BEASTIES_TOPS,
+} from '@inlaylab/opaline/beasties'
+import {
+  FACES_BROWS,
+  FACES_EXTRAS,
+  FACES_EYES,
+  FACES_HAIR,
+  FACES_MOUSTACHES,
+  FACES_MOUTHS,
+} from '@inlaylab/opaline/faces'
+import { GLASS_FORMS } from '@inlaylab/opaline/glass'
 
 /** Every Opaline style, in the order of `STYLES` in packages/contract. One source for every page. */
-export type Kind = 'person' | 'character' | 'face' | 'colour' | 'text'
+export type Kind = 'person' | 'character' | 'face' | 'colour'
 export type StyleInfo = {
   id: string
   name: string
@@ -66,7 +92,7 @@ export const STYLE_INFO: StyleInfo[] = [
     name: 'Initials',
     hint: 'Letters on a tile',
     blurb: 'Readable letters on a seeded tile, WCAG AA on every palette.',
-    kind: 'text',
+    kind: 'colour',
     since: '1.1',
     hue: 165,
     options: ['text', 'shape'],
@@ -172,18 +198,57 @@ export const STYLE_INFO: StyleInfo[] = [
     hue: 160,
     options: ['terrain', 'shape'],
   },
+  {
+    id: 'faces',
+    name: 'Faces',
+    hint: 'Full-bleed faces',
+    blurb: 'A face that fills the whole tile: eyes, brows, a moustache, freckles and a fringe.',
+    kind: 'person',
+    since: '1.5',
+    hue: 15,
+    options: ['eyes', 'brows', 'mouth', 'moustache', 'extra', 'hair', 'shape'],
+  },
+  {
+    id: 'automata',
+    name: 'Automata',
+    hint: 'Bots for your agents',
+    blurb: 'Friendly or pro bots for AI agents, with a state: thinking, working, done.',
+    kind: 'character',
+    since: '1.5',
+    hue: 185,
+    options: ['head', 'antenna', 'ears', 'body', 'state', 'tone', 'material', 'shape'],
+  },
+  {
+    id: 'beasties',
+    name: 'Beasties',
+    hint: 'Little monsters',
+    blurb: 'Furry, horned, googly-eyed little monsters, now and then with arms and feet.',
+    kind: 'character',
+    since: '1.5',
+    hue: 125,
+    options: ['body', 'top', 'eyes', 'mouth', 'pattern', 'limbs', 'shape'],
+  },
+  {
+    id: 'glass',
+    name: 'Glass',
+    hint: 'Glass monograms',
+    blurb: 'Liquid-glass monograms for teams, orgs and workspaces.',
+    kind: 'colour',
+    since: '1.5',
+    hue: 240,
+    options: ['text', 'form', 'shape'],
+  },
 ]
 
 /** The filter tabs on the styles page, grouped by what the avatar shows. */
 export const KINDS: [Kind, string][] = [
   ['person', 'People'],
   ['character', 'Characters'],
-  ['face', 'Faces'],
-  ['colour', 'Colour'],
-  ['text', 'Letters'],
+  ['face', 'Shapes'],
+  ['colour', 'Colour & letters'],
 ]
 
-export const NEWEST = '1.4'
+export const NEWEST = '1.5'
 
 /** The order styles are shown in on the home page and the playground dock. Gradient leads. */
 export const ROW = [
@@ -202,7 +267,18 @@ export const ROW = [
   'pip',
   'aura',
   'initials',
+  'faces',
+  'automata',
+  'beasties',
+  'glass',
 ]
+
+/** The home hero's and the playground dock's tabs: each kind's styles, in `ROW` order. */
+export const HERO_KINDS: [Kind, string, string[]][] = KINDS.map(([kind, label]) => [
+  kind,
+  label,
+  ROW.filter((id) => STYLE_INFO.find((s) => s.id === id)!.kind === kind),
+])
 
 const names = (table: Record<string, true>) => Object.keys(table)
 
@@ -344,6 +420,10 @@ export const RANGES: Record<string, { option: string; values: string[] }> = {
   inkwell: { option: 'hair', values: names(INK_HAIR) },
   isometric: { option: 'body', values: names(ISO_BODIES) },
   contour: { option: 'terrain', values: names(TERRAINS) },
+  faces: { option: 'eyes', values: [...FACES_EYES] },
+  automata: { option: 'head', values: [...AUTOMATA_HEADS] },
+  beasties: { option: 'body', values: [...BEASTIES_BODIES] },
+  glass: { option: 'form', values: [...GLASS_FORMS] },
 }
 
 /** The Moji, Inkwell and Isometric expressions. */
@@ -364,6 +444,28 @@ export const EXTRA_OPTIONS: Record<string, { option: string; values: string[] }[
     { option: 'topper', values: names(ISO_TOPPERS) },
     { option: 'prop', values: names(ISO_PROPS) },
     { option: 'pattern', values: names(ISO_PATTERNS) },
+  ],
+  faces: [
+    { option: 'brows', values: [...FACES_BROWS] },
+    { option: 'mouth', values: [...FACES_MOUTHS] },
+    { option: 'moustache', values: [...FACES_MOUSTACHES] },
+    { option: 'extra', values: [...FACES_EXTRAS] },
+    { option: 'hair', values: [...FACES_HAIR] },
+  ],
+  automata: [
+    { option: 'state', values: names(AUTOMATA_STATES) },
+    { option: 'tone', values: [...AUTOMATA_TONES] },
+    { option: 'antenna', values: [...AUTOMATA_ANTENNAS] },
+    { option: 'ears', values: [...AUTOMATA_EARS] },
+    { option: 'body', values: [...AUTOMATA_BODIES] },
+    { option: 'material', values: [...AUTOMATA_MATERIALS] },
+  ],
+  beasties: [
+    { option: 'top', values: [...BEASTIES_TOPS] },
+    { option: 'eyes', values: [...BEASTIES_EYES] },
+    { option: 'mouth', values: [...BEASTIES_MOUTHS] },
+    { option: 'pattern', values: [...BEASTIES_PATTERNS] },
+    { option: 'limbs', values: [...BEASTIES_LIMBS] },
   ],
 }
 
@@ -528,6 +630,170 @@ export const CONTROLS: Control[] = [
     styles: ['contour'],
     label: 'Terrain',
     values: RANGES.contour!.values,
+    seeded: 'Seeded',
+  },
+  {
+    id: 'feyes',
+    key: 'eyes',
+    styles: ['faces'],
+    label: 'Eyes',
+    values: RANGES.faces!.values,
+    seeded: 'Seeded',
+    more: true,
+  },
+  {
+    id: 'fbrows',
+    key: 'brows',
+    styles: ['faces'],
+    label: 'Brows',
+    values: [...FACES_BROWS],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'fmouth',
+    key: 'mouth',
+    styles: ['faces'],
+    label: 'Mouth',
+    values: [...FACES_MOUTHS],
+    seeded: 'Seeded',
+    more: true,
+  },
+  {
+    id: 'moustache',
+    key: 'moustache',
+    styles: ['faces'],
+    label: 'Moustache',
+    values: [...FACES_MOUSTACHES],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'extra',
+    key: 'extra',
+    styles: ['faces'],
+    label: 'Extra',
+    values: [...FACES_EXTRAS],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'fhair',
+    key: 'hair',
+    styles: ['faces'],
+    label: 'Hair',
+    values: [...FACES_HAIR],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'state',
+    key: 'state',
+    styles: ['automata'],
+    label: 'State',
+    values: names(AUTOMATA_STATES),
+    seeded: 'Seeded',
+  },
+  {
+    id: 'tone',
+    key: 'tone',
+    styles: ['automata'],
+    label: 'Tone',
+    values: [...AUTOMATA_TONES],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'head',
+    key: 'head',
+    styles: ['automata'],
+    label: 'Head',
+    values: RANGES.automata!.values,
+    seeded: 'Seeded',
+    more: true,
+  },
+  {
+    id: 'antenna',
+    key: 'antenna',
+    styles: ['automata'],
+    label: 'Antenna',
+    values: [...AUTOMATA_ANTENNAS],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'aears',
+    key: 'ears',
+    styles: ['automata'],
+    label: 'Ears',
+    values: [...AUTOMATA_EARS],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'abody',
+    key: 'body',
+    styles: ['automata'],
+    label: 'Body',
+    values: [...AUTOMATA_BODIES],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'amaterial',
+    key: 'material',
+    styles: ['automata'],
+    label: 'Material',
+    values: [...AUTOMATA_MATERIALS],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'bbody',
+    key: 'body',
+    styles: ['beasties'],
+    label: 'Body',
+    values: RANGES.beasties!.values,
+    seeded: 'Seeded',
+    more: true,
+  },
+  {
+    id: 'top',
+    key: 'top',
+    styles: ['beasties'],
+    label: 'Top',
+    values: [...BEASTIES_TOPS],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'beyes',
+    key: 'eyes',
+    styles: ['beasties'],
+    label: 'Eyes',
+    values: [...BEASTIES_EYES],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'bmouth',
+    key: 'mouth',
+    styles: ['beasties'],
+    label: 'Mouth',
+    values: [...BEASTIES_MOUTHS],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'bpattern',
+    key: 'pattern',
+    styles: ['beasties'],
+    label: 'Pattern',
+    values: [...BEASTIES_PATTERNS],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'limbs',
+    key: 'limbs',
+    styles: ['beasties'],
+    label: 'Limbs',
+    values: [...BEASTIES_LIMBS],
+    seeded: 'Seeded',
+  },
+  {
+    id: 'glform',
+    key: 'form',
+    styles: ['glass'],
+    label: 'Form',
+    values: RANGES.glass!.values,
     seeded: 'Seeded',
   },
   {

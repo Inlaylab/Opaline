@@ -5,19 +5,19 @@ import StyleTile from '../../components/StyleTile.astro'
 
 const SEED = 'Ada Lovelace'
 // Grouped as the filter tabs are, so "All" reads tab by tab.
-const ORDER = ['folk', 'moji', 'inkwell', 'doodle', 'critters', 'plush', 'clay', 'isometric', 'gradient', 'morph', 'pip', 'cosmos', 'aura', 'contour', 'initials']
+const ORDER = ['folk', 'moji', 'inkwell', 'doodle', 'faces', 'critters', 'plush', 'clay', 'isometric', 'automata', 'beasties', 'gradient', 'morph', 'pip', 'cosmos', 'aura', 'contour', 'initials', 'glass']
 const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
-const PLURAL: Record<string, string> = { family: 'families', body: 'bodies', accessory: 'accessories', hair: 'hairstyles' }
+const PLURAL: Record<string, string> = { family: 'families', body: 'bodies', accessory: 'accessories', hair: 'hairstyles', eyes: 'eyes' }
 // What the style is known for, counted from the data: "19 animals", "14 forms".
 const count = (id: string) => `${RANGES[id]!.values.length} ${PLURAL[RANGES[id]!.option] ?? `${RANGES[id]!.option}s`}`
 ---
 
-<Base page="styles" title="Opaline styles: fifteen avatar looks from one seed" description="Every Opaline avatar style, drawn for the same name: Gradient, Morph, Aura, Pip, Cosmos, Contour, Clay, Plush, Critters, Isometric, Folk, Doodle, Moji, Inkwell and Initials.">
+<Base page="styles" title="Opaline styles: nineteen avatar looks from one seed" description="Every Opaline avatar style, drawn for the same name: Gradient, Morph, Aura, Pip, Cosmos, Faces, Contour, Clay, Plush, Critters, Isometric, Automata, Beasties, Folk, Doodle, Moji, Inkwell, Initials and Glass.">
   <div class="field page-field">
     <div class="wrap page-head st-head">
       <div>
-        <h1>Fifteen styles, one seed.</h1>
-        <p>Every tile draws the same name. Type another and watch all fifteen change.</p>
+        <h1>Nineteen styles, one seed.</h1>
+        <p>Every tile draws the same name. Type another and watch all nineteen change.</p>
       </div>
       <label class="pill-field">
         <span>Name</span>
@@ -43,7 +43,7 @@ const count = (id: string) => `${RANGES[id]!.values.length} ${PLURAL[RANGES[id]!
 
   <script>
     import { createAvatar } from '@inlaylab/opaline'
-    import { STYLES, onTile } from '../../scripts/styles'
+    import { STYLES, filterByKind, onTile } from '../../scripts/styles'
     import { siteHue } from '../../scripts/hue'
 
     const input = document.getElementById('styles-seed') as HTMLInputElement
@@ -54,15 +54,6 @@ const count = (id: string) => `${RANGES[id]!.values.length} ${PLURAL[RANGES[id]!
       document.documentElement.style.setProperty('--hue', String(siteHue(createAvatar(STYLES.gradient!, { seed }).toJSON().hue as number)))
     })
 
-    const wall = document.getElementById('style-wall')!
-    document.getElementById('style-filter')!.addEventListener('change', (e) => {
-      const kind = (e.target as HTMLInputElement).value
-      const show = () => {
-        for (const c of wall.querySelectorAll<HTMLElement>('[data-kind]')) c.hidden = !!kind && c.dataset.kind !== kind
-      }
-      // Tiles glide to their new place where the browser can; everywhere else they just move.
-      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(show)
-      else show()
-    })
+    filterByKind(document.getElementById('style-filter')!, document.getElementById('style-wall')!)
   </script>
 </Base>

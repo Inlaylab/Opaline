@@ -14,6 +14,10 @@ import { moji } from '@inlaylab/opaline/moji'
 import { inkwell } from '@inlaylab/opaline/inkwell'
 import { isometric } from '@inlaylab/opaline/isometric'
 import { contour } from '@inlaylab/opaline/contour'
+import { faces } from '@inlaylab/opaline/faces'
+import { automata } from '@inlaylab/opaline/automata'
+import { beasties } from '@inlaylab/opaline/beasties'
+import { glass } from '@inlaylab/opaline/glass'
 import { afterEach, expect, test } from 'vitest'
 
 /** The props every wrapper accepts. `look` is a name here; each adapter maps it to its own input. */
@@ -38,6 +42,10 @@ export type Props = {
     | 'inkwell'
     | 'isometric'
     | 'contour'
+    | 'faces'
+    | 'automata'
+    | 'beasties'
+    | 'glass'
 } & LookOptions
 
 export type Adapter = {
@@ -67,6 +75,10 @@ export const STYLES: Record<NonNullable<Props['look']>, Style<any>> = {
   inkwell,
   isometric,
   contour,
+  faces,
+  automata,
+  beasties,
+  glass,
 }
 
 // A real 1×1 PNG, and bytes that are not an image, so no test needs the network.
@@ -166,6 +178,10 @@ export function runContract(adapter: Adapter): void {
     'inkwell',
     'isometric',
     'contour',
+    'faces',
+    'automata',
+    'beasties',
+    'glass',
   ] as const)
     test(`${adapter.name}: instance ids differ for the same ${look} avatar`, async () => {
       const a = await adapter.render({ seed: 'same', look })
@@ -232,6 +248,34 @@ export function runContract(adapter: Adapter): void {
       { seed: 'b', look: 'contour', terrain: 'lakes', shape: 'circle' },
       // A Clay body means nothing to Isometric, which keeps its own.
       { seed: 'b', look: 'isometric', body: 'hood' },
+    ] as Props[]) {
+      const root = await adapter.render(props)
+      expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
+    }
+  })
+
+  test(`${adapter.name}: 1.5 styles and options reach the core`, async () => {
+    for (const props of [
+      {
+        seed: 'b',
+        look: 'faces',
+        eyes: 'heart',
+        brows: 'thick',
+        moustache: 'brush',
+        hair: 'curls',
+      },
+      { seed: 'b', look: 'faces', extra: 'glasses', mouth: 'toothy', shape: 'circle' },
+      {
+        seed: 'b',
+        look: 'automata',
+        head: 'tv',
+        antenna: 'dish',
+        ears: 'headset',
+        state: 'working',
+      },
+      { seed: 'b', look: 'automata', tone: 'pro', material: 'metal', body: 'arms' },
+      { seed: 'b', look: 'beasties', body: 'ghost', top: 'horns', pattern: 'spots', limbs: 'both' },
+      { seed: 'b', look: 'glass', text: 'Northwind Labs', form: 'disc' },
     ] as Props[]) {
       const root = await adapter.render(props)
       expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
