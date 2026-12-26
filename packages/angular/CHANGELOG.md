@@ -1,5 +1,25 @@
 # @inlaylab/opaline-angular
 
+## 2.0.0
+
+### Major Changes
+
+- Opaline 2.0 adds 42 styles, for 61 in all, and twelve colour presets. Existing seeds draw new avatars: stay on 1.5 to keep the old ones. See `docs/guides/migrating-to-2.md`.
+  
+  - The new styles are `pixel`, `halftone`, `studio`, `monoline`, `vapor`, `offset`, `lids`, `chibi`, `sketch`, `crew`, `origami`, `botanical`, `pals`, `shapelings`, `blocks`, `snacks`, `mascots`, `peekers`, `grain`, `reel`, `visor`, `rovers`, `beam`, `mood`, `blueprint`, `tiles`, `massing`, `guild`, `patches`, `postage`, `millefiori`, `paws`, `beaks`, `socks`, `mugs`, `sleeves`, `patio`, `impasto`, `dinos`, `reef`, `wings` and `rides`. Each is its own import.
+  - `palette` takes twelve presets: `vivid`, `pastel`, `electric`, `muted`, `warm`, `cool`, `mono`, `gray`, `bold`, `inverted`, `earth` and `duo`. Each style lists the ones it takes in `style.options.palette` and draws the default for the rest. People styles keep skin and natural hair, except under `gray` and `duo`.
+  - Every style lists its option values in `style.options`. `@inlaylab/opaline/all` exports `STYLES`, `StyleName` and `NEW_IN_2`.
+  - The 19 existing styles seed from wider pools: more Morph families, Pip forms, Clay bodies and ears, Plush accessories, Critters animals, Cosmos objects, hair, outfits and expressions. Gradient draws its own nine forms by default. Folk, Moji and Inkwell take a `beard` option, and their `toJSON()` names the pick `beard` instead of `facial`.
+  - `toJpeg` renders a JPEG on a solid background. Raster helpers move to `@inlaylab/opaline/raster`; `@inlaylab/opaline/png` stays as an alias.
+  - `@inlaylab/opaline-element/core` registers no style itself: pass the ones you use to `register`.
+  - The wrappers take the new option names `variant`, `beard`, `texture`, `weight`, `jewel`, `haircolor`, `count`, `nose`, `move`, `site`, `hero`, `rank`, `skin`, `color` and `motion`.
+  - The core rises from 1.6 to 3.0 KB gzipped, because the preset pass and OKLab colour maths ship with `createAvatar`.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inlaylab/opaline@2.0.0
+
 ## 1.5.0
 
 ### Minor Changes

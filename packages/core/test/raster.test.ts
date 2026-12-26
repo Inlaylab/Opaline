@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { createAvatar } from '../src/index.ts'
-import { forRaster } from '../src/png.ts'
+import { forRaster } from '../src/raster.ts'
 import { clay } from '../src/styles/clay.ts'
 import { initials } from '../src/styles/initials.ts'
 

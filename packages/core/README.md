@@ -15,9 +15,9 @@ avatar.svg // '<svg …>'
 avatar.toJSON() // { style: 'clay', seed: 'ada@inlay.dev', body: 'hood', … }
 ```
 
-Styles are separate imports, so you ship only what you use: `@inlaylab/opaline/morph`, `/gradient`, `/aura`, `/clay`, `/plush`, `/pip`, `/initials`, from 1.3 `/critters`, `/cosmos`, `/folk` and `/doodle`, from 1.4 `/moji`, `/inkwell`, `/isometric` and `/contour`, and from 1.5 `/faces`, `/automata`, `/beasties` and `/glass`.
+There are 61 styles, each its own import such as `@inlaylab/opaline/clay` or `/moji`, so you ship only what you use. `@inlaylab/opaline/all` exports them all by name as `STYLES`, for pickers and playgrounds. The [style list](https://github.com/Inlaylab/Opaline#styles) links to a page for each one.
 
-The options are `seed`, `size`, `palette`, `shape` (`circle`, `squircle` or `square`, on every style), `finish`, `expression` or `mood`, `face`, `family`, `backdrop`, `status`, plus `body` and `ears` (Clay), `text` (Initials and Glass), `accessory` and `material` (Plush), `form` (Pip, Gradient and Glass), `animal` and `coat` (Critters), `object` and `tone` (Cosmos), `scheme` (Folk and Doodle), `hair` (Moji and Inkwell), `outfit` (Moji), `glasses`, `mouth` and `prop` (Inkwell), `body`, `topper`, `prop` and `pattern` (Isometric), `terrain` (Contour), `eyes`, `brows`, `mouth`, `moustache`, `extra` and `hair` (Faces), `head`, `antenna`, `ears`, `body`, `state`, `tone` and `material` (Automata), and `body`, `top`, `eyes`, `mouth`, `pattern` and `limbs` (Beasties). Any option you set fixes that part; the seed fills in the rest. `LookOptions` is the type with all of them.
+Every style takes `seed`, `size`, `palette`, `shape`, `status`, `title` and `alt`. Its other options, such as Clay's `body` or Moji's `hair`, are on its page and in `style.options`, which lists every value they take. Any option you set fixes that part; the seed fills in the rest. `LookOptions` is the type with all of them, and `OPTION_NAMES` has their names.
 
 `status: 'online' | 'away' | 'busy' | 'offline'` draws a presence badge, except below 20px. With `title`, the label reads `Ada (away)`.
 
@@ -25,17 +25,18 @@ Colors come out as `var(--avatar-c1, #hex)`, so you can theme avatars with CSS v
 
 Initials letters are a deep shade of the tile's hue that clears WCAG AA (4.5:1) on every palette. Set `--avatar-fg` to change them.
 
-`toPng` from `@inlaylab/opaline/png` renders a PNG in the browser. On the server, `forRaster` bakes in the colors for a rasterizer such as resvg.
+`toPng` and `toJpeg` from `@inlaylab/opaline/raster` render a PNG or a JPEG in the browser. On the server, `forRaster` bakes in the colors for a rasterizer such as resvg.
 
 ```ts
-import { forRaster, toPng } from '@inlaylab/opaline/png'
+import { forRaster, toJpeg, toPng } from '@inlaylab/opaline/raster'
 
 const blob = await toPng(avatar, { size: 512 }) // browser
+const jpeg = await toJpeg(avatar, { size: 512, background: '#fff' }) // browser, no transparency
 const png = new Resvg(forRaster(avatar, { size: 512 })).render().asPng() // server, @resvg/resvg-js
 ```
 
 `avatarGroup(members, { max, size, shape })` is the layout every wrapper's group component shares. It returns which avatars to show, the `+N` count and the inline CSS.
 
-From 1.0, the same seed and options give a byte-identical SVG in every 1.x release.
+The same seed and options give a byte-identical SVG in every 2.x release. 2.0 changed what existing seeds draw; staying on 1.5 keeps the old avatars.
 
-[Playground and docs](https://inlaylab.github.io/Opaline/) · [GitHub](https://github.com/Inlaylab/Opaline) · [Changelog](https://github.com/Inlaylab/Opaline/blob/main/CHANGELOG.md) · MIT for code and art.
+[Playground and docs](https://opaline.inlaylab.dev/) · [GitHub](https://github.com/Inlaylab/Opaline) · [Changelog](https://github.com/Inlaylab/Opaline/blob/main/CHANGELOG.md) · MIT for code and art.

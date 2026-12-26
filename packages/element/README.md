@@ -20,7 +20,16 @@ npm i @inlaylab/opaline-element
 ></opaline-avatar>
 ```
 
-The attributes are `seed`, `look` (`morph`, `gradient`, `aura`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk`, `doodle`, `moji`, `inkwell`, `isometric`, `contour`, `faces`, `automata`, `beasties` or `glass`), `size`, `src`, `alt`, `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `material`, `animal`, `coat`, `object`, `tone`, `scheme`, and from 1.4 `hair`, `outfit`, `glasses`, `mouth`, `prop`, `topper`, `pattern` and `terrain`, and from 1.5 `eyes`, `brows`, `moustache`, `extra`, `head`, `antenna`, `state`, `top` and `limbs`. An attribute value the style does not know falls back to the default.
+The attributes are `seed`, `look` (the name of any of the [61 styles](https://github.com/Inlaylab/Opaline#styles)), `size`, `src`, `alt`, and every core option, such as `palette`, `shape`, `finish`, `expression` and `status`. A style's own options are on its page. A value the style does not know falls back to the default or the seeded one.
+
+The import above registers all 61 styles. To ship only the ones you use, register them yourself:
+
+```js
+import { register } from '@inlaylab/opaline-element/core'
+import { clay } from '@inlaylab/opaline/clay'
+
+register(clay)
+```
 
 With `status` and `alt`, the avatar is read out as `Ada (away)`.
 
@@ -35,6 +44,6 @@ For a group, wrap avatars in `<opaline-avatar-group>`. It overlaps them and show
 </opaline-avatar-group>
 ```
 
-From 1.0, the same seed and options give a byte-identical SVG in every 1.x release.
+The same seed and options give a byte-identical SVG in every 2.x release. 2.0 changed what existing seeds draw; staying on 1.5 keeps the old avatars.
 
-[Playground and docs](https://inlaylab.github.io/Opaline/) · [GitHub](https://github.com/Inlaylab/Opaline) · [Changelog](https://github.com/Inlaylab/Opaline/blob/main/CHANGELOG.md) · MIT for code and art.
+[Playground and docs](https://opaline.inlaylab.dev/) · [GitHub](https://github.com/Inlaylab/Opaline) · [Changelog](https://github.com/Inlaylab/Opaline/blob/main/CHANGELOG.md) · MIT for code and art.

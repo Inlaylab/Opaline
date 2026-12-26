@@ -12,7 +12,15 @@ import {
 } from '../parts/finish.ts'
 import { inscribed } from '../parts/inscribed.ts'
 import { known } from '../parts/known.ts'
-import { PALETTES, pickBase, type PaletteName } from '../parts/palette.ts'
+import {
+  BODY_COLOR_NAMES,
+  PALETTES,
+  pickBase,
+  PRESETS,
+  type BodyColor,
+  type NativePalette,
+  type PaletteName,
+} from '../parts/palette.ts'
 import { smoothPath, type Point } from '../parts/shape.ts'
 import { backdrop, SHAPES, type Shape } from '../parts/tile.ts'
 import { el, num } from '../svg.ts'
@@ -30,12 +38,15 @@ export type PipForm =
   | 'pill'
   | 'dome'
   | 'star'
-  | 'clover'
   | 'shield'
   | 'octagon'
   | 'ghost'
+  | 'pentagon'
+  | 'bean'
 
 export type PipOptions = {
+  /** The body colour by name; the seed picks one when unset. */
+  color?: BodyColor
   palette?: PaletteName
   /** The body outline. Unset: drawn from the seed. */
   form?: PipForm
@@ -61,15 +72,15 @@ const ring = (n: number, start: number): Point[] =>
   })
 
 /**
- * Each form in unit space. Polygons get cubic corners; the heart and the drop are smooth curves.
+ * Each form in unit space. Polygons get small, crisp cubic corners (never a soft blob); the heart and the drop are smooth curves.
  * `fit` is the size of the longer side in the 100-unit frame, tuned so every form reads as big.
  */
 const FORMS: Record<PipForm, Polygon | Curve> = {
   circle: { kind: 'poly', v: ring(4, Math.PI / 4), t: [0.5, 0.5, 0.5, 0.5], fit: 80 },
-  squircle: { kind: 'poly', v: ring(4, Math.PI / 4), t: [0.36, 0.36, 0.36, 0.36], fit: 78 },
-  triangle: { kind: 'poly', v: ring(3, -Math.PI / 2), t: [0.24, 0.24, 0.24], fit: 88 },
-  hexagon: { kind: 'poly', v: ring(6, -Math.PI / 2), t: Array(6).fill(0.3), fit: 84 },
-  diamond: { kind: 'poly', v: ring(4, -Math.PI / 2), t: [0.26, 0.26, 0.26, 0.26], fit: 88 },
+  squircle: { kind: 'poly', v: ring(4, Math.PI / 4), t: [0.26, 0.26, 0.26, 0.26], fit: 78 },
+  triangle: { kind: 'poly', v: ring(3, -Math.PI / 2), t: [0.13, 0.13, 0.13], fit: 88 },
+  hexagon: { kind: 'poly', v: ring(6, -Math.PI / 2), t: Array(6).fill(0.14), fit: 84 },
+  diamond: { kind: 'poly', v: ring(4, -Math.PI / 2), t: [0.13, 0.13, 0.13, 0.13], fit: 88 },
   pill: {
     kind: 'poly',
     v: [
@@ -89,7 +100,7 @@ const FORMS: Record<PipForm, Polygon | Curve> = {
       [0.5, 0.55],
       [-0.5, 0.55],
     ],
-    t: [0.5, 0.5, 0.2, 0.2],
+    t: [0.5, 0.5, 0.08, 0.08],
     fit: 82,
   },
   heart: {
@@ -107,24 +118,16 @@ const FORMS: Record<PipForm, Polygon | Curve> = {
     at: (t) => [Math.sin(t) * Math.sin(t / 2) ** 1.3, -Math.cos(t)],
     fit: 84,
   },
-  // 1.3, opt-in only through `form`: the seeded pick keeps the nine 1.2 forms.
+  // A plump four-point sparkle: soft tips and round inner corners (never a five-point star).
   star: {
     kind: 'poly',
-    v: Array.from({ length: 10 }, (_, i): Point => {
-      const a = -Math.PI / 2 + (i * Math.PI) / 5
-      const r = i % 2 ? 0.58 : 1
+    v: Array.from({ length: 8 }, (_, i): Point => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 4
+      const r = i % 2 ? 0.56 : 1
       return [Math.cos(a) * r, Math.sin(a) * r]
     }),
-    t: Array(10).fill(0.3),
-    fit: 86,
-  },
-  clover: {
-    kind: 'curve',
-    at: (t) => {
-      const r = 1 + 0.32 * Math.cos(4 * t)
-      return [Math.cos(t) * r, Math.sin(t) * r]
-    },
-    fit: 84,
+    t: [0.16, 0.5, 0.16, 0.5, 0.16, 0.5, 0.16, 0.5],
+    fit: 88,
   },
   shield: {
     kind: 'poly',
@@ -136,10 +139,10 @@ const FORMS: Record<PipForm, Polygon | Curve> = {
       [-0.62, 0.12],
       [-0.68, -0.58],
     ],
-    t: [0.2, 0.3, 0.45, 0.3, 0.45, 0.3],
+    t: [0.1, 0.14, 0.3, 0.14, 0.3, 0.14],
     fit: 84,
   },
-  octagon: { kind: 'poly', v: ring(8, Math.PI / 8), t: Array(8).fill(0.3), fit: 82 },
+  octagon: { kind: 'poly', v: ring(8, Math.PI / 8), t: Array(8).fill(0.12), fit: 82 },
   ghost: {
     kind: 'curve',
     // A dome over a wavy hem.
@@ -152,19 +155,22 @@ const FORMS: Record<PipForm, Polygon | Curve> = {
           ],
     fit: 84,
   },
+  // 2.0
+  pentagon: { kind: 'poly', v: ring(5, -Math.PI / 2), t: Array(5).fill(0.14), fit: 86 },
+  bean: {
+    kind: 'curve',
+    // A kidney bean: an oval pinched in at the top.
+    at: (t) => {
+      const fromTop = Math.atan2(Math.sin(t + Math.PI / 2), Math.cos(t + Math.PI / 2))
+      const r = 1 - 0.24 * Math.exp(-((fromTop / 0.55) ** 2))
+      return [Math.cos(t) * r * 1.18, Math.sin(t) * r * 0.86]
+    },
+    fit: 86,
+  },
 }
-/** The seeded pool: the nine 1.2 forms. */
-const FORM_NAMES: PipForm[] = [
-  'circle',
-  'squircle',
-  'triangle',
-  'hexagon',
-  'diamond',
-  'pill',
-  'dome',
-  'heart',
-  'drop',
-]
+/** The seeded pool: every form (2.0). */
+export const PIP_FORMS = Object.keys(FORMS) as PipForm[]
+const FORM_NAMES = PIP_FORMS
 
 /** A cubic that bends to the next edge: 0.55 of the way to the vertex makes a right angle round. */
 const K = 0.55
@@ -233,14 +239,24 @@ export const MIN_EYE = 4.6
 export const pip: Style<PipOptions> = {
   name: 'pip',
   defaults: { palette: 'vivid', face: true, finish: 'flat', backdrop: 'none' },
+  options: {
+    form: PIP_FORMS,
+    face: [true, false],
+    finish: Object.keys(FINISHES),
+    backdrop: ['none', 'tint'],
+    color: BODY_COLOR_NAMES,
+    palette: PRESETS.characters,
+    shape: Object.keys(SHAPES),
+  },
+  native: Object.keys(PALETTES) as NativePalette[],
   render({ rng, id }, opts): Rendered {
     const palette = known(PALETTES, opts.palette) ?? 'vivid'
     const finish = known(FINISHES, opts.finish) ?? 'flat'
-    const b = pickBase(rng, palette)
+    const b = pickBase(rng, palette, opts.color)
     // Every draw is always taken, in this order, so a set option never shifts the others.
     const g = rng.fork('pip')
     const drawnForm = g.pick(FORM_NAMES)
-    const turn = g.float(-0.1, 0.1)
+    const turn = g.float(-0.2, 0.2)
     const squash = g.float(0.95, 1.05)
     const spread = g.float(0.3, 0.4)
     const gazeX = g.float(-0.14, 0.14)
@@ -276,6 +292,7 @@ export const pip: Style<PipOptions> = {
     if (opts.backdrop === 'tint' || tile)
       out = backdrop(tile, `var(--avatar-bg, ${lch(0.95, 0.03, b.h)})`) + out
     const picks: Record<string, unknown> = { palette, hue: Math.round(b.h), form }
+    if (BODY_COLOR_NAMES.includes(opts.color as BodyColor)) picks.color = opts.color
     if (finish !== 'flat') picks.finish = finish
     if (tile) picks.shape = tile
 

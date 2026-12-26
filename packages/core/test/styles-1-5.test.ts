@@ -7,7 +7,12 @@ import {
   AUTOMATA_STATES,
   automata,
 } from '../src/styles/automata.ts'
-import { BEASTIES_BODIES, BEASTIES_LIMBS, BEASTIES_TOPS, beasties } from '../src/styles/beasties.ts'
+import {
+  BEASTIES_EYES,
+  BEASTIES_MOUTHS,
+  BEASTIES_PATTERNS,
+  beasties,
+} from '../src/styles/beasties.ts'
 import {
   FACES_EYES,
   FACES_HAIR,
@@ -131,21 +136,27 @@ describe('automata', () => {
           clean(svgOf(automata, { seed: 'a', head, body, state }))
   })
 
-  test('state changes only the face, never the picks', () => {
+  test('state changes only colours, never the face or the picks', () => {
+    const shapes = (svg: string) => svg.replace(/#?[a-z0-9]{8}-|#[0-9a-f]{3,8}\b/g, '')
     for (const seed of seeds(40)) {
       const idle = json(automata, { seed, state: 'idle' })
       const done = json(automata, { seed, state: 'done' })
       expect({ ...done, state: 'idle' }).toEqual(idle)
-      expect(svgOf(automata, { seed, state: 'done' })).not.toBe(svgOf(automata, { seed }))
+      for (const state of Object.keys(AUTOMATA_STATES).slice(1)) {
+        const svg = svgOf(automata, { seed, state })
+        expect(svg).not.toBe(svgOf(automata, { seed }))
+        expect(shapes(svg), `${seed} ${state}`).toBe(shapes(svgOf(automata, { seed })))
+      }
     }
   })
 })
 
 describe('beasties', () => {
-  test('every body × limbs × top draws clean', () => {
-    for (const body of BEASTIES_BODIES)
-      for (const limbs of BEASTIES_LIMBS)
-        for (const top of BEASTIES_TOPS) clean(svgOf(beasties, { seed: 'b', body, limbs, top }))
+  test('every eyes × mouth × pattern draws clean', () => {
+    for (const eyes of BEASTIES_EYES)
+      for (const mouth of BEASTIES_MOUTHS)
+        for (const pattern of BEASTIES_PATTERNS)
+          clean(svgOf(beasties, { seed: 'b', eyes, mouth, pattern }))
   })
 })
 
@@ -188,9 +199,8 @@ test('LookOptions takes every 1.5 option beside the older ones', () => {
       eyes: 'googly',
       mouth: 'fangs',
       pattern: 'spots',
-      limbs: 'both',
     },
-    { form: 'full', text: 'Northwind Labs' },
+    { form: 'liquid', text: 'Northwind Labs' },
     { tone: 1, material: 'flat', ears: 'bunny', mouth: 'wide', hair: 'afro', form: 'heart' },
   ]
   expect(all).toHaveLength(6)

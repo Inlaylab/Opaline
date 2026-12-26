@@ -1,9 +1,12 @@
 ---
+import '../styles/pages.css'
 import log from '../../../../packages/core/CHANGELOG.md?raw'
 import Base from '../layouts/Base.astro'
 import PageHead from '../components/PageHead.astro'
 import { RELEASES } from '../data/releases'
-import { STYLE_INFO } from '../data/styles'
+import { createAvatar } from '@inlaylab/opaline'
+import { STYLES } from '@inlaylab/opaline/all'
+import { STYLE_INFO } from '../data/catalog'
 import { inCrowd } from '../scripts/styles'
 import { inline, parseChangelog } from '../scripts/changelog'
 
@@ -21,9 +24,9 @@ for (const s of STYLE_INFO) {
 const GROUPS = ['New', 'Improved', 'Changed', 'Fixed'] as const
 ---
 
-<Base page="changelog" title="Opaline changelog: what changed in each release" description="Every Opaline release, newest first: new styles, options and fixes. Within 1.x, a seed you already use keeps drawing the same avatar.">
-  <PageHead title="Changelog" faces={[['cosmos', 'Hana'], ['plush', 'Mateo'], ['doodle', 'Ravi']]}>
-    What changed in each release, newest first. Within 1.x, an avatar you already use never changes: new styles and options appear only when you ask for them.
+<Base page="changelog" title="Changelog | Opaline" description="Every Opaline release, newest first: new avatar styles, options and fixes. Within a major version, a seed keeps drawing the same avatar.">
+  <PageHead title="Changelog" tone="peach" tag={`v${releases[0]!.version}`} faces={[['cosmos', 'Hana'], ['plush', 'Mateo'], ['doodle', 'Ravi']]}>
+    What changed in each release, newest first. Within a major version, an avatar you already use never changes: new styles and options appear only when you ask for them. 2.0 is the exception, and its notes say what changed.
     <div class="page-actions" slot="actions">
       <a class="btn" href="https://www.npmjs.com/package/@inlaylab/opaline" target="_blank" rel="noreferrer">View on npm</a>
       <a class="btn" href="https://github.com/Inlaylab/Opaline/releases" target="_blank" rel="noreferrer">GitHub releases</a>
@@ -45,8 +48,8 @@ const GROUPS = ['New', 'Improved', 'Changed', 'Fixed'] as const
             <h2>{h?.title ?? r.version}</h2>
             {h && <p class="release-summary" set:html={inline(h.summary)} />}
             {NEW_IN[r.version] && (
-              <div class="release-faces">
-                {NEW_IN[r.version]!.map((look) => <a href={`${BASE}styles/${look}/`} title={look} style={`--t:${STYLE_INFO.find((x) => x.id === look)!.hue}`}><opaline-avatar seed="Starfire" look={look} {...inCrowd(look)} size="96" alt={look}></opaline-avatar></a>)}
+              <div class:list={["release-faces", { many: NEW_IN[r.version]!.length > 6 }]}>
+                {NEW_IN[r.version]!.map((look) => <a href={`${BASE}styles/${look}/`} title={look} style={`--t:${STYLE_INFO.find((x) => x.id === look)!.hue}`}><span role="img" aria-label={look} set:html={createAvatar(STYLES[look as keyof typeof STYLES], { seed: 'Juniper Vale', size: NEW_IN[r.version]!.length > 6 ? 64 : 96, instance: `cl${look}`, ...inCrowd(STYLES[look as keyof typeof STYLES]) } as never).svg} /></a>)}
               </div>
             )}
             {h && GROUPS.filter((g) => h.notes[g]?.length).map((g) => (

@@ -48,7 +48,8 @@ test('font size: 40 for one or two letters, 30 for three', () => {
 })
 
 const tileAndInk = (svg: string) => [
-  /fill="var\(--avatar-c1, (#[0-9a-f]{6})\)"/.exec(svg)![1]!,
+  // The ground under the letters: the first filled tile, whichever colour var it uses.
+  /fill="var\(--avatar-c\d, (#[0-9a-f]{6})\)"/.exec(svg)![1]!,
   /fill="var\(--avatar-fg, (#[0-9a-f]{3,6})\)"/.exec(svg)![1]!,
 ]
 
@@ -96,5 +97,7 @@ test('every shape draws its own tile; unknown shapes fall back to circle', () =>
 })
 
 test('the tile carries the opaline sheen', () => {
-  expect(createAvatar(initials, { seed: 'a' }).svg).toContain('stop-opacity="0.42"')
+  expect(createAvatar(initials, { seed: 'a', backdrop: 'sheen' }).svg).toContain(
+    'stop-opacity="0.42"',
+  )
 })

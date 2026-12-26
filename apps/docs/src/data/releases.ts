@@ -7,6 +7,31 @@ export type Notes = { New?: string[]; Improved?: string[]; Changed?: string[]; F
 export type Human = { title: string; summary: string; date?: string; notes: Notes }
 
 export const RELEASES: Record<string, Human> = {
+  '2.0.0': {
+    title: '42 new styles and colour presets',
+    summary:
+      '42 new styles, for 61 in all, and twelve colour presets. Existing seeds draw new avatars; stay on 1.5 to keep the old ones.',
+    notes: {
+      New: [
+        'People: Studio, Vapor, Lids, Chibi and Crew. Crafted people: Pixel, Monoline, Halftone, Offset and Sketch.',
+        'Animals, creatures and robots: Origami, Pals, Mascots, Peekers, Botanical, Snacks, Visor and Rovers. Shapes with faces: Shapelings, Blocks, Beam, Mood, Grain and Reel.',
+        'Patterns and line art: Tiles, Blueprint and Millefiori.',
+        'Massing draws futuristic buildings as fine 3D models. Guild draws friendly fantasy heroes with an optional rank frame.',
+        'Paws and Beaks draw real pets and pet birds; Socks draws sock puppets and Mugs smiling mugs.',
+        'Sleeves draws record covers, Patio sunlit architecture and Impasto tiny paintings in thick strokes.',
+        'Postage draws perforated stamps with a postmark. Patches draws embroidered patches, your own letters among the motifs.',
+        'Dinos draws friendly dinosaurs, Reef sea creatures, Wings butterflies and beetles, and Rides small vans, trams and boats.',
+        '`palette` takes twelve presets, adding `gray`, `bold`, `inverted`, `earth` and `duo`. People styles keep skin and hair colours.',
+        '`toJpeg` exports a JPEG, and `style.options` lists every value a style takes.',
+      ],
+      Changed: [
+        'The 19 existing styles seed from wider pools, and Gradient draws its own forms by default.',
+        'Folk, Moji and Inkwell take a `beard` option; `toJSON()` calls the pick `beard` instead of `facial`.',
+        'Beasties drops `body`, `top` and `limbs`, Glass `form` names glass textures, and Clay always has a face, set with `expression`.',
+        'The core is 3.0 KB gzipped, up from 1.6 KB.',
+      ],
+    },
+  },
   '1.5.0': {
     title: 'Faces, Automata, Beasties and Glass',
     date: '2026-12-14',

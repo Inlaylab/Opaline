@@ -1,19 +1,9 @@
 import { describe, expect, test } from 'vitest'
 import { createAvatar } from '../src/index.ts'
-import { MIN_EYE, pip, type PipForm } from '../src/styles/pip.ts'
+import { MIN_EYE, pip, PIP_FORMS, type PipForm } from '../src/styles/pip.ts'
 
 const seeds = (n: number) => Array.from({ length: n }, (_, i) => `pip-${i}`)
-const FORMS: PipForm[] = [
-  'circle',
-  'squircle',
-  'triangle',
-  'hexagon',
-  'diamond',
-  'heart',
-  'drop',
-  'pill',
-  'dome',
-]
+const FORMS = PIP_FORMS
 const strip = (svg: string) => svg.replace(/a[0-9a-z]{7}-/g, 'ID-')
 
 describe('pick order', () => {

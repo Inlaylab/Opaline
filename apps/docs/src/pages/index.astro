@@ -1,143 +1,160 @@
 ---
-import { createHash } from 'node:crypto'
-import { createAvatar } from '@inlaylab/opaline'
-import { gradient } from '@inlaylab/opaline/gradient'
+import { Code } from 'astro:components'
+import { createAvatar, PALETTE_NAMES } from '@inlaylab/opaline'
+import { STYLES } from '@inlaylab/opaline/all'
 import Base from '../layouts/Base.astro'
-import { FRAMEWORK_PAGES } from '../data/docs'
-import { HERO_KINDS, KINDS, ROW, STYLE_INFO } from '../data/styles'
-import { STYLES, inCrowd, spotStyle } from '../scripts/styles'
-import { siteHue } from '../scripts/hue'
-import Demos from '../components/Demos.astro'
-import StyleTile from '../components/StyleTile.astro'
+import Wave from '../components/Wave.astro'
+import { CATALOG, GROUPS, INFO, NEWEST, STYLE_INFO } from '../data/catalog'
+import { COVER } from '../scripts/styles'
+import { FRAMEWORK_PAGES, SHIKI } from '../data/docs'
+import { FRAMEWORKS, LANG } from '../data/frameworks'
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
-const SEED = 'Starfire'
-const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
-// The hero opens on People; each kind's first style takes the centre (slot 0). The wall follows ROW.
-const TILE_SEEDS = ['Ada', 'Kofi', 'Hana', 'Mateo', 'Priya', 'Lena', 'Grace', 'Ravi', 'Ines', 'Maya', 'Olu', 'Aiko', 'Søren', 'Zoë', 'Linus', 'Amara', 'Tomás', 'Yuki', 'Noor']
-const [, , OPEN] = HERO_KINDS[0]!
-// One name each, the way an app would pass them, in hue order so the wall reads as a spectrum.
-const PLATE = ['ada', 'grace', 'linus', 'margaret', 'alan', 'katherine', 'edsger', 'barbara', 'ken', 'dennis', 'radia', 'frances', 'tim', 'vint', 'hedy', 'john', 'annie', 'claude', 'donald', 'sophie', 'yukihiro', 'guido', 'brendan', 'rasmus']
-  .map((seed) => {
-    const a = createAvatar(gradient, { seed, size: 80, instance: 'p' })
-    return { seed, svg: a.svg, hue: a.toJSON().hue as number }
-  })
-  .sort((a, b) => a.hue - b.hue)
-// The proof is computed at build time from the real core output, so the numbers can never drift.
-const proof = createAvatar(gradient, { seed: 'ada' })
-const SHA = createHash('sha256').update(proof.svg).digest('hex').slice(0, 16)
-const BYTES = Buffer.byteLength(proof.svg).toLocaleString('en')
-const HUE = createAvatar(gradient, { seed: SEED }).toJSON().hue as number
-const TEAM = ['ada@inlay.dev', 'grace@inlay.dev', 'linus@inlay.dev', 'katherine@inlay.dev', 'kofi@inlay.dev', 'hana@inlay.dev', 'mateo@inlay.dev', 'priya@inlay.dev', 'soren@inlay.dev', 'olu@inlay.dev']
-// The moving panel: every style, many people. Two rows drift in opposite directions.
-const PEOPLE = ['Ada', 'Kofi', 'Hana Sato', 'mateo_92', 'Priya', 'Søren', 'Lena', 'olu.adeyemi', 'Aiko', 'Zoë', 'Grace', 'Linus', 'Ravi', 'Ines', 'Min-jun', 'José', 'Maya', 'Amelia', 'Lucy', 'Sarah', 'Nguyễn', 'Margaret']
-const ALL = STYLE_INFO.map((s) => s.id)
-const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${lane}`, look: ALL[(i * 3 + lane * 5) % ALL.length]! })))
+const SEED = 'Mira Okafor'
+// Square tiles, so each rounded frame cuts the face's own ground into its shape.
+const face = (id: string, seed: string, size: number, opts: Record<string, unknown> = {}) =>
+  createAvatar(STYLES[id as keyof typeof STYLES], { seed, size, shape: 'square', instance: `${id}${size}`, ...opts } as never).svg
+const GROUP_NAME = Object.fromEntries(GROUPS)
+// The hand: one style from seven families, all in the same rounded card. The middle card sits highest.
+const HAND: string[] = [
+  'patio',
+  'patches',
+  'paws',
+  'moji',
+  'mugs',
+  'socks',
+  'automata',
+]
+// The headline's three: no style repeats a card, so the hero shows ten different styles.
+const INLINE = ['guild', 'pixel', 'beaks']
+const COUNT = CATALOG.length
+// shortcut: spells 0 to 99 only; the counts here stay well under that.
+const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
+const TENS = ' ten twenty thirty forty fifty sixty seventy eighty ninety'.split(' ')
+const words = (n: number) => (n < 20 ? ONES[n]! : TENS[Math.floor(n / 10)]! + (n % 10 ? `-${ONES[n % 10]}` : ''))
+const ROOMS = words(GROUPS.length).replace(/^./, (c) => c.toUpperCase())
+// Small alternating angles, the hero fan's tilt, so each room reads as a hand of cards.
+const TILT = [-4, 3, -2, 4, -3, 2, -1, 3]
+const GROUP_TEAM = ['ada@inlay.dev', 'grace@inlay.dev', 'linus@inlay.dev', 'katherine@inlay.dev', 'kofi@inlay.dev', 'hana@inlay.dev', 'mateo@inlay.dev', 'priya@inlay.dev']
+const GUIDES: [string, string][] = [...FRAMEWORK_PAGES.map(([id, label]): [string, string] => [`${id}/`, label]), ['#ssr', 'Server rendering'], ['#png', 'PNG export']]
+// Measured at build time from the real core output, so the close's number can never drift.
+const BYTES = Buffer.byteLength(createAvatar(STYLES.gradient, { seed: 'ada' }).svg).toLocaleString('en')
+// React and plain JavaScript keep their imports apart from the render; the other snippets carry them.
+const snippet = (f: (typeof FRAMEWORKS)[number]) => (f.id === 'react' || f.id === 'core' ? `${f.imports}\n\n${f.render}` : f.render)
+const FACTS: [value: string | number, label: string][] = [
+  [COUNT, 'styles'],
+  [PALETTE_NAMES.length, 'palettes'],
+  [FRAMEWORK_PAGES.length, 'frameworks'],
+  [BYTES, 'bytes for one avatar'],
+]
 ---
 
 <Base
-  title="Opaline: give every user a face"
-  description="Seeded SVG avatars for React, Vue, Svelte, Angular and Web Components. The same name draws the same face on the server and in every browser. Zero dependencies, MIT."
+  title={`Opaline: ${COUNT} avatar styles from one name, for every framework`}
+  description={`${COUNT} seeded SVG avatar styles for React, Vue, Svelte, Angular and Web Components. One name draws one face, on the server and in the browser. MIT.`}
 >
-  <section class="field h-hero" aria-labelledby="h-title">
-    <div class="wrap h-hero-in">
-      <div class="h-copy">
-        <h1 id="h-title">Give every user a face.</h1>
-        <p class="h-lede">Type a name. Opaline draws the same SVG avatar for it every time, on the server and in every browser.</p>
-        <form class="pill-field h-try" id="hero-form" role="search" aria-label="Draw a name">
-          <label class="sr-only" for="hero-seed">Name</label>
-          <input id="hero-seed" value={SEED} autocomplete="off" spellcheck="false" />
-          <button class="icon-btn" id="hero-shuffle" type="button" aria-label="Random name" title="Random name">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>
-          </button>
-          <a class="btn primary" id="hero-customize" href={`${BASE}playground/?seed=${encodeURIComponent(SEED)}`}>Make yours</a>
-        </form>
-        <p class="h-caption" id="hero-caption">{INFO[OPEN[0]!]!.name}, hue {HUE}°. Pick another style around the face.</p>
+  <section class="ho-hero" aria-labelledby="hero-title">
+    <div class="wrap ho-hero-in">
+      <h1 id="hero-title">
+        One name.
+        <span class="ho-inline" id="hero-inline" aria-hidden="true">
+          {INLINE.map((id) => <span data-face={id} data-size="72" set:html={face(id, SEED, 72)} />)}
+        </span><br />{COUNT} ways to draw it.
+      </h1>
+      <div class="ho-handbox">
+      <ul class="ho-hand" id="hero-hand" aria-label="The name in seven styles">
+        {HAND.map((id, i) => {
+          const k = i - 3
+          return (
+            <li>
+              <a class="ho-card" href={`${BASE}styles/${id}/`} aria-label={`${INFO[id]!.name} style`} style={`--k:${k};--d:${(Math.abs(k) ** 1.5).toFixed(2)};--i:${i};--z:${10 - Math.abs(k)}`}>
+                <span class="ho-frame" data-face={id} data-size="240" set:html={face(id, SEED, 240)} />
+                <span class="ho-chip" aria-hidden="true">{GROUP_NAME[INFO[id]!.group]}</span>
+                {k === 0 && <span class="ho-tag" id="hero-tag" aria-hidden="true">@{SEED.toLowerCase().replace(/\s+/g, '')}</span>}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
       </div>
-      <div class="h-stage">
-        <div class="seg h-kinds" id="hero-kinds" role="radiogroup" aria-label="Kind">
-          {HERO_KINDS.map(([kind, label], i) => <label><input type="radio" name="hero-kind" value={kind} checked={i === 0} autocomplete="off" /><span>{label}</span></label>)}
-        </div>
-        <fieldset class="crowd" id="hero-crowd">
-          <legend class="sr-only">Style</legend>
-          {HERO_KINDS.map(([kind, , ids], k) =>
-            ids.map((id, i) => (
-              <label class="c" data-hero={id} data-kind={kind} data-slot={k ? undefined : i} style={k ? undefined : spotStyle(i, ids.length)} hidden={k > 0}>
-                <input type="radio" name="hero-style" value={id} checked={!k && i === 0} />
-                <span class="c-face" data-chip-face={id} set:html={k ? '' : createAvatar(STYLES[id]!, { seed: SEED, size: 232, instance: `c${id}`, ...inCrowd(id) } as never).svg}></span>
-                <span class="c-name">{INFO[id]!.name}</span>
-              </label>
-            )),
-          )}
-        </fieldset>
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap h-install">
-    <div class="h-install-cmd">
-      <code>npm i @inlaylab/opaline</code>
-      <button class="btn sm" type="button" data-copy="npm i @inlaylab/opaline">Copy</button>
-    </div>
-    <nav class="h-frameworks" aria-label="Framework guides">
-      {FRAMEWORK_PAGES.map(([id, name]) => <a href={`${BASE}docs/${id}/`}>{name}</a>)}
-    </nav>
-  </div>
-
-  <section class="sec" aria-labelledby="h-styles-title">
-    <div class="wrap">
-      <h2 class="big" id="h-styles-title">Nineteen styles, one import each.</h2>
-      <fieldset class="skin" id="wall-filter">
-        <legend class="sr-only">Show</legend>
-        {[['', 'All'], ...KINDS].map(([kind, name]) => (
-          <label>
-            <input type="radio" name="wall-kind" value={kind} checked={!kind} autocomplete="off" />
-            <span>{name}</span>
-          </label>
-        ))}
-      </fieldset>
-      <div class="st-cards" id="style-wall">
-        {ROW.map((id, i) => <StyleTile info={INFO[id]!} seed={TILE_SEEDS[i]!} instance={`w${id}`} />)}
+      <form class="ho-form" id="hero-form" role="search" aria-label="Draw a name">
+        <label class="sr-only" for="hero-seed">Your name</label>
+        <input id="hero-seed" value={SEED} autocomplete="off" spellcheck="false" maxlength="64" />
+        <button class="icon-btn" id="hero-shuffle" type="button" aria-label="Random name" title="Random name">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" /></svg>
+        </button>
+        <a class="ho-go" id="hero-go" href={`${BASE}playground/?seed=${encodeURIComponent(SEED)}`} aria-label="Open in playground">Open<span class="ho-go-more">&nbsp;in playground</span></a>
+      </form>
+      <div class="ho-install">
+        <code>npm i @inlaylab/opaline</code>
+        <button class="btn sm" type="button" data-copy="npm i @inlaylab/opaline">Copy</button>
+        <span>MIT, no dependencies</span>
       </div>
     </div>
   </section>
 
-  <Demos />
-
-  <section class="sec" aria-labelledby="h-plate-title">
+  <Wave tone="lav" />
+  <section class="ho-sec ho-rooms" id="rooms" aria-labelledby="rooms-title">
     <div class="wrap">
-      <div class="sec-top">
-        <h2 class="big" id="h-plate-title">Every name already has a face.</h2>
-        <p>Twenty-four names, sorted by hue. A name keeps its hue in almost every style, so a person stays one colour across your app.</p>
+      <div class="ho-head">
+        <h2 class="big" id="rooms-title">
+          {ROOMS} rooms<span class="ho-inline ho-follow" aria-hidden="true">
+            {['postage', 'dinos', 'glass'].map((id) => <span data-face={id} data-size="80" set:html={face(id, SEED, 80)} />)}
+          </span><br />{words(COUNT)} looks.
+        </h2>
+        <p>Each style is its own import, so your bundle holds only the looks you use. Type a name above and every face here redraws.</p>
       </div>
-      <div class="plate">
-        {PLATE.map((p) => (
-          <figure style={`--t:${siteHue(p.hue)}`}>
-            <span set:html={p.svg}></span>
-            <figcaption>{p.seed}</figcaption>
-          </figure>
-        ))}
+      <nav class="ho-roomnav" id="room-nav" aria-label="Families">
+        <a href="#rooms" aria-current="true">All <small>{COUNT}</small></a>
+        {GROUPS.map(([g, name]) => <a href={`#${g}`}>{name} <small>{STYLE_INFO.filter((s) => s.group === g).length}</small></a>)}
+      </nav>
+      <div class="ho-pebbles">
+        {GROUPS.map(([g, name]) => {
+          const list = STYLE_INFO.filter((s) => s.group === g)
+          return (
+            <div class="ho-pebble" id={g}>
+              <div class="ho-ph">
+                <h3><a href={`${BASE}styles/#${g}`}>{name}</a></h3>
+                <span>{list.length} styles</span>
+              </div>
+              <ul class="ho-faces">
+                {list.map((s, i) => (
+                  <li>
+                    <a href={`${BASE}styles/${s.id}/`}>
+                      <span class="ho-sq" data-face={s.id} data-seed={COVER[s.id] ?? 'Ada'} style={`--r:${TILT[i % TILT.length]}deg`} aria-hidden="true"></span>
+                      <b>{s.name}{s.since === NEWEST && <em>New in {NEWEST}</em>}</b>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        })}
       </div>
     </div>
   </section>
+  <Wave tone="lav" flip />
 
-  <section class="sec h-built" aria-labelledby="h-built-title">
+  <section class="ho-sec" aria-labelledby="built-title">
     <div class="wrap">
-      <h2 class="big" id="h-built-title">Everything a profile needs, built in.</h2>
-      <div class="h-cols">
-        <div class="h-col" style="--t:350">
-          <div class="h-demo">
-            <opaline-avatar-group id="live-group" look="plush" size="64" max="4" alt="Project members">
-              {TEAM.map((s) => <opaline-avatar seed={s}></opaline-avatar>)}
+      <div class="ho-head">
+        <h2 class="big" id="built-title">Groups, presence and export, in every package.</h2>
+        <p>React, Vue, Svelte, Angular and Web Components get the same three, with nothing else to install.</p>
+      </div>
+      <div class="ho-bubbles">
+        <div class="ho-bub">
+          <div class="ho-stage">
+            <opaline-avatar-group id="live-group" look="crew" size="48" max="4" alt="Project members">
+              {GROUP_TEAM.map((s) => <opaline-avatar seed={s}></opaline-avatar>)}
             </opaline-avatar-group>
           </div>
           <h3>Groups</h3>
-          <p>Overlapping avatars with a +N chip, in every framework.</p>
-          <label class="h-range" for="live-range"><span>Show up to <output id="live-max">4</output></span><input type="range" id="live-range" min="2" max="6" value="4" /></label>
+          <p>Overlapping faces with a +N chip for everyone past max.</p>
+          <label class="ho-range" for="live-range"><span>Show up to <output id="live-max">4</output></span><input type="range" id="live-range" min="2" max="6" value="4" /></label>
         </div>
-        <div class="h-col" style="--t:145">
-          <div class="h-demo">
-            <opaline-avatar id="live-status" seed="Grace" look="clay" size="128" status="online" alt="Grace"></opaline-avatar>
+        <div class="ho-bub">
+          <div class="ho-stage">
+            <opaline-avatar id="live-status" seed="Noor" look="beaks" size="112" status="online" alt="Noor"></opaline-avatar>
           </div>
           <h3>Presence</h3>
           <p>Each status has its own shape, and screen readers hear it.</p>
@@ -145,161 +162,178 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
             {['online', 'away', 'busy', 'offline'].map((st, i) => <label><input type="radio" name="live-status" value={st} checked={i === 0} autocomplete="off" /><span>{st}</span></label>)}
           </div>
         </div>
-        <div class="h-col" style="--t:75">
-          <div class="h-demo">
-            <opaline-avatar seed="Kofi" look="critters" size="128"></opaline-avatar>
+        <div class="ho-bub">
+          <div class="ho-stage">
+            <opaline-avatar class="ho-shot" seed="Ada" look="paws" size="112" shape="squircle" alt="Ada"></opaline-avatar>
           </div>
-          <h3>PNG export</h3>
-          <p>For email, social cards and anywhere SVG is not welcome.</p>
-          <button class="btn primary" id="live-png" type="button">Download a 512px PNG</button>
+          <h3>PNG and JPEG</h3>
+          <p>For profile uploads, social cards and anywhere SVG is not welcome.</p>
+          <div class="ho-btns">
+            <button class="btn sm primary" type="button" data-live-export="png">512px PNG</button>
+            <button class="btn sm" type="button" data-live-export="jpeg">512px JPEG</button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="sec h-proof" aria-labelledby="h-proof-title">
-    <div class="wrap h-proof-in">
-      <div class="h-proof-copy">
-        <h2 class="big" id="h-proof-title">Rendered twice, one checksum.</h2>
-        <p>The server and the browser write the same bytes for “ada”, so hydration has nothing to fix. Within 1.x the checksum never changes, and a test in CI holds us to it.</p>
-      </div>
-      <div class="h-proof-panes">
-        <div>
-          <span set:html={createAvatar(gradient, { seed: 'ada', size: 96, instance: 's' }).svg}></span>
-          <b>Server, at build time</b>
-          <code>sha256 {SHA}<br />{BYTES} bytes</code>
+  <section class="ho-sec ho-inst" aria-labelledby="code-title">
+    <div class="wrap">
+      <div class="ho-panel ho-code">
+        <div class="ho-fan ho-follow" aria-hidden="true">
+          {['studio', 'critters', 'automata'].map((id) => <span class="ho-sq" data-face={id} data-size="140" set:html={face(id, SEED, 140)} />)}
         </div>
-        <div>
-          <span id="proof-face"></span>
-          <b>Browser, as you read this</b>
-          <code id="proof-sum">sha256 {SHA}<br />{BYTES} bytes</code>
+        <div class="ho-code-copy">
+          <h2 class="big" id="code-title">Works in the framework you already use.</h2>
+          <p>Install one package, import one style, pass a seed. Each guide covers server rendering, photos and groups.</p>
+          <div class="tabs" role="group" aria-label="Framework">
+            {FRAMEWORKS.map((f, i) => <button class="tab" type="button" data-pick={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
+          </div>
+          <ol class="ho-steps">
+            <li>Install the package for your framework</li>
+            <li>Import one style, such as gradient</li>
+            <li>Pass a seed: an email, a user ID, any string</li>
+          </ol>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="field h-close" aria-labelledby="h-close-title">
-    <div class="wrap h-close-in">
-      <h2 class="big" id="h-close-title">No account, no requests, no dependencies.</h2>
-      <div class="h-close-actions">
-        <a class="btn primary lg" href={`${BASE}docs/`}>Read the docs</a>
-        <a class="btn lg" href={`${BASE}playground/`}>Open the playground</a>
-      </div>
-    </div>
-    <div class="marquee" id="marquee">
-      <div aria-label="Avatars in every style" role="img">
-        {LANES.map((lane, i) => (
-          <div class={`marquee-lane ${i ? 'reverse' : ''}`}>
-            <div class="marquee-track">
-              {[0, 1].map((copy) => lane.map((p) => <opaline-avatar seed={p.seed} look={p.look} {...inCrowd(p.look)} size="72" aria-hidden={copy ? 'true' : undefined}></opaline-avatar>))}
+        <div class="ho-code-box">
+          {FRAMEWORKS.map((f, i) => (
+            <div class="ho-snip" data-fw={f.id} hidden={i !== 0}>
+              <div class="codeblock"><pre>npm i {f.pkg}</pre><button class="copy" type="button" data-copy={`npm i ${f.pkg}`}>Copy</button></div>
+              <div class="codeblock"><Code lang={LANG[f.id]!} {...SHIKI} code={snippet(f)} /><button class="copy" type="button" data-copy={snippet(f)}>Copy</button></div>
+              <div class="ho-out">
+                <span class="ho-sq" aria-hidden="true" set:html={face('gradient', 'ada@inlay.dev', 64, { instance: `out${f.id}` })} />
+                <p>{f.renderNote}</p>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+          <ul class="ho-guides">
+            {GUIDES.map(([href, label]) => <li><a href={`${BASE}docs/${href}`}>{label}</a></li>)}
+          </ul>
+        </div>
       </div>
-      <button class="btn sm" id="marquee-toggle" type="button">Pause the faces</button>
+    </div>
+  </section>
+
+  <section class="ho-close" aria-labelledby="close-title">
+    <span class="ho-inline" aria-hidden="true">
+      {['studio', 'millefiori', 'rovers', 'impasto'].map((id) => <span set:html={face(id, SEED, 80, { instance: `x${id}` })} />)}
+    </span>
+    <h2 class="big" id="close-title">No account, no requests, no dependencies.</h2>
+    <dl class="ho-facts">
+      {FACTS.map(([value, label]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>
+    <div class="page-actions">
+      <a class="btn primary lg" href={`${BASE}docs/`}>Read the docs</a>
+      <a class="btn lg" href={`${BASE}styles/`}>Browse the styles</a>
     </div>
   </section>
 
   <script>
-    import { createAvatar, type Style } from '@inlaylab/opaline'
-    import { toPng } from '@inlaylab/opaline/png'
-    import { STYLES, filterByKind, inCrowd, onTile, spotStyle } from '../scripts/styles'
-    import { randomHero } from '../scripts/heroes'
-    import { siteHue } from '../scripts/hue'
+    import '../styles/home.css'
+    import { createAvatar } from '@inlaylab/opaline'
+    import { load } from '../scripts/looks'
+    import { randomName } from '../scripts/names'
+    import { toJpeg, toPng } from '@inlaylab/opaline/raster'
+    import { register } from '@inlaylab/opaline-element/core'
+    import { beaks } from '@inlaylab/opaline/beaks'
+    import { crew } from '@inlaylab/opaline/crew'
+    import { paws } from '@inlaylab/opaline/paws'
+    import { perFrame, swap } from '../scripts/styles'
+
+    register(crew, beaks, paws)
 
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
     const input = $<HTMLInputElement>('hero-seed')
-    const crowd = $('hero-crowd')
-    const caption = $('hero-caption')
-    const go = $<HTMLAnchorElement>('hero-customize')
-    const base = go.getAttribute('href')!.split('?')[0]
-    const still = matchMedia('(prefers-reduced-motion: reduce)')
-    const label = (id: string) => crowd.querySelector<HTMLElement>(`[data-hero="${id}"]`)!
-    const kinds = $('hero-kinds')
-    let look = ''
-    /** Shows one kind's faces, its first style in the centre and the rest on the ring. */
-    const showKind = (kind: string) => {
-      const faces = [...crowd.querySelectorAll<HTMLElement>('[data-hero]')]
-      const shown = faces.filter((f) => f.dataset.kind === kind)
-      for (const f of faces) f.hidden = f.dataset.kind !== kind
-      shown.forEach((f, i) => {
-        f.dataset.slot = String(i)
-        f.setAttribute('style', spotStyle(i, shown.length))
+    const go = $<HTMLAnchorElement>('hero-go')
+    const base = go.getAttribute('href')!.split('?')[0]!
+    const faces = [...document.querySelectorAll<HTMLElement>('#hero-inline [data-face], #hero-hand [data-face], .ho-follow [data-face]')]
+    let turn = 0
+    // The rooms keep each style's own cover name until someone types; an empty field brings them back.
+    let typed = false
+    const seen = new Set<HTMLElement>()
+    const drawn = new WeakMap<HTMLElement, string>()
+    const drawRoom = (el: HTMLElement) => {
+      const seed = (typed && input.value) || el.dataset.seed!
+      if (drawn.get(el) === seed) return
+      drawn.set(el, seed)
+      const id = el.dataset.face!
+      load(id).then((style) => {
+        if (drawn.get(el) === seed) swap(el, createAvatar(style, { seed, size: 96, shape: 'square', instance: `ix${id}` } as never).svg)
       })
-      shown[0]!.querySelector('input')!.checked = true
-      look = shown[0]!.dataset.hero!
     }
-    // Browsers may restore a radio after a reload; the hero always opens on the first kind.
-    kinds.querySelector<HTMLInputElement>('input')!.checked = true
-    showKind(kinds.querySelector<HTMLInputElement>('input')!.value)
-
-    // Every face, the caption and the page colour follow the typed name.
-    const paint = () => {
+    // Every face redraws when its style module arrives; a newer name wins over a slower load.
+    const paint = perFrame(() => {
       const seed = input.value
-      for (const el of crowd.querySelectorAll<HTMLElement>('[data-hero]:not([hidden]) [data-chip-face]')) {
-        const id = el.dataset.chipFace!
-        el.innerHTML = createAvatar(STYLES[id] as Style<any>, { seed, size: 232, instance: `c${id}`, ...inCrowd(id) }).svg
+      const mine = ++turn
+      typed = true
+      $('hero-tag').textContent = '@' + (seed.toLowerCase().replace(/\s+/g, '') || 'you')
+      go.href = seed ? `${base}?seed=${encodeURIComponent(seed)}` : base
+      for (const el of faces) {
+        const id = el.dataset.face!
+        const size = Number(el.dataset.size)
+        load(id).then((style) => {
+          if (mine === turn) swap(el, createAvatar(style, { seed, size, shape: 'square', instance: `${id}${size}` } as never).svg)
+        })
       }
-      // Critters, Cosmos, Moji and Inkwell keep their own colours, so the shared hue comes from Gradient.
-      const hue = createAvatar(STYLES.gradient as Style<any>, { seed }).toJSON().hue as number
-      document.documentElement.style.setProperty('--hue', String(siteHue(hue)))
-      caption.textContent = `${label(look).textContent!.trim()}, hue ${hue}°. Pick another style around the face.`
-      const q = new URLSearchParams()
-      if (seed) q.set('seed', seed)
-      if (look !== 'gradient') q.set('style', look)
-      go.href = q.size ? `${base}?${q}` : base!
-    }
-    const pop = () => {
-      if (!still.matches)
-        label(look)
-          .querySelector('.c-face')!
-          .animate([{ scale: '0.9' }, { scale: '1' }], { duration: 420, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' })
-    }
+      for (const el of seen) drawRoom(el)
+    })
     input.addEventListener('input', paint)
+    // On a phone the hand is a swipe row: open it on the middle card, the face the name tag names.
+    const hand = $('hero-hand')
+    if (hand.scrollWidth > hand.clientWidth) {
+      const mid = hand.querySelectorAll<HTMLElement>('.ho-card')[3]
+      if (mid) hand.scrollLeft = mid.offsetLeft - (hand.clientWidth - mid.offsetWidth) / 2
+    }
     $('hero-form').addEventListener('submit', (e) => {
       e.preventDefault()
       location.href = go.href
     })
     $('hero-shuffle').addEventListener('click', () => {
-      input.value = randomHero(input.value)
-      paint()
-      pop()
-    })
-    kinds.addEventListener('change', (e) => {
-      showKind((e.target as HTMLInputElement).value)
+      input.value = randomName(input.value)
       paint()
     })
-    // The picked style takes the centre and the old one takes its place in the ring.
-    crowd.addEventListener('change', (e) => {
-      const next = label((e.target as HTMLInputElement).value)
-      const old = crowd.querySelector<HTMLElement>('[data-hero]:not([hidden])[data-slot="0"]')!
-      const n = crowd.querySelectorAll('[data-hero]:not([hidden])').length
-      ;[next.dataset.slot, old.dataset.slot] = [old.dataset.slot, next.dataset.slot]
-      for (const f of [next, old]) f.setAttribute('style', spotStyle(Number(f.dataset.slot), n))
-      look = next.dataset.hero!
-      paint()
-    })
-    // Faces lean a few pixels toward the pointer.
-    if (!still.matches)
-      crowd.addEventListener('pointermove', (e) => {
-        const r = crowd.getBoundingClientRect()
-        crowd.style.setProperty('--px', String((e.clientX - r.left) / r.width - 0.5))
-        crowd.style.setProperty('--py', String((e.clientY - r.top) / r.height - 0.5))
-      })
-    paint()
 
-    // A tile draws someone new each time you reach it.
-    const people = ['Amelia', 'Søren', 'Aiko', 'Zoë', 'Linus', 'José', 'Min-jun', 'Lucy', 'Sarah', 'Radia', 'Tim']
-    let n = 0
-    const redraw = (e: Event) => {
-      const card = (e.target as HTMLElement).closest<HTMLElement>('[data-style-card]')
-      if (!card || card.contains((e as MouseEvent).relatedTarget as Node | null)) return
-      const id = card.dataset.styleCard!
-      card.querySelector('.st-face')!.innerHTML = createAvatar(STYLES[id] as Style<any>, { seed: `${people[n++ % people.length]}${n}`, size: 120, instance: `w${id}`, ...onTile(id) }).svg
+    // Only faces near the screen draw; the rest catch up as they scroll, or swipe, in.
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const el = e.target as HTMLElement
+          if (e.isIntersecting) seen.add(el), drawRoom(el)
+          else seen.delete(el)
+        }
+      },
+      { rootMargin: '400px 0px' },
+    )
+    for (const el of document.querySelectorAll<HTMLElement>('.ho-pebble [data-face]')) io.observe(el)
+
+    // The family nav marks the room the address points at.
+    const roomLinks = [...$('room-nav').querySelectorAll('a')]
+    const here = () => {
+      const hash = location.hash || '#rooms'
+      if (!roomLinks.some((a) => a.getAttribute('href') === hash)) return
+      for (const a of roomLinks) a.getAttribute('href') === hash ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
     }
-    filterByKind($('wall-filter'), $('style-wall'))
-    $('style-wall').addEventListener('pointerover', redraw)
-    $('style-wall').addEventListener('focusin', redraw)
+    addEventListener('hashchange', here)
+    here()
+
+    // The framework tabs share the docs page's remembered choice.
+    const FW_KEY = 'opaline-docs-fw'
+    const pickFw = (fw: string | null) => {
+      if (!fw || !document.querySelector(`[data-pick="${CSS.escape(fw)}"]`)) return
+      for (const b of document.querySelectorAll('[data-pick]')) b.setAttribute('aria-pressed', String(b.getAttribute('data-pick') === fw))
+      for (const el of document.querySelectorAll<HTMLElement>('[data-fw]')) el.hidden = el.dataset.fw !== fw
+    }
+    try {
+      pickFw(localStorage.getItem(FW_KEY))
+    } catch {}
+    document.querySelector('.ho-code .tabs')!.addEventListener('click', (e) => {
+      const fw = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]')?.dataset.pick
+      if (!fw) return
+      pickFw(fw)
+      try {
+        localStorage.setItem(FW_KEY, fw)
+      } catch {}
+    })
 
     $('live-range').addEventListener('input', (e) => {
       const max = (e.target as HTMLInputElement).value
@@ -308,35 +342,19 @@ const LANES = [0, 1].map((lane) => PEOPLE.map((seed, i) => ({ seed: `${seed}${la
     })
     for (const r of document.querySelectorAll<HTMLInputElement>('input[name="live-status"]'))
       r.addEventListener('change', () => $('live-status').setAttribute('status', r.value))
-    $('live-png').addEventListener('click', async () => {
-      const b = $('live-png')
-      const text = b.textContent
-      try {
-        const url = URL.createObjectURL(await toPng(createAvatar(STYLES.critters as Style<any>, { seed: 'Kofi' }), { size: 512 }))
-        Object.assign(document.createElement('a'), { href: url, download: 'kofi.png' }).click()
-        setTimeout(() => URL.revokeObjectURL(url), 1000)
-      } catch {
-        b.textContent = 'PNG failed'
-        setTimeout(() => (b.textContent = text), 1400)
-      }
-    })
-
-    $('marquee-toggle').addEventListener('click', () => {
-      const paused = $('marquee').classList.toggle('paused')
-      $('marquee-toggle').textContent = paused ? 'Move the faces' : 'Pause the faces'
-    })
-
-    // The browser half of the proof: draw "ada" here and hash it, so the numbers are measured live.
-    const ada = createAvatar(STYLES.gradient as Style<any>, { seed: 'ada' }).svg
-    $('proof-face').innerHTML = createAvatar(STYLES.gradient as Style<any>, { seed: 'ada', size: 96, instance: 'b' }).svg
-    crypto.subtle
-      .digest('SHA-256', new TextEncoder().encode(ada))
-      .then((buf) => {
-        const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16)
-        const sum = $('proof-sum')
-        sum.innerHTML = `sha256 ${hex}<br>${new TextEncoder().encode(ada).length.toLocaleString('en')} bytes`
-        sum.dataset.measured = 'true'
+    for (const b of document.querySelectorAll<HTMLButtonElement>('[data-live-export]'))
+      b.addEventListener('click', async () => {
+        const jpeg = b.dataset.liveExport === 'jpeg'
+        const text = b.textContent
+        try {
+          const blob = await (jpeg ? toJpeg : toPng)(createAvatar(paws, { seed: 'Ada' }), { size: 512 })
+          const url = URL.createObjectURL(blob)
+          Object.assign(document.createElement('a'), { href: url, download: jpeg ? 'ada.jpg' : 'ada.png' }).click()
+          setTimeout(() => URL.revokeObjectURL(url), 1000)
+        } catch {
+          b.textContent = 'Export failed'
+          setTimeout(() => (b.textContent = text), 1400)
+        }
       })
-      .catch(() => {})
   </script>
 </Base>

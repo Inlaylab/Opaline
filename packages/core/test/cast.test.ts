@@ -2,9 +2,9 @@ import { expect, test } from 'vitest'
 import { createRng } from '../src/index.ts'
 import { CAST, pickCast } from '../src/parts/cast.ts'
 
-test('26 expressions, and boss is cocky, not angry', () => {
-  expect(Object.keys(CAST)).toHaveLength(26)
-  expect(CAST.boss).toEqual({ eyes: 'dot', brow: 'angry', mouth: 'smirk' })
+test('39 expressions, and boss is cocky, not angry', () => {
+  expect(Object.keys(CAST)).toHaveLength(39)
+  expect(CAST.boss).toEqual({ eyes: 'dot', brow: 'raise', mouth: 'smirk' })
 })
 test('an unknown name falls back to the drawn expression', () => {
   const drawn = pickCast(createRng('a'), undefined)

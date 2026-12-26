@@ -1,7 +1,8 @@
 import type { Rendered, Style } from '../create.ts'
 import { circle, ellipse, line, mirror, path, tidy } from '../parts/draw.ts'
 import { drawOr, known } from '../parts/known.ts'
-import { pickBase } from '../parts/palette.ts'
+import { motion, MOTIONS, type Anim, type Motion } from '../parts/motion.ts'
+import { pickBase, PRESETS, type PaletteName } from '../parts/palette.ts'
 import { tiled, type PersonaShape } from '../parts/persona.ts'
 import { heartD, linear, radial, rr, starD, stop } from '../parts/shapes.ts'
 import { SHAPES } from '../parts/tile.ts'
@@ -21,6 +22,13 @@ export type AutomataHead =
   | 'tall'
   | 'trapezoid'
   | 'drum'
+  | 'oval'
+  | 'bell'
+  | 'octagon'
+  | 'flat'
+  | 'tri'
+  | 'bulb'
+  | 'cloud'
 export type AutomataEyes =
   | 'pill'
   | 'dot'
@@ -34,11 +42,42 @@ export type AutomataEyes =
   | 'heart'
   | 'scanner'
   | 'star'
-export type AutomataMouth = 'smile' | 'open' | 'line' | 'grin' | 'wave' | 'cat' | 'none'
-export type AutomataAntenna = 'rod' | 'twin' | 'coil' | 'fin' | 'loop' | 'bulb' | 'dish' | 'none'
-export type AutomataEars = 'disc' | 'cup' | 'bolt' | 'fin' | 'headset' | 'bar' | 'none'
+  | 'wide'
+  | 'half'
+  | 'diamond'
+  | 'pixel'
+  | 'plus'
+  | 'caret'
+export type AutomataMouth =
+  | 'smile'
+  | 'open'
+  | 'line'
+  | 'grin'
+  | 'wave'
+  | 'cat'
+  | 'grille'
+  | 'zigzag'
+  | 'ring'
+  | 'smirk'
+  | 'wide'
+  | 'none'
+export type AutomataAntenna =
+  | 'rod'
+  | 'twin'
+  | 'coil'
+  | 'fin'
+  | 'loop'
+  | 'bulb'
+  | 'dish'
+  | 'star'
+  | 'prong'
+  | 'sprout'
+  | 'horns'
+  | 'none'
+export type AutomataEars =
+  'disc' | 'cup' | 'bolt' | 'fin' | 'headset' | 'bar' | 'gear' | 'lamp' | 'wing' | 'ring' | 'none'
 export type AutomataBody = 'none' | 'bust' | 'arms'
-/** What the agent is doing: changes only eyes, mouth and the status lamp. */
+/** What the agent is doing: changes only the colour of the face and the status lamp. */
 export type AutomataState = 'idle' | 'thinking' | 'working' | 'done' | 'alert' | 'offline'
 export type AutomataTone = 'friendly' | 'pro'
 export type AutomataMaterial = 'gloss' | 'metal' | 'matte'
@@ -53,7 +92,10 @@ export type AutomataOptions = {
   /** `friendly` is bright and toylike; `pro` is calm metal. Sets which eyes, mouths and materials can come up. */
   tone?: AutomataTone
   material?: AutomataMaterial
+  palette?: PaletteName
   shape?: PersonaShape
+  /** `idle`: a slow blink and a small movement that fits the `state`. Off under reduced motion. */
+  motion?: Motion
 }
 
 /** `s` is the screen: x, y, width, height, radius. `t` is the top edge, where the antenna sits. */
@@ -108,6 +150,29 @@ const HEADS: Record<AutomataHead, Head> = {
     t: 15,
     drum: 1,
   },
+  oval: { d: 'M50 22A40 32 0 1 1 50 86A40 32 0 1 1 50 22Z', s: [20, 36, 60, 34, 17], t: 22 },
+  bell: {
+    d: 'M24 20Q25 15 30 15H70Q75 15 76 20L88 80Q89 87 82 87H18Q11 87 12 80Z',
+    s: [21, 36, 58, 38, 12],
+    t: 15,
+  },
+  octagon: { d: 'M36 14H64L86 36V68L64 90H36L14 68V36Z', s: [24, 36, 52, 34, 12], t: 14, join: 1 },
+  flat: { d: rr(8, 30, 84, 50, 16), s: [15, 38, 70, 32, 12], t: 30 },
+  tri: {
+    d: 'M50 12Q55 12 58 17L90 76Q93 86 82 86H18Q7 86 10 76L42 17Q45 12 50 12Z',
+    s: [26, 48, 48, 28, 12],
+    t: 12,
+  },
+  bulb: {
+    d: 'M50 12C71 12 86 27 86 46C86 60 78 68 72 74V84Q72 88 68 88H32Q28 88 28 84V74C22 68 14 60 14 46C14 27 29 12 50 12Z',
+    s: [22, 30, 56, 34, 17],
+    t: 12,
+  },
+  cloud: {
+    d: 'M30 86C17 86 10 77 12 67C8 60 10 48 20 45C20 30 32 22 44 25C50 16 66 16 72 27C84 28 90 40 87 50C92 58 90 72 80 76C78 83 72 86 66 86Z',
+    s: [22, 40, 56, 32, 15],
+    t: 20,
+  },
 }
 export const AUTOMATA_HEADS = Object.keys(HEADS) as AutomataHead[]
 const FRIENDLY_EYES: AutomataEyes[] = [
@@ -119,8 +184,12 @@ const FRIENDLY_EYES: AutomataEyes[] = [
   'toy',
   'heart',
   'star',
+  'wide',
+  'diamond',
+  'pixel',
+  'caret',
 ]
-const PRO_EYES: AutomataEyes[] = ['line', 'slit', 'visor', 'dot', 'ring', 'scanner']
+const PRO_EYES: AutomataEyes[] = ['line', 'slit', 'visor', 'dot', 'ring', 'scanner', 'half', 'plus']
 export const AUTOMATA_EYES: readonly AutomataEyes[] = [
   'pill',
   'dot',
@@ -134,6 +203,12 @@ export const AUTOMATA_EYES: readonly AutomataEyes[] = [
   'heart',
   'scanner',
   'star',
+  'wide',
+  'half',
+  'diamond',
+  'pixel',
+  'plus',
+  'caret',
 ]
 export const AUTOMATA_MOUTHS: readonly AutomataMouth[] = [
   'smile',
@@ -142,6 +217,11 @@ export const AUTOMATA_MOUTHS: readonly AutomataMouth[] = [
   'grin',
   'wave',
   'cat',
+  'grille',
+  'zigzag',
+  'ring',
+  'smirk',
+  'wide',
   'none',
 ]
 export const AUTOMATA_ANTENNAS: readonly AutomataAntenna[] = [
@@ -152,6 +232,10 @@ export const AUTOMATA_ANTENNAS: readonly AutomataAntenna[] = [
   'loop',
   'bulb',
   'dish',
+  'star',
+  'prong',
+  'sprout',
+  'horns',
   'none',
 ]
 export const AUTOMATA_EARS: readonly AutomataEars[] = [
@@ -161,6 +245,10 @@ export const AUTOMATA_EARS: readonly AutomataEars[] = [
   'fin',
   'headset',
   'bar',
+  'gear',
+  'lamp',
+  'wing',
+  'ring',
   'none',
 ]
 export const AUTOMATA_BODIES: readonly AutomataBody[] = ['none', 'bust', 'arms']
@@ -175,8 +263,7 @@ export const AUTOMATA_STATES: Record<AutomataState, [number, number, number] | n
 export const AUTOMATA_TONES: readonly AutomataTone[] = ['friendly', 'pro']
 export const AUTOMATA_MATERIALS: readonly AutomataMaterial[] = ['gloss', 'metal', 'matte']
 
-type FaceEye = AutomataEyes | 'up' | 'x' | 'bang'
-function eye(k: FaceEye, x: number, y: number, s: number, c: string): string {
+function eye(k: AutomataEyes, x: number, y: number, s: number, c: string, ball = '#fff'): string {
   const sw = `stroke="${c}" stroke-width="${2.6 * s}" stroke-linecap="round" fill="none"`
   const rect = (rx: number, ry: number, w: number, h: number, r: number, extra = '') =>
     `<rect x="${rx}" y="${ry}" width="${w}" height="${h}" rx="${r}" fill="${c}"${extra}/>`
@@ -204,7 +291,7 @@ function eye(k: FaceEye, x: number, y: number, s: number, c: string): string {
       return rect(x - 3.6 * s, y - 3.6 * s, 7.2 * s, 7.2 * s, 1.6 * s)
     case 'toy':
       return (
-        circle(x, y, 5.6 * s, '#fff') +
+        circle(x, y, 5.6 * s, ball) +
         circle(x + 0.5 * s, y + 0.7 * s, 3.5 * s, '#16141c') +
         circle(x + 1.9 * s, y - 0.9 * s, 1.3 * s, '#fff') +
         circle(x - 0.7 * s, y + 2.4 * s, 0.6 * s, '#fff', 'opacity=".8"')
@@ -213,24 +300,55 @@ function eye(k: FaceEye, x: number, y: number, s: number, c: string): string {
       return path(heartD(x, y, 4.2 * s), c)
     case 'star':
       return path(starD(x, y, 5 * s, 0.45), c)
-    case 'up':
-      return circle(x + 1.4 * s, y - 1.8 * s, 3.4 * s, c)
-    case 'x':
-      return `<path d="M${x - 3 * s} ${y - 3 * s}L${x + 3 * s} ${y + 3 * s}M${x + 3 * s} ${y - 3 * s}L${x - 3 * s} ${y + 3 * s}" ${sw}/>`
-    case 'bang':
-      return (
-        rect(x - 1.5 * s, y - 5.4 * s, 3 * s, 7 * s, 1.5 * s) + circle(x, y + 4.4 * s, 1.6 * s, c)
+    case 'wide':
+      return circle(x, y, 5.4 * s, c, 'opacity=".35"') + circle(x, y, 2.6 * s, c)
+    case 'half':
+      return path(
+        `M${x - 4.6 * s} ${y + 1.6 * s}A${4.6 * s} ${4.6 * s} 0 0 1 ${x + 4.6 * s} ${y + 1.6 * s}Z`,
+        c,
       )
+    case 'diamond':
+      return path(`M${x} ${y - 5 * s}L${x + 4 * s} ${y}L${x} ${y + 5 * s}L${x - 4 * s} ${y}Z`, c)
+    case 'pixel':
+      return [-1, 1]
+        .flatMap((i) =>
+          [-1, 1].map((j) =>
+            rect(x + (i < 0 ? -3.4 : 0.4) * s, y + (j < 0 ? -3.4 : 0.4) * s, 3 * s, 3 * s, 0.5 * s),
+          ),
+        )
+        .join('')
+    case 'plus':
+      return `<path d="M${x - 3.6 * s} ${y}H${x + 3.6 * s}M${x} ${y - 3.6 * s}V${y + 3.6 * s}" ${sw}/>`
+    case 'caret':
+      return `<path d="M${x - 4 * s} ${y + 2 * s}L${x} ${y - 2.6 * s}L${x + 4 * s} ${y + 2 * s}" ${sw} stroke-linejoin="round"/>`
     default:
       // visor and scanner span both eyes and are drawn by the caller.
       return ''
   }
 }
 
+// The seed draws from the tone's own set; an asked value may come from any set.
+const or = <T>(all: readonly T[], asked: unknown, drawn: T): T =>
+  all.includes(asked as T) ? (asked as T) : drawn
+
 /** Robots and AI agents, with a `state` for what the agent is doing. */
 export const automata: Style<AutomataOptions> = {
   name: 'automata',
-  defaults: { shape: 'squircle' },
+  defaults: { shape: 'squircle', motion: 'none' },
+  options: {
+    head: AUTOMATA_HEADS,
+    eyes: AUTOMATA_EYES,
+    mouth: AUTOMATA_MOUTHS,
+    antenna: AUTOMATA_ANTENNAS,
+    ears: AUTOMATA_EARS,
+    body: AUTOMATA_BODIES,
+    state: Object.keys(AUTOMATA_STATES),
+    tone: AUTOMATA_TONES,
+    material: AUTOMATA_MATERIALS,
+    palette: PRESETS.characters,
+    shape: [...Object.keys(SHAPES), 'none'],
+    motion: MOTIONS,
+  },
   render({ rng, id }, opts): Rendered {
     // Every draw is always taken, in this order, so a set option never shifts the others.
     const g = rng.fork('automata')
@@ -238,18 +356,22 @@ export const automata: Style<AutomataOptions> = {
     const tone = drawOr(g, opts.tone, AUTOMATA_TONES)
     const fr = tone === 'friendly'
     const head = drawOr(g, opts.head, AUTOMATA_HEADS)
-    const eyes0 = drawOr(g, opts.eyes, fr ? FRIENDLY_EYES : PRO_EYES)
+    const eyes = or(AUTOMATA_EYES, opts.eyes, g.pick(fr ? FRIENDLY_EYES : PRO_EYES))
     const ant = drawOr(g, opts.antenna, AUTOMATA_ANTENNAS)
     const ears = drawOr(g, opts.ears, AUTOMATA_EARS)
-    const mat = drawOr<AutomataMaterial>(
-      g,
+    const mat = or(
+      AUTOMATA_MATERIALS,
       opts.material,
-      fr ? ['gloss', 'gloss', 'matte'] : ['metal', 'matte', 'gloss'],
+      g.pick<AutomataMaterial>(fr ? ['gloss', 'gloss', 'matte'] : ['metal', 'matte', 'gloss']),
     )
-    const mouth0 = drawOr<AutomataMouth>(
-      g,
+    const mouth = or(
+      AUTOMATA_MOUTHS,
       opts.mouth,
-      fr ? ['smile', 'smile', 'open', 'grin', 'cat', 'none'] : ['line', 'wave', 'none', 'none'],
+      g.pick<AutomataMouth>(
+        fr
+          ? ['smile', 'smile', 'open', 'grin', 'cat', 'wide', 'ring', 'smirk', 'none']
+          : ['line', 'wave', 'grille', 'zigzag', 'none', 'none'],
+      ),
     )
     const gh = g.pick([195, 160, 85, 320, 270])
     const bodyK = drawOr<AutomataBody>(g, opts.body, ['none', 'none', 'bust', 'arms'])
@@ -259,12 +381,14 @@ export const automata: Style<AutomataOptions> = {
     const base: [number, number, number] = fr
       ? [mat === 'matte' ? 0.84 : 0.8, 0.12, h]
       : mat === 'metal'
-        ? [0.8, 0.012, h]
-        : [mat === 'matte' ? 0.56 : 0.46, 0.03, h]
+        ? [0.82, 0.028, h]
+        : // Olive and brown greys read muddy, so those hues turn to a clean slate.
+          [mat === 'matte' ? 0.6 : 0.52, 0.045, h > 50 && h < 170 ? h + 110 : h]
     const L = (d: number, cm = 1) => lch(base[0] + d, base[1] * cm, base[2])
     const acc = fr ? lch(0.62, 0.15, h + 35) : lch(0.72, 0.13, h)
     const sc = AUTOMATA_STATES[state]
-    let glow = fr ? lch(0.9, 0.14, gh) : lch(0.9, 0.12, h)
+    // Saturated glow in a seeded hue for both tones, so faces still differ at 32px.
+    let glow = fr ? lch(0.86, 0.17, gh) : lch(0.86, 0.15, gh)
     if (sc) glow = lch(sc[0] + 0.1, sc[1], sc[2])
     if (state === 'offline') glow = lch(0.62, 0.01, h)
     const lamp = sc ? lch(sc[0], sc[1], sc[2]) : glow
@@ -290,7 +414,7 @@ export const automata: Style<AutomataOptions> = {
     const [sx, sy, sw, sh, sr] = H.s
     const cx = sx + sw / 2
     const ey = sy + sh * 0.44
-    const k = sh / 32
+    const k = sh / 27
     const dx = sw * 0.22
     const defs = [
       grad +
@@ -332,7 +456,44 @@ export const automata: Style<AutomataOptions> = {
         line(`M50 ${T + 3}V${T - 5}`, acc, 2.4) +
         path(`M40 ${T - 12}Q50 ${T - 2} 60 ${T - 12}Q50 ${T - 7} 40 ${T - 12}Z`, acc) +
         tip(50, T - 10, 1.8),
+      star: () =>
+        line(`M50 ${T + 3}V${T - 7}`, acc, 2.6) +
+        circle(50, T - 12, 7, `url(#${id('al')})`) +
+        path(starD(50, T - 12, 6, 0.45), lamp),
+      prong: () =>
+        line(`M40 ${T + 4}V${T - 4}M50 ${T + 3}V${T - 8}M60 ${T + 4}V${T - 4}`, acc, 2.6) +
+        tip(40, T - 6, 2) +
+        tip(50, T - 10, 2.4) +
+        tip(60, T - 6, 2),
+      sprout: () =>
+        line(`M50 ${T + 3}Q49 ${T - 4} 50 ${T - 8}`, acc, 2.4) +
+        path(
+          `M50 ${T - 7}Q42 ${T - 16} 35 ${T - 11}Q42 ${T - 4} 50 ${T - 7}Z`,
+          lch(0.72, 0.15, 145),
+        ) +
+        path(
+          `M50 ${T - 8}Q57 ${T - 18} 65 ${T - 14}Q59 ${T - 5} 50 ${T - 8}Z`,
+          lch(0.66, 0.15, 150),
+        ),
+      horns: () =>
+        path(`M36 ${T + 5}Q30 ${T - 4} 33 ${T - 10}Q38 ${T - 4} 43 ${T + 3}Z`, acc) +
+        path(`M64 ${T + 5}Q70 ${T - 4} 67 ${T - 10}Q62 ${T - 4} 57 ${T + 3}Z`, acc),
       none: () => '',
+    }
+    // How far each antenna reaches above the head top `T`.
+    const reach: Record<AutomataAntenna, number> = {
+      rod: 14.8,
+      twin: 12.2,
+      coil: 16.4,
+      fin: 15.6,
+      loop: 16.1,
+      bulb: 14.6,
+      dish: 12,
+      star: 18,
+      prong: 12.4,
+      sprout: 15,
+      horns: 10,
+      none: 0,
     }
     const l = 50 - (head === 'tv' ? 41 : head === 'hex' ? 34 : head === 'tall' ? 28 : 38)
     const ex = ey
@@ -354,18 +515,37 @@ export const automata: Style<AutomataOptions> = {
       bar: () =>
         path(rr(l - 4, ex - 13, 7, 26, 3.5), acc) +
         [-6, 0, 6].map((d) => path(rr(l - 2.4, ex + d - 1, 3.8, 2, 1), L(-0.25))).join(''),
+      gear: () =>
+        path(
+          'M' +
+            // A cog with eight flat-topped teeth, never a pointed star.
+            Array.from({ length: 32 }, (_, i) => {
+              const a = (Math.floor(i / 4) * Math.PI) / 4 + [-0.32, -0.2, 0.2, 0.32][i % 4]!
+              const r = i % 4 === 0 || i % 4 === 3 ? 6.4 : 8.6
+              return `${(l - 1 + r * Math.cos(a)).toFixed(1)} ${(ex + r * Math.sin(a)).toFixed(1)}`
+            }).join('L') +
+            'Z',
+          acc,
+          `stroke="${acc}" stroke-width="1.6" stroke-linejoin="round"`,
+        ) + circle(l - 1, ex, 2.8, L(-0.2)),
+      lamp: () =>
+        path(rr(l - 3, ex - 4, 6, 8, 2), acc) +
+        circle(l - 4, ex, 6.4, `url(#${id('al')})`) +
+        circle(l - 4, ex, 3.4, lamp),
+      wing: () =>
+        path(
+          `M${l + 2} ${ex - 4}L${l - 10} ${ex - 14}Q${l - 13} ${ex - 2} ${l - 6} ${ex + 6}L${l + 2} ${ex + 6}Z`,
+          acc,
+        ) +
+        line(
+          `M${l - 1} ${ex - 3}L${l - 8} ${ex - 9}M${l - 1} ${ex + 2}L${l - 9} ${ex - 2}`,
+          L(-0.2),
+          1.1,
+        ),
+      ring: () => circle(l - 1, ex, 6.4, 'none', `stroke="${acc}" stroke-width="3.2"`),
       none: () => '',
     }
     const earL = ear[ears]()
-    // The state replaces the face; the picked eyes and mouth stay in the picks.
-    let eyes: FaceEye = eyes0
-    let mouth: AutomataMouth | 'dots' | 'bar' = mouth0
-    if (state === 'thinking') [eyes, mouth] = ['up', 'dots']
-    if (state === 'working')
-      [eyes, mouth] = [eyes0 === 'visor' || eyes0 === 'scanner' ? eyes0 : 'line', 'bar']
-    if (state === 'done') [eyes, mouth] = ['arc', 'smile']
-    if (state === 'alert') [eyes, mouth] = ['bang', 'open']
-    if (state === 'offline') [eyes, mouth] = ['line', 'none']
     let face = ''
     const halo = (x: number) => ellipse(x, ey, 9 * k, 8 * k, `url(#${id('ag')})`)
     if (eyes === 'visor')
@@ -379,9 +559,13 @@ export const automata: Style<AutomataOptions> = {
         ellipse(cx + sw * 0.12, ey, 4.6 * k, 2.6 * k, glow)
     else
       face +=
-        (state === 'offline' || eyes === 'toy' ? '' : halo(cx - dx) + halo(cx + dx)) +
-        eye(eyes, cx - dx, ey, k, glow) +
-        eye(eyes, cx + dx, ey, k, glow)
+        (eyes === 'toy' ? '' : halo(cx - dx) + halo(cx + dx)) +
+        // Toy eyes have no glow of their own, so a state tints their whites.
+        eye(eyes, cx - dx, ey, k, glow, sc ? glow : '#fff') +
+        eye(eyes, cx + dx, ey, k, glow, sc ? glow : '#fff')
+    const mo = motion(opts.motion, id)
+    face = mo.g('me', mo.g('mb', face))
+    const m0 = face.length
     const my = sy + sh * 0.78
     if (mouth === 'smile')
       face += path(
@@ -391,15 +575,12 @@ export const automata: Style<AutomataOptions> = {
     if (mouth === 'open') face += ellipse(cx, my, 3 * k, 2.4 * k, glow)
     if (mouth === 'line')
       face += `<rect x="${cx - 5 * k}" y="${my - 0.8 * k}" width="${10 * k}" height="${1.6 * k}" rx="${0.8 * k}" fill="${glow}" opacity=".75"/>`
+    // A broad glowing grin: one bright crescent, never a bar of teeth split by lines.
     if (mouth === 'grin')
-      face +=
-        path(rr(cx - 6 * k, my - 2 * k, 12 * k, 4.4 * k, 2 * k), glow) +
-        [-2, 2]
-          .map(
-            (d) =>
-              `<rect x="${cx + d * k - 0.35 * k}" y="${my - 2 * k}" width="${0.7 * k}" height="${4.4 * k}" fill="${lch(0.2, 0.03, h)}"/>`,
-          )
-          .join('')
+      face += path(
+        `M${cx - 6.6 * k} ${my - 2 * k}Q${cx} ${my + 7 * k} ${cx + 6.6 * k} ${my - 2 * k}Q${cx} ${my + 2.2 * k} ${cx - 6.6 * k} ${my - 2 * k}Z`,
+        glow,
+      )
     if (mouth === 'wave')
       face += line(
         `M${cx - 6 * k} ${my}q${1.5 * k} ${-2 * k} ${3 * k} 0t${3 * k} 0t${3 * k} 0t${3 * k} 0`,
@@ -412,56 +593,100 @@ export const automata: Style<AutomataOptions> = {
         glow,
         1.6 * k,
       )
-    if (mouth === 'dots')
-      face += [-4, 0, 4]
-        .map((d, i) => circle(cx + d * k, my, 1.3 * k, glow, `opacity="${0.45 + i * 0.25}"`))
-        .join('')
-    if (mouth === 'bar')
-      face += `<rect x="${cx - 9 * k}" y="${my - 1.3 * k}" width="${18 * k}" height="${2.6 * k}" rx="${1.3 * k}" fill="${glow}" opacity=".25"/><rect x="${cx - 9 * k}" y="${my - 1.3 * k}" width="${11 * k}" height="${2.6 * k}" rx="${1.3 * k}" fill="${glow}"/>`
-    if (fr && eyes !== 'visor' && eyes !== 'toy' && eyes !== 'scanner' && state !== 'offline') {
-      const blush = lch(0.75, 0.16, 15)
+    if (mouth === 'grille')
+      face +=
+        path(rr(cx - 7 * k, my - 2.4 * k, 14 * k, 4.8 * k, 1.4 * k), glow, 'opacity=".3"') +
+        [-4.5, -1.5, 1.5, 4.5]
+          .map((d) => path(rr(cx + (d - 0.6) * k, my - 1.8 * k, 1.2 * k, 3.6 * k, 0.6 * k), glow))
+          .join('')
+    if (mouth === 'zigzag')
+      face += line(
+        `M${cx - 6 * k} ${my}l${2 * k} ${-1.6 * k}l${2 * k} ${3.2 * k}l${2 * k} ${-3.2 * k}l${2 * k} ${3.2 * k}l${2 * k} ${-3.2 * k}l${2 * k} ${1.6 * k}`,
+        glow,
+        1.4 * k,
+      )
+    if (mouth === 'ring')
+      face += circle(cx, my, 2.4 * k, 'none', `stroke="${glow}" stroke-width="${1.6 * k}"`)
+    if (mouth === 'smirk')
+      face += line(
+        `M${cx - 4.4 * k} ${my + 0.6 * k}Q${cx + 1 * k} ${my + 3 * k} ${cx + 4.6 * k} ${my - 2 * k}`,
+        glow,
+        1.6 * k,
+      )
+    if (mouth === 'wide')
+      face += path(
+        `M${cx - 7 * k} ${my - 2 * k}H${cx + 7 * k}Q${cx + 6.6 * k} ${my + 5 * k} ${cx} ${my + 5 * k}Q${cx - 6.6 * k} ${my + 5 * k} ${cx - 7 * k} ${my - 2 * k}Z`,
+        glow,
+      )
+    face = face.slice(0, m0) + mo.g('mm', face.slice(m0))
+    if (fr && eyes !== 'visor' && eyes !== 'toy' && eyes !== 'scanner') {
+      const blush = state === 'offline' ? glow : lch(0.75, 0.16, 15)
       face +=
         ellipse(cx - dx - 3 * k, ey + 7 * k, 3.2 * k, 1.6 * k, blush, 'opacity=".55"') +
         ellipse(cx + dx + 3 * k, ey + 7 * k, 3.2 * k, 1.6 * k, blush, 'opacity=".55"')
     }
-    const headS =
+    const headS = mo.g(
+      'mh',
       antenna[ant]() +
-      earL +
-      mirror(ears === 'headset' ? ear.cup() : earL) +
-      path(H.d, shell, H.join ? `stroke="${shell}" stroke-width="8" stroke-linejoin="round"` : '') +
-      (H.drum
-        ? ellipse(50, 24, 33, 7, L(0.1), 'opacity=".55"') +
-          line('M14 72C14 80 31 85 50 85C69 85 86 80 86 72', L(-0.2), 1.4, 'opacity=".6"')
-        : '') +
-      (head === 'catear'
-        ? path('M22 34L21 19L32 27Z', L(-0.15)) + path('M78 34L79 19L68 27Z', L(-0.15))
-        : '') +
-      (mat !== 'matte'
-        ? ellipse(
-            32,
-            T + 11,
-            11,
-            4.6,
-            '#fff',
-            `opacity="${fr ? 0.55 : 0.3}" transform="rotate(-24 32 ${T + 11})"`,
-          )
-        : '') +
-      (H.tv
-        ? circle(81, 44, 3.4, acc) +
-          circle(81, 56, 3.4, acc) +
-          line('M78 67h6M78 71h6', L(-0.25), 1.4)
-        : '') +
-      path(rr(sx - 1.5, sy - 1.5, sw + 3, sh + 3, sr + 1.5), L(-0.2), 'opacity=".5"') +
-      path(rr(sx, sy, sw, sh, sr), `url(#${id('ascr')})`) +
-      ellipse(sx + sw * 0.74, sy + sh * 0.2, sw * 0.16, sh * 0.1, '#fff', 'opacity=".12"') +
-      face
+        earL +
+        mirror(ears === 'headset' ? ear.cup() : earL) +
+        path(
+          H.d,
+          shell,
+          H.join ? `stroke="${shell}" stroke-width="8" stroke-linejoin="round"` : '',
+        ) +
+        (H.drum
+          ? ellipse(50, 24, 33, 7, L(0.1), 'opacity=".55"') +
+            line('M14 72C14 80 31 85 50 85C69 85 86 80 86 72', L(-0.2), 1.4, 'opacity=".6"')
+          : '') +
+        (head === 'catear'
+          ? path('M22 34L21 19L32 27Z', L(-0.15)) + path('M78 34L79 19L68 27Z', L(-0.15))
+          : '') +
+        (mat !== 'matte'
+          ? ellipse(
+              32,
+              T + 11,
+              11,
+              4.6,
+              '#fff',
+              `opacity="${fr ? 0.55 : 0.3}" transform="rotate(-24 32 ${T + 11})"`,
+            )
+          : '') +
+        (H.tv
+          ? circle(81, 44, 3.4, acc) +
+            circle(81, 56, 3.4, acc) +
+            line('M78 67h6M78 71h6', L(-0.25), 1.4)
+          : '') +
+        path(rr(sx - 1.5, sy - 1.5, sw + 3, sh + 3, sr + 1.5), L(-0.2), 'opacity=".5"') +
+        path(rr(sx, sy, sw, sh, sr), `url(#${id('ascr')})`) +
+        ellipse(sx + sw * 0.74, sy + sh * 0.2, sw * 0.16, sh * 0.1, '#fff', 'opacity=".12"') +
+        face,
+    )
+    // An antenna that would poke past the tile top shrinks the head about its chin instead.
+    const lim = bodyK === 'none' ? 3 : 1.7
+    const top = T - reach[ant]
+    const headF =
+      top < lim
+        ? `<g transform="translate(50 90) scale(${+((90 - lim) / (90 - top)).toFixed(3)}) translate(-50 -90)">${headS}</g>`
+        : headS
+    // Each state moves in its own way: thinking pulses its mouth, working scans, alert and offline glow.
+    const blink: Anim = ['mb', 'blink', 5]
+    const anims: Record<AutomataState, Anim[]> = {
+      idle: [blink, ['mh', 'bob', 4]],
+      thinking: [blink, ['mm', 'pulse', 3]],
+      working: [blink, ['me', 'scan', 3]],
+      done: [blink, ['mh', 'nod', 4, '50% 100%']],
+      alert: [['me', 'pulse', 3]],
+      offline: [['me', 'pulse', 5]],
+    }
+    if (mo.on) defs.push(mo.css(anims[state]))
     let fig: string
     if (bodyK === 'none')
       fig =
         path('M12 104C14 94 28 89 50 89C72 89 86 94 88 104Z', L(-0.12)) +
         path('M30 104C32 97 40 94 50 94C60 94 68 97 70 104Z', L(-0.2)) +
         circle(50, 98, 2.2, lamp) +
-        headS
+        headF
     else {
       const arm =
         path(rr(10, 76, 11, 22, 5.5), shell) +
@@ -484,7 +709,7 @@ export const automata: Style<AutomataOptions> = {
             ),
           )
           .join('') +
-        `<g transform="translate(50 6) scale(.7) translate(-50 -6)">${headS}</g>`
+        `<g transform="translate(50 6) scale(.7) translate(-50 -6)">${headF}</g>`
     }
     const shape = opts.shape === 'none' ? 'none' : (known(SHAPES, opts.shape) ?? 'squircle')
     const ground = fr ? lch(0.88, 0.085, h + 18) : lch(0.84, 0.05, h)
@@ -499,8 +724,8 @@ export const automata: Style<AutomataOptions> = {
     const picks: Record<string, unknown> = {
       tone,
       head,
-      eyes: eyes0,
-      mouth: mouth0,
+      eyes,
+      mouth,
       antenna: ant,
       ears,
       material: mat,
@@ -508,6 +733,7 @@ export const automata: Style<AutomataOptions> = {
       state,
     }
     if (shape !== 'squircle') picks.shape = shape
+    if (mo.on) picks.motion = 'idle'
     return { defs: defs.join(''), body: tidy(body), picks }
   },
 }

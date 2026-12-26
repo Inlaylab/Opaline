@@ -9,7 +9,7 @@ You need Node 22 or later (CI runs Node 24) and pnpm.
 ```sh
 pnpm install
 pnpm --filter @inlaylab/opaline exec playwright install chromium firefox webkit
-pnpm dev     # build the packages, then run the docs site at http://localhost:4321/Opaline/
+pnpm dev     # build the packages, then run the docs site at http://localhost:4321/
 pnpm check   # build, test, lint, size, package checks, e2e and perf; must pass before a PR
 ```
 
@@ -24,11 +24,12 @@ The browser tests run in Chromium, Firefox and WebKit, which is why Playwright i
 
 ## Keep the output promise
 
-Within 1.x, the same seed and options must draw the same SVG, byte for byte. Users store avatars, cache them on CDNs and put them in emails, so a changed byte is a bug.
+Within 2.x, the same seed and options must draw the same SVG, byte for byte. Users store avatars, cache them on CDNs and put them in emails, so a changed byte is a bug.
 
-- `packages/core/test/frozen-1.json` holds checksums of 1.x output. Never edit or regenerate it in 1.x. If a change makes it fail, change the code, not the file.
-- A new style, or a new option value on an old style, must appear only when someone sets it. Seeds keep drawing from the old pools. Anything that would change an existing seed waits for 2.0 (see the [roadmap](ROADMAP.md)).
-- Output that is new in the current release is locked in `test/frozen-1.3.json`. While that release is unpublished, regenerate it with `pnpm --filter @inlaylab/opaline freeze` and say why in the PR.
+- `packages/core/test/frozen-2.json` holds checksums of 2.x output: every style's default at 100 seeds, and every option value at 10. The case list is built from `STYLES` and each style's `options`, so a new style or value is covered as soon as it exists. Never regenerate it to make a failing test pass; change the code instead.
+- A new style, or a new option value on an old style, must appear only when someone sets it. Seeds keep drawing from the old pools. Anything that would change an existing seed waits for 3.0 (see the [roadmap](ROADMAP.md)).
+- When you add a style or an option value, run `pnpm --filter @inlaylab/opaline freeze` to add its cases, and check in the PR that no existing checksum changed.
+- Every seeded draw is taken in a fixed order, whether or not its option is set, so setting one option never moves another pick.
 - Golden SVGs live in `packages/core/test/__golden__`. After an intended change to an unreleased style, update them with `pnpm --filter @inlaylab/opaline exec vitest run -u` and review every changed file.
 
 ## Change code
@@ -37,6 +38,8 @@ Within 1.x, the same seed and options must draw the same SVG, byte for byte. Use
 - A new option reaches every wrapper: React, Vue and Svelte pick it up through `LookOptions`, while the web component needs it in `ATTRS` and Angular needs an input. Add a case to the contract suite.
 - Mind the size budgets in `.size-limit.json`. If a change needs a higher budget, say why in the PR; do not raise it silently.
 - New art is your own: hand-written SVG shapes, not traced or copied from another avatar set or icon library. Say where the idea came from in the PR.
+- Avatars are given to real people at random, so art carries no religious, national or community marker, and no caricature. A seeded beard never lands on feminine-reading hair or with grey or white hair; `test/people.test.ts` checks it. A new style must look clearly different from the existing ones.
+- A style offers only the colour presets that suit it, in `options.palette`. People styles keep skin and natural hair through `keep`.
 - User input that reaches the SVG goes through `escapeXml`. See [SECURITY.md](SECURITY.md).
 
 ## Pull requests
@@ -48,6 +51,6 @@ Within 1.x, the same seed and options must draw the same SVG, byte for byte. Use
 
 ## Report a bug or idea
 
-Open an [issue](https://github.com/Inlaylab/Opaline/issues). Include the package, its version, and the seed and options that show the problem; a [playground](https://inlaylab.github.io/Opaline/playground/) link carries all of them. For a security problem, follow [SECURITY.md](SECURITY.md) and do not open a public issue.
+Open an [issue](https://github.com/Inlaylab/Opaline/issues). Include the package, its version, and the seed and options that show the problem; a [playground](https://opaline.inlaylab.dev/playground/) link carries all of them. For a security problem, follow [SECURITY.md](SECURITY.md) and do not open a public issue.
 
 By contributing, you agree to release your work under the [MIT license](LICENSE).

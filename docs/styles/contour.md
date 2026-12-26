@@ -13,16 +13,18 @@ Every wrapper takes the same options: as props in React, Vue, Svelte and Angular
 
 ## Options
 
-| Option    | Values                                                         | When unset                                                   |
-| --------- | -------------------------------------------------------------- | ------------------------------------------------------------ |
-| `terrain` | `layers`, `island`, `lakes`, `thermal`                         | Chosen by the seed                                           |
-| `palette` | `vivid`, `pastel`, `electric`, `muted`, `warm`, `cool`, `mono` | `vivid`                                                      |
-| `shape`   | `circle`, `squircle`, `square`                                 | `square`. Contour always fills its tile, so it has no `none` |
+| Option    | Values                                                                                                     | When unset                                                   |
+| --------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `terrain` | `layers`, `island`, `lakes`, `thermal`, `lines`, `dunes`, `night`                                          | Chosen by the seed                                           |
+| `palette` | `vivid`, `pastel`, `electric`, `muted`, `warm`, `cool`, `mono`, `gray`, `bold`, `inverted`, `earth`, `duo` | `vivid`                                                      |
+| `shape`   | `circle`, `squircle`, `square`                                                                             | `square`. Contour always fills its tile, so it has no `none` |
 
-Any option you set fixes that part; the seed fills in the rest. A value the style does not know falls back to the seeded one.
+`palette` recolours the finished drawing. Presets: `vivid`, `pastel`, `electric`, `muted`, `warm`, `cool`, `mono`, `gray`, `bold`, `inverted`, `earth`, `duo`.
 
 Every browser draws the same contours.
 
+Any option you set fixes that part; the seed fills in the rest. A value the style does not know falls back to the seeded one.
+
 Every style also takes `seed`, `size`, `status`, `title` and `alt`: see [Customize](../../README.md#customize).
 
-See every value drawn on the [Contour page](https://inlaylab.github.io/Opaline/styles/contour/), or try it in the [playground](https://inlaylab.github.io/Opaline/playground/?style=contour).
+See every value drawn on the [Contour page](https://opaline.inlaylab.dev/styles/contour/), or try it in the [playground](https://opaline.inlaylab.dev/playground/?style=contour).

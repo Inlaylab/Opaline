@@ -10,7 +10,9 @@ import {
 } from '../parts/cast.ts'
 import { circle, ellipse, line, mirror, path, tidy } from '../parts/draw.ts'
 import { known } from '../parts/known.ts'
+import { PRESETS, type PaletteName } from '../parts/palette.ts'
 import { tiled, type PersonaShape } from '../parts/persona.ts'
+import { starD } from '../parts/shapes.ts'
 import { SHAPES } from '../parts/tile.ts'
 import { lch } from './paint.ts'
 
@@ -38,6 +40,16 @@ export type MojiHair =
   | 'cap'
   | 'bucket'
   | 'beanie'
+  | 'spiky'
+  | 'curtains'
+  | 'slick'
+  | 'flattop'
+  | 'locs'
+  | 'pigtails'
+  | 'halfup'
+  | 'lob'
+  | 'tousled'
+  | 'puffs'
 export type MojiOutfit =
   | 'crew'
   | 'turtle'
@@ -54,9 +66,28 @@ export type MojiOutfit =
   | 'tiedye'
   | 'puffer'
   | 'heart'
+  | 'blazer'
+  | 'muffler'
+  | 'pocket'
+  | 'raglan'
+  | 'cardigan'
+  | 'bowtie'
+  | 'chevron'
+  | 'star'
+  | 'pinstripe'
+export type MojiBeard = 'none' | 'beard' | 'moustache' | 'stubble' | 'goatee' | 'handlebar'
 export type MojiOptions = {
+  /** Hair over the ears drops seeded headphones or earrings, and only short cuts grow a seeded beard. */
   hair?: MojiHair
+  /** Skin tone; the seed picks one when unset. A seeded hair colour too close to it turns dark. */
+  skin?: MojiSkin
+  /** Hair colour; the seed picks one when unset. */
+  haircolor?: MojiHaircolor
   outfit?: MojiOutfit
+  /** Seeded only with short hair; asking always draws it. */
+  beard?: MojiBeard
+  palette?: PaletteName
+  /** The shades expressions wear their own shades in place of any glasses. */
   expression?: CastExpression
   /** Default `circle`, which the hair may rise out of; `none` draws the person alone. */
   shape?: PersonaShape
@@ -72,6 +103,8 @@ type Hair = {
   band?: 1
   fade?: 1
   fadeside?: 1
+  /** Blunt sideburns down to the ear, so the cut has no point and no bare temple. */
+  burns?: 1
   hat?: 1 | 'cap' | 'bucket'
 }
 const HEAD = 'M27 40C27 22 37 13 50 13C63 13 73 22 73 40L73 48C73 63 63 73 51 73C38 73 27 63 27 48Z'
@@ -79,14 +112,20 @@ const SHIRT = 'M2 104C4 88 18 80 38 76L62 76C82 80 96 88 98 104Z'
 const HAIR: Record<MojiHair, Hair> = {
   crop: {
     f: 'M25 45C20 22 34 7 53 7C70 7 81 21 76 46C74 42 73 39 72 34C64 35 52 33 44 26C38 31 30 34 29 44Z',
+
+    burns: 1,
   },
   quiff: {
     f: 'M25 46C18 30 20 18 30 14C32 5 48 1 62 3C78 4 84 16 78 26C80 34 78 42 76 46C74 42 73 38 72 33C62 34 46 33 36 25C31 30 29 38 28.5 45Z',
     s: 'M36 17C46 11 58 10 70 13',
+
+    burns: 1,
   },
   part: {
     f: 'M24 47C19 22 32 6 52 6C71 6 82 21 76 47C74 42 74 36 72 31C58 30 46 25 41 17C37 27 30 34 28.5 46Z',
     s: 'M41 17C44 12 50 10 56 10',
+
+    burns: 1,
   },
   curls: {
     c: [
@@ -131,19 +170,27 @@ const HAIR: Record<MojiHair, Hair> = {
     b: 'M50 -2C59 -2 63 4 62 9C61 15 56 17 50 17C44 17 39 15 38 9C37 4 41 -2 50 -2Z',
     f: 'M25 47C21 24 33 10 50 10C67 10 79 24 75 47C73 36 66 27 50 25C34 27 27 36 25 47Z',
     s: 'M41 21C44 17 47 15 50 14',
+
+    burns: 1,
   },
   buns: {
     b: 'M24 4C33 3 37 10 36 17C34 24 22 26 16 21C11 14 15 5 24 4ZM76 4C67 3 63 10 64 17C66 24 78 26 84 21C89 14 85 5 76 4Z',
     f: 'M25 47C20 24 33 9 50 9C67 9 80 24 75 47C74 37 66 30 50 18C34 30 26 37 25 47Z',
+
+    burns: 1,
   },
   pony: {
     b: 'M66 12C88 4 100 24 93 46C90 58 93 68 97 74C82 78 74 64 78 48C80 36 76 28 66 24Z',
     f: 'M25 47C20 24 33 9 50 9C67 9 80 24 75 47C75 36 68 28 58 24C48 30 32 32 28 40Z',
     s: 'M44 19C50 14 58 13 64 15',
+
+    burns: 1,
   },
   braids: {
     f: 'M25 48C20 24 33 9 50 9C67 9 80 24 75 48C74 38 66 30 50 20C34 30 26 38 25 48Z',
     braid: 1,
+
+    burns: 1,
   },
   buzz: {
     f: 'M27 42C25 24 36 13 50 13C64 13 75 24 73 42C71 34 67 28 62 26C54 24 46 24 38 26C33 28 29 34 27 42Z',
@@ -153,10 +200,14 @@ const HAIR: Record<MojiHair, Hair> = {
   pixie: {
     f: 'M24 50C18 26 32 6 52 6C74 6 82 24 76 48C74 44 73 40 71 36C60 38 46 34 36 26C33 32 30 38 28.5 48L27 54Z',
     s: 'M40 18C46 13 54 12 61 15',
+
+    burns: 1,
   },
   mullet: {
     b: 'M24 36C16 54 20 72 12 80C26 84 38 78 40 70L60 70C62 78 74 84 88 80C80 72 84 54 76 36Z',
     f: 'M25 45C20 22 34 7 53 7C70 7 81 21 76 46C74 42 73 39 72 34C64 35 52 33 44 26C38 31 30 34 29 44Z',
+
+    burns: 1,
   },
   undercut: {
     f: 'M29 31C25 12 40 4 56 5C75 6 80 20 72.6 33C62 34 46 34 38 27C35 29 32 31 29 31Z',
@@ -175,6 +226,57 @@ const HAIR: Record<MojiHair, Hair> = {
   cap: { hat: 'cap', b: 'M25 34L24 54C28 56 30 52 30 46L70 46C70 52 72 56 76 54L75 34Z' },
   bucket: { hat: 'bucket', b: 'M24 34L22 60C28 62 30 54 30 46L70 46C70 54 72 62 78 60L76 34Z' },
   beanie: { hat: 1, b: 'M24 34L23 54C27 56 30 52 30 46L70 46C70 52 73 56 77 54L76 34Z' },
+  spiky: {
+    f: 'M25 46C21 30 24 20 30 16L28 6L38 11L42 1L50 9L58 1L62 11L72 6L70 16C76 20 79 30 75 46C74 42 73 39 72 34C62 33 48 31 40 26C35 30 30 35 28.5 45Z',
+
+    burns: 1,
+  },
+  curtains: {
+    f: 'M25 48C19 24 32 8 50 8C68 8 81 24 75 48C74 40 70 33 62 30C56 28 52 24 50 18C48 24 44 28 38 30C30 33 26 40 25 48Z',
+    s: 'M49 16C47 13 44 12 40 13M51 16C53 13 56 12 60 13',
+
+    burns: 1,
+  },
+  slick: {
+    f: 'M26 42C22 20 36 8 52 8C68 8 79 18 75 42C73 34 72 30 70 27C60 25 42 25 31 28C29 32 27 36 26 42Z',
+    s: 'M34 20C44 14 58 13 68 18M36 25C46 20 58 19 67 23',
+
+    burns: 1,
+  },
+  flattop: {
+    f: 'M27 42V14Q27 9 32 9H68Q73 9 73 14V42C72 34 70 30 68 28C58 26 42 26 32 28C30 30 28 34 27 42Z',
+    fadeside: 1,
+  },
+  locs: {
+    b: 'M50 4C74 4 86 22 84 42L86 86Q86 90 82 90Q78 90 78 86L77 60H72V92Q72 96 68 96Q64 96 64 92V66H36V92Q36 96 32 96Q28 96 28 92V60H23L22 86Q22 90 18 90Q14 90 14 86L16 42C14 22 26 4 50 4Z',
+    f: 'M25 48C20 24 32 8 50 8C68 8 80 24 75 48C75 38 70 29 62 25C54 33 36 35 30 36C27 40 26 44 25 48Z',
+    s: 'M18 50V82M82 50V82',
+  },
+  pigtails: {
+    b: 'M24 30C12 32 6 46 8 60C10 70 18 74 22 66C18 58 20 46 26 40ZM76 30C88 32 94 46 92 60C90 70 82 74 78 66C82 58 80 46 74 40Z',
+    f: 'M25 48C20 24 33 9 50 9C67 9 80 24 75 48C74 38 66 30 50 20C34 30 26 38 25 48Z',
+
+    burns: 1,
+  },
+  halfup: {
+    b: 'M50 -4C58 -4 61 1 60 6C59 10 56 12 50 12C44 12 41 10 40 6C39 1 42 -4 50 -4ZM50 6C76 6 88 24 86 46C85 64 90 80 92 98H8C10 80 15 64 14 46C12 24 24 6 50 6Z',
+    f: 'M25 50C19 24 32 9 50 9C68 9 81 24 75 50C74 38 68 26 50 22C32 26 26 38 25 50Z',
+  },
+  lob: {
+    b: 'M50 4C75 4 86 24 85 46C85 58 88 66 86 74C70 80 30 80 14 74C12 66 15 58 15 46C14 24 25 4 50 4Z',
+    f: 'M24 52C18 24 32 6 54 7C72 8 82 24 76 50C75 40 72 32 66 27C56 32 40 30 32 22C28 30 25 40 24 52Z',
+  },
+  tousled: {
+    f: 'M25 46C20 26 28 12 38 10C40 4 50 4 54 8C60 4 70 6 72 14C80 18 80 32 76 46C74 42 72 38 71 33L66 36L62 30L56 34L50 28L44 33L38 29L33 35C30 38 29 42 28.5 45Z',
+
+    burns: 1,
+  },
+  puffs: {
+    b: 'M14 16A12 12 0 1 0 38 16A12 12 0 1 0 14 16ZM62 16A12 12 0 1 0 86 16A12 12 0 1 0 62 16Z',
+    f: 'M25 47C20 24 33 9 50 9C67 9 80 24 75 47C74 37 66 30 50 18C34 30 26 37 25 47Z',
+
+    burns: 1,
+  },
 }
 
 const names = <K extends string>(keys: readonly K[]) =>
@@ -196,6 +298,15 @@ const OUTFITS: MojiOutfit[] = [
   'tiedye',
   'puffer',
   'heart',
+  'blazer',
+  'muffler',
+  'pocket',
+  'raglan',
+  'cardigan',
+  'bowtie',
+  'chevron',
+  'star',
+  'pinstripe',
 ]
 export const MOJI_HAIR: Record<MojiHair, true> = names(HAIR_NAMES)
 /** The expressions Moji, Inkwell and Isometric share. */
@@ -203,8 +314,33 @@ export const MOJI_EXPRESSIONS: Record<CastExpression, true> = names(
   Object.keys(CAST) as CastExpression[],
 )
 export const MOJI_OUTFITS: Record<MojiOutfit, true> = names(OUTFITS)
-const BEARDABLE: MojiHair[] = ['crop', 'quiff', 'part', 'curls', 'buzz', 'bald', 'beanie', 'afro']
-/** Six skin tones, given equal weight. */
+export const MOJI_BEARDS: readonly MojiBeard[] = [
+  'none',
+  'beard',
+  'moustache',
+  'stubble',
+  'goatee',
+  'handlebar',
+]
+/** Cuts a seeded beard may come with. */
+export const MOJI_BEARDABLE: readonly MojiHair[] = [
+  'crop',
+  'quiff',
+  'part',
+  'curls',
+  'buzz',
+  'bald',
+  'beanie',
+  'afro',
+  'spiky',
+  'curtains',
+  'slick',
+  'flattop',
+  'tousled',
+]
+/** Hair that a clip can sit in. */
+const CLIPPABLE: MojiHair[] = ['bob', 'bangs', 'long', 'waves', 'pixie', 'shag', 'lob', 'halfup']
+/** Ten skin tones, given equal weight; the last four fill the gaps between the first six. */
 const SKINS = [
   [0.9, 0.05, 62],
   [0.83, 0.075, 60],
@@ -212,8 +348,27 @@ const SKINS = [
   [0.65, 0.095, 55],
   [0.54, 0.085, 50],
   [0.43, 0.065, 46],
+  [0.87, 0.06, 84],
+  [0.79, 0.085, 42],
+  [0.69, 0.1, 72],
+  [0.35, 0.05, 40],
 ] as const
+/** The `skin` option's name for each tone: the first six lightest first, then the four in between. */
+export const MOJI_SKINS = [
+  'ivory',
+  'cream',
+  'sand',
+  'almond',
+  'caramel',
+  'cocoa',
+  'wheat',
+  'peach',
+  'honey',
+  'umber',
+] as const
+export type MojiSkin = (typeof MOJI_SKINS)[number]
 const TONE_NAMES = ['black', 'espresso', 'brown', 'copper', 'blond', 'grey', 'pink'] as const
+export type MojiHaircolor = (typeof TONE_NAMES)[number]
 const TONES = [
   [0.23, 0.03, 300],
   [0.3, 0.05, 40],
@@ -223,6 +378,7 @@ const TONES = [
   [0.7, 0.012, 270],
   [0.64, 0.17, 355],
 ] as const
+
 const GROUNDS = [
   '#ffd166',
   '#b8d8f8',
@@ -259,6 +415,16 @@ const CLOTHS = [
 export const moji: Style<MojiOptions> = {
   name: 'moji',
   defaults: { shape: 'circle' },
+  options: {
+    hair: HAIR_NAMES,
+    skin: MOJI_SKINS,
+    haircolor: TONE_NAMES,
+    outfit: OUTFITS,
+    beard: MOJI_BEARDS,
+    expression: Object.keys(CAST),
+    palette: PRESETS.people,
+    shape: [...Object.keys(SHAPES), 'none'],
+  },
   render(ctx, opts): Rendered {
     const { rng, id } = ctx
     // Every draw is always taken, in this order, so a set option never shifts the others.
@@ -269,7 +435,8 @@ export const moji: Style<MojiOptions> = {
     const facialRoll = g.next()
     const wearRoll = g.next()
     const expression = pickCast(g.fork('expr'), opts.expression)
-    const skinAt = rng.fork('skin').int(0, 5)
+    const skinDrawn = rng.fork('skin').int(0, SKINS.length - 1)
+    const skinAt = MOJI_SKINS.includes(opts.skin!) ? MOJI_SKINS.indexOf(opts.skin!) : skinDrawn
     const toneDrawn = rng.fork('tone').int(0, TONES.length - 1)
     const w = rng.fork('cloth')
     const cloth = w.pick(CLOTHS)
@@ -282,12 +449,21 @@ export const moji: Style<MojiOptions> = {
     const skin = lch(sl, sc, sh)
     const shade = lch(sl - 0.07, sc + 0.025, sh - 8)
     const deep = lch(sl - 0.19, sc + 0.035, sh - 14)
+    // Tones are not stored in order, so lightness decides: mid from almond down, dark from caramel down.
+    const mid = sl < 0.68,
+      dark = sl < 0.6
     // Hair too close to the skin gives way to a dark tone.
-    const toneAt = Math.abs(TONES[toneDrawn]![0] - sl) < 0.16 ? (skinAt >= 3 ? 0 : 1) : toneDrawn
+    const toneAt = TONE_NAMES.includes(opts.haircolor!)
+      ? TONE_NAMES.indexOf(opts.haircolor!)
+      : Math.abs(TONES[toneDrawn]![0] - sl) < 0.16
+        ? mid
+          ? 0
+          : 1
+        : toneDrawn
     const [tl, tc, th] = TONES[toneAt]!
     const tone = lch(tl, tc, th)
     const light = toneAt === 0 ? lch(0.36, 0.05, 300) : 'rgba(255,255,255,.28)'
-    const ink = skinAt >= 4 ? '#1b1216' : lch(0.24, 0.05, 30)
+    const ink = dark ? '#1b1216' : lch(0.24, 0.05, 30)
     const clip = (name: string, d: string) =>
       `<clipPath id="${id(name)}"><path d="${d}"/></clipPath>`
     let b = H.b ? path(H.b, tone) : ''
@@ -333,6 +509,21 @@ export const moji: Style<MojiOptions> = {
           2,
         ) + line('M50 80V104', acc, 2.4),
       heart: () => heart(50, 94, 1.5, acc),
+      blazer: () => path('M0 70H44L50 104H0ZM100 70H56L50 104H100Z', acc),
+      pocket: () => path('M60 88H72V97Q66 100 60 97Z', acc),
+      raglan: () => path('M0 70H30L42 76L20 104H0ZM100 70H70L58 76L80 104H100Z', acc),
+      cardigan: () =>
+        path('M0 70H46V104H0ZM100 70H54V104H100Z', 'rgba(0,0,0,.12)') +
+        [88, 95, 102].map((y) => circle(44, y, 1.6, acc)).join(''),
+      chevron: () => line('M0 84L25 94L50 84L75 94L100 84', acc, 5),
+      star: () => path(starD(66, 94, 7.4), acc),
+      pinstripe: () =>
+        line(
+          'M10 70V104M20 70V104M30 70V104M40 70V104M50 70V104M60 70V104M70 70V104M80 70V104M90 70V104',
+          acc,
+          1.4,
+          'opacity=".7"',
+        ),
     }
     const pat = PATTERNS[outfit]
     if (pat) b += `<g clip-path="url(#${id('cloth')})">${pat()}</g>`
@@ -361,13 +552,36 @@ export const moji: Style<MojiOptions> = {
       collar: path('M38 74L50 84L42 94L31 79Z', '#fff') + path('M62 74L50 84L58 94L69 79Z', '#fff'),
       vee: path('M37.5 75L50 94L62.5 75L59 74L50 84L41 74Z', acc),
       dungaree: line('M37.5 76.6C42 87 58 87 62.5 76.6', 'rgba(0,0,0,.2)', 2.6),
+      blazer:
+        path('M38 75L50 98L62 75Z', '#fff') +
+        line('M38 75L44 90L40 92M62 75L56 90L60 92', 'rgba(0,0,0,.25)', 1.6),
+      muffler:
+        path('M34 74C42 84 58 84 66 74L68 82C58 92 42 92 32 82Z', acc) +
+        path('M56 84L64 104H54L50 86Z', acc) +
+        line('M54 96H63', third, 2),
+      cardigan: path('M37.5 75L50 94L62.5 75Z', third),
+      bowtie:
+        line('M37.5 76.6C42 87 58 87 62.5 76.6', third, 3) +
+        path('M43 83L50 86.5L43 90ZM57 83L50 86.5L57 90Z', acc) +
+        circle(50, 86.5, 2, acc),
     }
     b +=
       NECK[outfit] ??
       (outfit === 'zip' || outfit === 'puffer'
         ? path('M36 72C43 80 57 80 64 72L66 82C57 90 43 90 34 82Z', acc)
         : line('M37.5 76.6C42 87 58 87 62.5 76.6', outfit === 'heart' ? acc : third, 4))
-    const ears = !['bob', 'bangs', 'long', 'waves', 'shag', 'headband', 'bucket'].includes(hair)
+    const ears = ![
+      'bob',
+      'bangs',
+      'long',
+      'waves',
+      'shag',
+      'headband',
+      'bucket',
+      'locs',
+      'halfup',
+      'lob',
+    ].includes(hair)
     if (ears)
       b +=
         ellipse(26, 49, 5, 6.2, skin) +
@@ -377,24 +591,37 @@ export const moji: Style<MojiOptions> = {
     b +=
       path(HEAD, skin) +
       `<g clip-path="url(#${id('head')})">${path('M20 30C33 34 30 56 42 70L44 80L20 80Z', shade, 'opacity=".75"')}</g>`
-    // Pink hair grows no beard, and a pale beard never sits on dark skin.
-    const facial =
-      BEARDABLE.includes(hair) &&
+    // Pink and grey hair grow no beard, and a pale beard never sits on dark skin. Asking always draws one.
+    const facial: MojiBeard =
+      (MOJI_BEARDS.includes(opts.beard!) ? opts.beard! : undefined) ??
+      (MOJI_BEARDABLE.includes(hair) &&
       toneAt !== 6 &&
-      !(skinAt >= 3 && (toneAt === 4 || toneAt === 5)) &&
+      toneAt !== 5 &&
+      !(mid && (toneAt === 4 || toneAt === 5)) &&
       facialRoll < 0.34
-        ? facialRoll < 0.2
+        ? facialRoll < 0.12
           ? 'beard'
-          : 'moustache'
-        : 'none'
+          : facialRoll < 0.19
+            ? 'stubble'
+            : facialRoll < 0.25
+              ? 'moustache'
+              : facialRoll < 0.3
+                ? 'goatee'
+                : 'handlebar'
+        : 'none')
     b +=
       ellipse(36.5, 56.5, 4.6, 3, '#ff4d5e', 'opacity=".28"') +
       ellipse(67, 56.5, 4.2, 3, '#ff4d5e', 'opacity=".28"')
-    if (facial === 'beard')
-      b += path(
-        'M27 46C31 48 31 56 36 58C42 54 47 56 52.5 56.5C58 56 62 54 67 58C71 56 71 49 73 46L73 50C73 66 63 77 51 77C38 77 27 66 27 50Z',
-        tone,
-      )
+    const BEARD =
+      'M27 46C31 48 31 56 36 58C42 54 47 56 52.5 56.5C58 56 62 54 67 58C71 56 71 49 73 46L73 50C73 66 63 77 51 77C38 77 27 66 27 50Z'
+    if (facial === 'beard') b += path(BEARD, tone)
+    // Stubble is a shadow on the jaw only, kept inside the face; pale hair shades with the skin.
+    else if (facial === 'stubble')
+      b += `<g clip-path="url(#${id('head')})">${path(
+        'M27 50C31 53 32 59 37 61.4C42 58.6 47 59.4 52.5 59.8C58 59.4 62 58.6 67 61.4C71 59 71 53 73 50V80H27Z',
+        toneAt > 3 ? deep : tone,
+        `opacity="${toneAt > 3 ? '.5' : '.32'}"`,
+      )}</g>`
     const { eyes: e, brow, mouth, mark } = CAST[expression]
     const eye = (k: CastEye, x: number) =>
       (
@@ -430,10 +657,8 @@ export const moji: Style<MojiOptions> = {
     if (e !== 'shades')
       b += e === 'wink' ? eye('dot', 42) + eye('arc', 62) : eye(e, 42) + eye(e, 62)
     const bc = toneAt === 4 || toneAt === 5 ? lch(0.5, 0.06, 70) : tone,
-      brc = skinAt >= 4 ? '#1b1216' : bc
-    if (brow === 'angry')
-      b += line('M37 38.2Q42 38.2 46.8 40.8M57.4 40.8Q62 38.2 66.8 38.2', brc, 2.8)
-    else if (brow === 'worry') b += line('M37 41Q42 39.6 46 36.6M58 36.6Q62 39.6 66.6 41', brc, 2.8)
+      brc = dark ? '#1b1216' : bc
+    if (brow === 'worry') b += line('M37 41Q42 39.6 46 36.6M58 36.6Q62 39.6 66.6 41', brc, 2.8)
     else {
       const l = { flat: 0, up: -0.4, raise: 0, high: -2.8 }[brow],
         r = { flat: 0, up: -0.4, raise: -2.6, high: -2.8 }[brow]
@@ -453,11 +678,7 @@ export const moji: Style<MojiOptions> = {
       'opacity=".85"',
     )
     const mc =
-      facial === 'beard' && toneAt < 4
-        ? lch(0.8, 0.07, 25)
-        : skinAt >= 4
-          ? '#2a1114'
-          : lch(0.36, 0.09, 22)
+      facial === 'beard' && toneAt < 4 ? lch(0.8, 0.07, 25) : dark ? '#2a1114' : lch(0.36, 0.09, 22)
     const MOUTHS: Record<CastMouth, () => string> = {
       flat: () => line('M46.4 63.6H59', mc, 2.8),
       side: () => line('M46.6 65L58.6 62', mc, 2.8),
@@ -468,9 +689,6 @@ export const moji: Style<MojiOptions> = {
         line('M43.5 61Q52.5 68 61.5 60.6', mc, 2.7) +
         path('M52 65.2L59.4 63C60.8 68.6 59.2 71.4 56.2 71.2C53.2 71 52 68.6 52 65.2Z', '#ef6d7a'),
       yawn: () => ellipse(52.5, 65, 4.6, 5.8, '#4a1420') + ellipse(52.5, 68.4, 3, 2.1, '#ef6d7a'),
-      teeth: () =>
-        `<rect x="43.5" y="60.4" width="18" height="7.6" rx="3.8" fill="#fff" stroke="${mc}" stroke-width="1.6"/>` +
-        line('M49.6 61V67.6M55.4 61V67.6', '#c9b8b8', 1),
       smile: () => line('M43.5 61.4Q52.5 69.4 61.5 61', mc, 2.8),
       soft: () => line('M47 63Q52.5 66.6 58 62.8', mc, 2.8),
       smirk: () => line('M46 63.6Q54.5 66 60.5 60', mc, 2.8),
@@ -490,6 +708,13 @@ export const moji: Style<MojiOptions> = {
     // Two thin strokes: one filled shape here can read as a lip.
     if (facial === 'moustache')
       b += line('M51.4 58.4Q47 57 43.6 59.6M53.6 58.4Q58 57 61.4 59.6', tone, 2.6)
+    else if (facial === 'goatee') b += path('M47 71Q52.5 73.6 58 71L57 75.4Q52.5 78 48 75.4Z', tone)
+    else if (facial === 'handlebar')
+      b += line(
+        'M51.4 58.4Q46 56.6 42.4 59.2Q40.6 60.6 41.2 57.8M53.6 58.4Q59 56.6 62.6 59.2Q64.4 60.6 63.8 57.8',
+        tone,
+        2.4,
+      )
     if (H.f) b += path(H.f, tone, H.fade ? ' opacity=".82"' : '')
     if (H.c)
       b +=
@@ -499,6 +724,11 @@ export const moji: Style<MojiOptions> = {
           light,
           1.8,
         )
+    if (H.burns)
+      b += path(
+        'M24.8 36C26 32 29 30 32.4 31C31 37 30.6 42 30.8 47Q28.6 48.4 26.4 47.2C25.6 44 25 40 24.8 36ZM75.2 36C74 32 71 30 67.6 31C69 37 69.4 42 69.2 47Q71.4 48.4 73.6 47.2C74.4 44 75 40 75.2 36Z',
+        tone,
+      )
     if (H.s) b += line(H.s, light, 2)
     if (H.band) b += path('M26.6 34C36 24 64 24 73.4 34L73 40C63 31 37 31 27 40Z', acc)
     if (H.fadeside)
@@ -537,21 +767,32 @@ export const moji: Style<MojiOptions> = {
           acc,
         ) +
         line('M34 24L34 35M50 23L50 33.6M66 24L66 35', 'rgba(0,0,0,.16)', 1.8)
-    const wears =
-      e === 'shades'
-        ? 'shades'
-        : wearRoll < 0.2 && ['dot', 'arc', 'wink', 'half', 'lid'].includes(e)
-          ? 'glasses'
-          : wearRoll < 0.4 &&
-              ears &&
-              !H.hat &&
-              !['afro', 'bun', 'buns', 'curls', 'quiff'].includes(hair)
-            ? 'headphones'
-            : wearRoll < 0.55 && ears && facial === 'none'
-              ? 'earrings'
-              : wearRoll < 0.64 && facial === 'none'
-                ? 'freckles'
+    // The roll alone names the wear, so a set expression or beard never swaps it; hair that
+    // hides the ears or the clip's spot only drops it.
+    const worn =
+      wearRoll < 0.11
+        ? 'glasses'
+        : wearRoll < 0.2
+          ? 'specs'
+          : wearRoll < 0.4
+            ? ears && !H.hat && !['afro', 'bun', 'buns', 'curls', 'quiff'].includes(hair)
+              ? 'headphones'
+              : 'none'
+            : wearRoll < 0.55
+              ? ears
+                ? 'earrings'
                 : 'none'
+              : wearRoll < 0.64
+                ? 'freckles'
+                : wearRoll < 0.7
+                  ? 'bandaid'
+                  : wearRoll < 0.76
+                    ? 'mole'
+                    : wearRoll < 0.84 && CLIPPABLE.includes(hair)
+                      ? 'clip'
+                      : 'none'
+    // Shades take the place of glasses only; any other wear stays, under the shades.
+    const wears = e === 'shades' && ['glasses', 'specs', 'none'].includes(worn) ? 'shades' : worn
     const shades =
       path(
         'M32.6 41.6H71.6V46C71.6 52.6 67.6 55 62.8 55C57.4 55 54.6 51.6 53.6 47.6H50.6C49.6 51.6 46.8 55 41.4 55C36.6 55 32.6 52.6 32.6 46Z',
@@ -562,9 +803,15 @@ export const moji: Style<MojiOptions> = {
         'M87 24C89.4 28.4 91 30.4 91 33A4 4 0 0 1 83 33C83 30.4 84.6 28.4 87 24Z',
         '#6ec6ff',
       )
-    if (e === 'shades') b += shades
-    else if (wears === 'glasses')
+    if (wears === 'glasses')
       b += `<g fill="none" stroke="${ink}" stroke-width="2.2"><rect x="33.6" y="41" width="16" height="13.6" rx="6"/><rect x="54.4" y="41" width="16" height="13.6" rx="6"/><path d="M49.6 46.6Q52 44.8 54.4 46.6"/></g>`
+    else if (wears === 'specs')
+      b += `<g fill="none" stroke="${ink}" stroke-width="1.5"><circle cx="42" cy="47.6" r="6.6"/><circle cx="62" cy="47.6" r="6.6"/><path d="M48.6 47Q52 45 55.4 47"/></g>`
+    else if (wears === 'bandaid')
+      b += `<g transform="rotate(-24 66 58)">${path('M58 55.6H74Q75.6 55.6 75.6 58Q75.6 60.4 74 60.4H58Q56.4 60.4 56.4 58Q56.4 55.6 58 55.6Z', '#f3c79b')}${path('M63.6 55.6H68.4V60.4H63.6Z', '#e7ae7c')}</g>`
+    else if (wears === 'mole') b += circle(63.6, 60.6, 0.95, deep)
+    else if (wears === 'clip')
+      b += path(starD(66, 26, 4.2), acc) + circle(66, 26, 1.2, '#fff', 'opacity=".7"')
     else if (wears === 'headphones')
       b +=
         line('M25 46C18 -2 82 -2 75.5 46', '#fff', 4.6) +
@@ -583,6 +830,7 @@ export const moji: Style<MojiOptions> = {
       )
         .map(([x, y]) => circle(x, y, 0.85, deep))
         .join('')
+    if (e === 'shades') b += shades
     const marks =
       mark === 'zzz'
         ? line('M78 10H87L78 20H87', ink, 2.8) + line('M90 2H95.4L90 8H95.4', ink, 2)
@@ -616,10 +864,15 @@ export const moji: Style<MojiOptions> = {
       expression,
       skin: skinAt,
       tone: TONE_NAMES[toneAt]!,
-      facial,
+      beard: facial,
       wears,
     }
     if (shape !== 'circle') picks.shape = shape
-    return { defs: defs.join(''), body: tidy(body), picks }
+    return {
+      defs: defs.join(''),
+      body: tidy(body),
+      picks,
+      keep: [skin, shade, deep, tone, bc],
+    }
   },
 }

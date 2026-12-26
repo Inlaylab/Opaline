@@ -1,6 +1,8 @@
 /*
- * One idea carries the site: the page takes the colour of the person on it. Flat fields of one hue,
- * faces at full size as the only art. The hue is registered so it can ease from one person to the next.
+ * Warm paper, black type, and the avatars as the only art: every colour on a page comes from a face.
+ * Four roles, never mixed: ink marks structure and every selected state; persimmon marks you (your name,
+ * your main action); ultramarine marks links and focus; the faces bring every other colour. --hue is still registered because pages
+ * that follow a typed name ease it; nothing on paper depends on it.
  */
 @property --hue {
   syntax: '<number>';
@@ -9,20 +11,30 @@
 }
 :root {
   --hue: 244;
-  --background: #ffffff;
-  --foreground: #17181c;
-  --card: #ffffff;
-  --soft: #f5f5f7;
-  --muted: #efeff2;
-  --muted-foreground: #5c5e67;
-  --border: #e4e4e8;
-  --primary: oklch(0.25 0.07 var(--hue));
-  --primary-foreground: #ffffff;
-  /* Lightness chosen so accent text clears 4.5:1 on background, soft and muted at every hue. */
-  --accent: oklch(0.46 0.12 var(--hue));
-  --accent-soft: oklch(0.93 0.045 var(--hue));
+  --background: #f5f3ef;
+  --foreground: #17161b;
+  --card: #fdfcfa;
+  --soft: #eeebe6;
+  --muted: #e5e2dc;
+  --muted-foreground: #5a5750;
+  --border: #dcd8d0;
+  --primary: #17161b;
+  --primary-foreground: #f5f3ef;
+  --accent: #3340d6;
+  --accent-soft: #e4e3f4;
   --accent-foreground: #ffffff;
-  --ring: oklch(0.5 0.14 var(--hue));
+  --ring: #3340d6;
+  --pop: #ff7a50;
+  /* Band and bubble colours: soft sections that flow in on a wave. One OKLCH lightness and chroma
+     (0.936 / 0.032 light, 0.295 / 0.036 dark), so no band shouts louder than the others. */
+  --lav: #e7e8ff;
+  --peach: #fde4d7;
+  --mint: #d4f1eb;
+  --butter: #f1ead2;
+  --blue: #3340d6;
+  /* Field outlines: 3:1 against the card, so an input reads as an input (WCAG 1.4.11). */
+  --field-line: #86827a;
+  --ink: #17161b;
   --tile-light: #ffffff;
   --tile-dark: #0d0e10;
   --r-control: 10px;
@@ -31,33 +43,50 @@
   --gut: clamp(8px, 1vw, 14px);
   --pad: clamp(20px, 4.5vw, 72px);
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
-  --display: 'Bricolage Grotesque Variable', 'Figtree Variable', system-ui, sans-serif;
+  --sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
   --mono: 'Geist Mono', ui-monospace, monospace;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --background: #0d0e10;
-  --foreground: #f1f1f3;
-  --card: #17181c;
-  --soft: #141518;
-  --muted: #222328;
-  --muted-foreground: #a3a5ae;
-  --border: #2a2b31;
-  --primary: oklch(0.95 0.03 var(--hue));
-  --primary-foreground: oklch(0.2 0.05 var(--hue));
-  --accent: oklch(0.8 0.11 var(--hue));
-  --accent-soft: oklch(0.31 0.06 var(--hue));
-  --accent-foreground: #0d0e10;
-  --ring: oklch(0.78 0.12 var(--hue));
+  --background: #131216;
+  --foreground: #f5f3ef;
+  --card: #1c1b20;
+  --soft: #19181d;
+  --muted: #2a2930;
+  --muted-foreground: #b0adb6;
+  --border: #2f2e35;
+  --primary: #f5f3ef;
+  --primary-foreground: #131216;
+  --accent: #a6aeff;
+  --accent-soft: #262a52;
+  --accent-foreground: #131216;
+  --ring: #b4bbff;
+  --blue: #a6aeff;
+  --lav: #2a2a3e;
+  --peach: #3b271c;
+  --mint: #16322e;
+  --butter: #332c17;
+  --field-line: #76727c;
   color-scheme: dark;
 }
 
-/* A field is a flat area in the current hue. It sets its own tokens, so a section can change --hue. */
+/* A soft wave that opens or closes a band; the band sets its colour with `color`. */
+.wave {
+  display: block;
+  width: 100%;
+  height: clamp(40px, 6vw, 96px);
+  margin-block: -1px;
+  color: var(--lav);
+}
+.wave.flip {
+  transform: scaleY(-1);
+}
+
+/* A field is a large rounded card on the paper. It sets its own tokens, so a section can restyle it. */
 .field {
-  --field: oklch(0.87 0.1 var(--hue));
-  --field-ink: oklch(0.25 0.07 var(--hue));
-  --field-muted: oklch(0.35 0.07 var(--hue));
+  --field: var(--card);
+  --field-ink: var(--foreground);
+  --field-muted: var(--muted-foreground);
   --ring: var(--field-ink);
   margin-inline: var(--gut);
   border-radius: 36px;
@@ -65,52 +94,38 @@
   color: var(--field-ink);
 }
 :root[data-theme='dark'] .field {
-  --field: oklch(0.33 0.085 var(--hue));
-  --field-ink: oklch(0.96 0.025 var(--hue));
-  --field-muted: oklch(0.87 0.05 var(--hue));
+  --field: var(--card);
+  --field-ink: var(--foreground);
+  --field-muted: var(--muted-foreground);
 }
 /* Content inside a field keeps the same left and right edges as the rest of the page. */
 .field > .wrap {
   max-width: calc(1440px - 2 * var(--gut));
   padding-inline: calc(var(--pad) - var(--gut));
 }
-/* A tile is a field with a hue of its own (--t), so many can sit side by side. */
-.st-card,
-.h-col,
-.plate figure,
-.sp-seeds figure,
-.sp-pager a,
+/* A tile is a small paper card; many sit side by side and the faces bring the colour. */
+.tile,
 .release-faces a {
-  --tile: oklch(0.89 0.075 var(--t));
-  --tile-ink: oklch(0.27 0.07 var(--t));
+  --tile: var(--card);
+  --tile-ink: var(--foreground);
   background: var(--tile);
   color: var(--tile-ink);
 }
-:root[data-theme='dark']
-  :is(.st-card, .h-col, .plate figure, .sp-seeds figure, .sp-pager a, .release-faces a) {
-  --tile: oklch(0.34 0.065 var(--t));
-  --tile-ink: oklch(0.95 0.03 var(--t));
+:root[data-theme='dark'] :is(.tile, .release-faces a) {
+  --tile: var(--card);
+  --tile-ink: var(--foreground);
 }
-/* People are drawn in dark ink, so whatever they stand on stays light in the dark theme. */
-:root[data-theme='dark']
-  :is(
-    .st-card:is([data-style-card='folk'], [data-style-card='doodle']),
-    .sp-seeds[data-ink='true'] figure,
-    .sp-pager a[data-ink='true']
-  ) {
-  --tile: oklch(0.85 0.075 var(--t));
-  --tile-ink: oklch(0.25 0.07 var(--t));
+/* Line styles draw in dark ink, so whatever they stand on stays light in the dark theme. */
+:root[data-theme='dark'] .tile[data-ink] {
+  --tile: #f5f3ef;
+  --tile-ink: #17161b;
 }
 :root[data-theme='dark'] .field[data-ink='true'] {
-  --field: oklch(0.85 0.09 var(--hue));
-  --field-ink: oklch(0.25 0.07 var(--hue));
-  --field-muted: oklch(0.33 0.07 var(--hue));
-  --primary: oklch(0.25 0.07 var(--hue));
-  --primary-foreground: #ffffff;
-}
-:root[data-theme='dark'] .sp-row-vals button:is([data-opt='shape'][data-val='none']) {
-  background: oklch(0.85 0.075 var(--hue));
-  color: oklch(0.25 0.07 var(--hue));
+  --field: #f5f3ef;
+  --field-ink: #17161b;
+  --field-muted: #5a5750;
+  --primary: #17161b;
+  --primary-foreground: #f5f3ef;
 }
 
 * {
@@ -139,9 +154,17 @@
     transition: none !important;
   }
 }
-/* Anchors land below the sticky header. */
-[id] {
-  scroll-margin-top: 88px;
+/* Anchors and keyboard focus land below the sticky header, and below a page's own sticky bar. */
+html {
+  scroll-padding-top: 88px;
+}
+@media (max-width: 1040px) {
+  html:has([data-page='playground']) {
+    scroll-padding-top: 260px;
+  }
+  html:has([data-page='styles']) {
+    scroll-padding-top: 180px;
+  }
 }
 body {
   margin: 0;
@@ -154,7 +177,7 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--display);
+  font-family: var(--sans);
   font-weight: 700;
   letter-spacing: -0.025em;
 }
@@ -280,7 +303,7 @@ kbd {
 }
 .brand {
   margin-right: auto;
-  font: 700 25px/1 var(--display);
+  font: 700 25px/1 var(--sans);
   letter-spacing: -0.035em;
   text-decoration: none;
 }
@@ -304,16 +327,14 @@ kbd {
   color: var(--foreground);
 }
 .nav a[aria-current='page'] {
-  background: var(--accent-soft);
   color: var(--foreground);
+  text-decoration: underline 2px;
+  text-underline-offset: 8px;
 }
 .bar-end {
   display: flex;
   align-items: center;
   gap: 2px;
-}
-.bar-cta {
-  margin-left: 8px;
 }
 .icon-btn {
   display: grid;
@@ -380,7 +401,8 @@ kbd {
   background: var(--muted);
 }
 .menu-panel a[aria-current='page'] {
-  background: var(--accent-soft);
+  background: var(--muted);
+  font-weight: 600;
 }
 .menu-panel hr {
   width: calc(100% - 32px);
@@ -404,7 +426,6 @@ kbd {
 }
 @media (max-width: 1040px) {
   .nav,
-  .bar .bar-cta,
   .bar .gh,
   .bar a.icon-btn {
     display: none;
@@ -464,21 +485,19 @@ kbd {
 }
 /* The name field: one pill, with its own buttons inside. Always a plain surface, on any field. */
 .pill-field {
-  --ring: oklch(0.5 0.14 var(--hue));
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 7px 7px 7px 24px;
+  border: 1.5px solid var(--field-line);
   border-radius: 999px;
   background: var(--card);
   color: var(--foreground);
 }
-:root[data-theme='dark'] .pill-field {
-  --ring: oklch(0.78 0.12 var(--hue));
-}
 .pill-field:focus-within {
-  outline: 3px solid var(--primary);
-  outline-offset: 3px;
+  border-color: var(--foreground);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 .pill-field:has(button:focus-visible, a:focus-visible) {
   outline: 0;
@@ -504,7 +523,7 @@ kbd {
   min-width: 0;
   height: 44px;
   padding: 0 12px;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--field-line);
   border-radius: var(--r-control);
   background: var(--card);
   color: var(--foreground);
@@ -536,13 +555,11 @@ kbd {
 .tab:focus-visible {
   outline-offset: -3px;
 }
-.tab[aria-selected='true'] {
-  background: var(--card);
-  color: var(--foreground);
+/* One selected look for every text choice on the site: an ink pill. */
+.tab[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-weight: 600;
-}
-:root[data-theme='dark'] :is(.tab[aria-selected='true'], .seg input:checked + span) {
-  background: #3a3b42;
 }
 .seg {
   display: flex;
@@ -577,8 +594,8 @@ kbd {
   color: var(--foreground);
 }
 .seg input:checked + span {
-  background: var(--card);
-  color: var(--foreground);
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-weight: 600;
 }
 .seg label:has(input:focus-visible) {
@@ -586,44 +603,46 @@ kbd {
   outline: 3px solid var(--ring);
 }
 /* On a colour, a segmented control borrows the colour instead of grey. */
-.field .seg,
-.h-col .seg {
+.field .seg {
   background: color-mix(in oklab, currentColor 12%, transparent);
 }
-:is(.field, .h-col) .seg :is(span, label:hover span) {
+.field .seg :is(span, label:hover span) {
   color: inherit;
 }
-:is(.field, .h-col) .seg input:checked + span {
-  background: var(--card);
-  color: var(--foreground);
+.field .seg input:checked + span {
+  background: var(--field-ink);
+  color: var(--field);
 }
 
-/* The colour field that opens every inner page */
-.page-field {
-  overflow: hidden;
-}
+/* The head of every inner page: open paper, the title, and a small dealt hand of faces. */
 .page-head {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px 48px;
-  min-height: 300px;
-  padding-block: clamp(48px, 6vw, 88px) clamp(36px, 4vw, 56px);
+  gap: 32px 64px;
+  padding-block: clamp(40px, 6vw, 96px) clamp(24px, 3vw, 48px);
 }
 .page-head h1 {
   margin: 0;
   max-width: 15ch;
   font-size: clamp(2.75rem, 5.8vw, 5rem);
   line-height: 0.96;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .page-head p {
   margin: 20px 0 0;
   max-width: 60ch;
-  color: var(--field-muted);
+  color: var(--muted-foreground);
   font-size: 18px;
   text-wrap: pretty;
+}
+.page-head.compact {
+  padding-block: clamp(28px, 4vw, 56px) 8px;
+}
+.page-head.compact h1 {
+  max-width: none;
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
 }
 .page-actions {
   display: flex;
@@ -631,33 +650,58 @@ kbd {
   gap: 8px;
   margin-top: 24px;
 }
-/* Three faces stand on the bottom edge of the field. */
+/* A hand of framed faces, fanned like the home page's cards and dealt in on load. */
 .page-faces {
   display: flex;
   flex: none;
-  align-self: flex-end;
-  margin-bottom: calc(-1 * clamp(36px, 4vw, 56px) - 34px);
+  margin: 0;
+  padding: 0 14px 0 0;
+  list-style: none;
 }
-.page-faces span {
-  width: clamp(110px, 13vw, 200px);
-  margin-left: -18px;
-}
-.page-faces span:nth-child(2) {
-  translate: 0 -22px;
+.page-faces li {
+  width: clamp(84px, 9vw, 136px);
+  aspect-ratio: 1;
+  margin-left: -14px;
+  overflow: hidden;
+  border-radius: 24%;
+  box-shadow: 0 14px 28px color-mix(in oklab, black 14%, transparent);
+  rotate: calc(var(--k) * 7deg);
+  translate: 0 var(--y);
 }
 .page-faces svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+}
+.compact .page-faces li {
+  width: clamp(64px, 6vw, 96px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-faces li {
+    animation: page-deal 0.8s var(--ease) calc(var(--i) * 80ms + 100ms) both;
+  }
+}
+@keyframes page-deal {
+  from {
+    opacity: 0;
+    rotate: 0deg;
+    translate: 0 28px;
+  }
 }
 @media (max-width: 860px) {
   .page-head {
     flex-direction: column;
     align-items: stretch;
-    min-height: 0;
   }
   .page-faces {
-    align-self: flex-end;
+    order: -1;
+    padding-left: 14px;
+  }
+  .page-faces li {
+    width: 72px;
+  }
+  .compact .page-faces {
+    display: none;
   }
 }
 
@@ -694,8 +738,10 @@ pre.code {
 .sp-code {
   margin: 0;
   padding: 18px 20px;
+  border: 1.5px solid var(--border);
   border-radius: var(--r-panel);
-  background: var(--soft) !important;
+  /* The card, not --soft: the light code theme keeps every token at 4.5:1 on it. */
+  background: var(--card) !important;
   overflow-x: auto;
   line-height: 1.65;
 }
@@ -710,7 +756,7 @@ pre.code {
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--card);
+  background: var(--muted);
   color: var(--foreground);
   font: 600 13px var(--sans);
   transition: scale 0.15s;
@@ -799,13 +845,10 @@ footer:not(.demo-foot) {
 .foot-mark {
   display: block;
   margin: 48px 0 -0.21em -0.04em;
-  color: oklch(0.87 0.1 var(--hue));
-  font: 800 min(30vw, 27.4rem) / 0.9 var(--display);
+  color: var(--muted);
+  font: 800 min(30vw, 27.4rem) / 0.9 var(--sans);
   letter-spacing: -0.06em;
   user-select: none;
-}
-:root[data-theme='dark'] .foot-mark {
-  color: oklch(0.33 0.085 var(--hue));
 }
 @media (max-width: 760px) {
   .foot-nav {
@@ -817,467 +860,10 @@ footer:not(.demo-foot) {
   }
 }
 
-/* Demos: real screens built from <opaline-avatar> and <opaline-avatar-group>. */
-.demos-band {
-  background: var(--soft);
-}
-.skin {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-  margin: 36px 0 20px;
-  padding: 0;
-  border: 0;
-}
-.skin label {
-  position: relative;
-}
-.skin label > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  background: var(--card);
-  font-size: 15px;
-  font-weight: 500;
-  transition: background 0.15s;
-}
-.skin label:has(i) > span {
-  padding-left: 9px;
-}
-.skin i {
-  display: block;
-  width: 28px;
-  height: 28px;
-}
-.skin svg {
-  display: block;
-}
-.skin label:hover > span {
-  background: var(--accent-soft);
-}
-.skin input:checked + span {
-  background: var(--primary);
-  color: var(--primary-foreground);
-}
-.skin input:focus-visible + span {
-  outline: 3px solid var(--ring);
-  outline-offset: 3px;
-}
-.demos {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 14px;
-}
-.demos > .span-4 {
-  grid-column: span 4;
-}
-.demos > .span-8 {
-  grid-column: span 8;
-}
-.demo {
-  --avatar-ring: var(--card);
-  display: grid;
-  align-content: start;
-  gap: 16px;
-  min-width: 0;
-  padding: 22px;
-  overflow: hidden;
-  font-size: 15px;
-}
-:root[data-theme='dark'] :is(.demo, .group-demo) {
+/* The chip in an avatar group stays readable on the dark theme. */
+:root[data-theme='dark'] .group-demo {
   --avatar-more-bg: #2c2d33;
   --avatar-more-fg: #e4e4e7;
-}
-.demo b {
-  font-weight: 600;
-}
-.demo .btn {
-  height: 38px;
-}
-.demo-foot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  align-self: end;
-  min-width: 0;
-  color: var(--muted-foreground);
-  font-size: 13px;
-}
-.demo-tag {
-  flex: none;
-  font-weight: 600;
-}
-.demo-foot code {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-}
-.profile-demo {
-  padding: 0 0 22px;
-}
-.profile-demo .demo-foot {
-  margin-inline: 22px;
-}
-.profile-cover {
-  height: 104px;
-  background: oklch(0.87 0.1 var(--hue));
-}
-:root[data-theme='dark'] .profile-cover {
-  background: oklch(0.33 0.085 var(--hue));
-}
-.profile-body {
-  display: grid;
-  gap: 12px;
-  margin-top: -62px;
-  padding: 0 22px;
-}
-.profile-avatar > span {
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: 0 0 0 5px var(--card);
-}
-.profile-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 12px;
-}
-:is(.profile-head, .post-head, .admin-head, .who) > div {
-  display: grid;
-  min-width: 0;
-  line-height: 1.35;
-}
-:is(.profile-head, .post-head, .admin-head, .who) .muted {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-}
-.profile-bio,
-.post p,
-.notes p {
-  margin: 0;
-}
-.profile-stats {
-  display: flex;
-  gap: 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  color: var(--muted-foreground);
-}
-.profile-stats b {
-  color: var(--foreground);
-}
-.post {
-  display: grid;
-  gap: 14px;
-}
-.post-head,
-.who,
-.post-likes {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.post-likes {
-  font-size: 14px;
-}
-.comments {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.comments li {
-  display: flex;
-  align-items: start;
-  gap: 10px;
-}
-.comments li > div {
-  padding: 9px 14px;
-  border-radius: 16px;
-  background: var(--soft);
-}
-.comments b {
-  display: block;
-}
-.admin-head,
-.list-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.admin-table td {
-  vertical-align: middle;
-}
-.admin-table :is(th, td):first-child {
-  padding-left: 0;
-}
-.status {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 500;
-  text-transform: capitalize;
-}
-.status.active {
-  background: color-mix(in oklab, #16a34a 16%, transparent);
-  color: color-mix(in oklab, #16a34a 62%, var(--foreground));
-}
-.status.invited {
-  background: color-mix(in oklab, #2563eb 14%, transparent);
-  color: color-mix(in oklab, #2563eb 70%, var(--foreground));
-}
-.status.suspended {
-  background: var(--muted);
-  color: var(--muted-foreground);
-}
-.status.done {
-  background: color-mix(in oklab, #16a34a 16%, transparent);
-  color: color-mix(in oklab, #16a34a 62%, var(--foreground));
-}
-.status.thinking {
-  background: color-mix(in oklab, #2563eb 14%, transparent);
-  color: color-mix(in oklab, #2563eb 70%, var(--foreground));
-}
-.status.working {
-  background: color-mix(in oklab, #d97706 16%, transparent);
-  color: color-mix(in oklab, #d97706 60%, var(--foreground));
-}
-/* Agents: a bot per row with what it is doing, then the teams it works for. */
-.agents {
-  display: grid;
-  gap: 4px;
-  margin: 0 -8px;
-  padding: 0;
-  list-style: none;
-}
-.agents li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border-radius: 14px;
-}
-.agents li > div {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  line-height: 1.35;
-}
-.agents .muted {
-  overflow: hidden;
-  font-size: 14px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.teams {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.team {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 12px 4px 4px;
-  border-radius: 999px;
-  background: var(--soft);
-  font-size: 14px;
-  font-weight: 500;
-}
-/* Meeting: a 3 by 2 call grid; the speaker gets a ring. */
-.call {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.call-tile {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 10;
-  border-radius: 16px;
-  background: var(--soft);
-}
-.call-tile.speaking {
-  box-shadow: inset 0 0 0 3px var(--primary);
-}
-.call-name {
-  position: absolute;
-  left: 8px;
-  bottom: 8px;
-  max-width: calc(100% - 16px);
-  overflow: hidden;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--card);
-  font-size: 12px;
-  font-weight: 500;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.call-bar {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-.call-bar span {
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--muted);
-  font-size: 13px;
-  font-weight: 500;
-}
-.call-bar .leave {
-  background: color-mix(in oklab, #dc2626 16%, transparent);
-  color: color-mix(in oklab, #dc2626 70%, var(--foreground));
-}
-/* The style picker, one labelled run per kind. */
-.skin-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.skin-kind {
-  padding: 0 4px 0 10px;
-  color: var(--muted-foreground);
-  font-size: 13px;
-  font-weight: 500;
-}
-.pill-count {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--foreground);
-  font-size: 13px;
-  font-weight: 600;
-}
-.inbox,
-.leaders {
-  display: grid;
-  gap: 4px;
-  margin: 0 -8px;
-  padding: 0;
-  list-style: none;
-}
-.inbox li {
-  display: flex;
-  gap: 10px;
-  padding: 8px;
-  border-radius: 14px;
-}
-.inbox li.unread {
-  background: var(--soft);
-}
-.inbox-text {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  line-height: 1.35;
-}
-.inbox-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.inbox-top .muted {
-  font-size: 12px;
-}
-.inbox li:not(.unread) .inbox-subject {
-  color: var(--muted-foreground);
-}
-.inbox-preview {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-}
-.leaders li {
-  display: grid;
-  grid-template-columns: 22px auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 7px 8px;
-  border-radius: 14px;
-}
-.leaders li.first {
-  background: var(--accent-soft);
-}
-.rank {
-  color: var(--muted-foreground);
-  font-weight: 600;
-  text-align: center;
-}
-.pts {
-  color: var(--muted-foreground);
-  font-variant-numeric: tabular-nums;
-}
-.leaders li.first :is(.rank, .pts) {
-  color: var(--foreground);
-}
-@media (max-width: 1080px) {
-  .demos > .span-4 {
-    grid-column: span 6;
-  }
-  .demos > .span-8 {
-    grid-column: 1 / -1;
-  }
-  .demos > .span-4:last-child {
-    grid-column: 1 / -1;
-  }
-  .demos > .profile-demo {
-    grid-column: span 6;
-  }
-  .demos > .span-4:nth-child(3) {
-    grid-column: 1 / -1;
-  }
-}
-@media (max-width: 680px) {
-  .hide-sm {
-    display: none;
-  }
-  .skin {
-    flex-wrap: nowrap;
-    margin-inline: calc(-1 * var(--pad));
-    padding: 4px var(--pad);
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .skin label,
-  .skin-group {
-    flex: none;
-  }
-  .skin-group {
-    flex-wrap: nowrap;
-  }
-  /* Five screens become one swipeable row; the next card peeks in to show there is more. */
-  .demos {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 88%;
-    margin-inline: calc(-1 * var(--pad));
-    padding-inline: var(--pad);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--pad);
-    scrollbar-width: none;
-  }
-  .demos > .demo.demo {
-    grid-column: auto;
-    scroll-snap-align: start;
-  }
 }
 
 /* Fingers need bigger targets than a mouse pointer. */
@@ -1286,11 +872,30 @@ footer:not(.demo-foot) {
   .tab,
   .seg span,
   .copy,
-  .btn {
+  .btn,
+  .pm-tabs button,
+  .menu-panel a {
     min-height: 44px;
   }
-  .foot-nav a {
+  .foot-nav a,
+  .brand,
+  .crumb a {
     display: inline-flex;
     align-items: center;
+    min-height: 44px;
   }
+  /* A hint for a key that touch screens do not have. */
+  kbd {
+    display: none;
+  }
+}
+::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+/* No orphan words at the end of a paragraph. */
+p,
+li,
+figcaption {
+  text-wrap: pretty;
 }

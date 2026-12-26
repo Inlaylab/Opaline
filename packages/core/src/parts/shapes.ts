@@ -31,15 +31,18 @@ export function curlRow(
 export const heartD = (x: number, y: number, s: number): string =>
   `M${x} ${y + s * 0.9}C${x - s * 1.7} ${y - s * 0.2} ${x - s * 0.9} ${y - s * 1.4} ${x} ${y - s * 0.45}C${x + s * 0.9} ${y - s * 1.4} ${x + s * 1.7} ${y - s * 0.2} ${x} ${y + s * 0.9}Z`
 
-/** A five-point star; `k` is the inner radius as a share of `r`. */
+/**
+ * A plump four-point sparkle, never a five-point star; `k` sets how full the sides are, as a share of
+ * `r`.
+ */
 export function starD(x: number, y: number, r: number, k = 0.45): string {
-  let d = ''
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5
-    const q = i % 2 ? r * k : r
-    d += (i ? 'L' : 'M') + (x + q * Math.cos(a)).toFixed(2) + ' ' + (y + q * Math.sin(a)).toFixed(2)
-  }
-  return d + 'Z'
+  const f = (v: number) => v.toFixed(2)
+  const c = r * k * 0.8
+  return (
+    `M${f(x)} ${f(y - r)}Q${f(x + c)} ${f(y - c)} ${f(x + r)} ${f(y)}` +
+    `Q${f(x + c)} ${f(y + c)} ${f(x)} ${f(y + r)}Q${f(x - c)} ${f(y + c)} ${f(x - r)} ${f(y)}` +
+    `Q${f(x - c)} ${f(y - c)} ${f(x)} ${f(y - r)}Z`
+  )
 }
 
 export const stop = (offset: number, color: string, opacity = 1): string =>

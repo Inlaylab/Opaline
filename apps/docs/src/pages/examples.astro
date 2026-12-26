@@ -1,0 +1,407 @@
+---
+import '../styles/pages.css'
+import '../styles/examples.css'
+import { createHash } from 'node:crypto'
+import { Code } from 'astro:components'
+import { createAvatar, PALETTE_NAMES } from '@inlaylab/opaline'
+import { STYLES } from '@inlaylab/opaline/all'
+import Base from '../layouts/Base.astro'
+import PageHead from '../components/PageHead.astro'
+import Wave from '../components/Wave.astro'
+import { SHIKI } from '../data/docs'
+import { inCrowd } from '../scripts/styles'
+
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+type Look = keyof typeof STYLES
+let n = 0
+/** Every face here is drawn at build time by the same core the components use. */
+const face = (look: Look, seed: string, size: number, opts: Record<string, unknown> = {}) =>
+  createAvatar(STYLES[look], { seed, size, instance: `x${n++}`, ...inCrowd(STYLES[look]), ...opts } as never).svg
+
+const COMMENTS = [
+  ['Grace Hopper', '2h', 'Shipped the fix. The flaky test was a timezone, as always.'],
+  ['Alan Turing', '1h', 'Confirmed on staging. Closing the ticket.'],
+  ['Katherine Johnson', '12m', 'Numbers check out on my side too.'],
+]
+const TEAM: [string, string, string][] = [
+  ['Ada Lovelace', 'Engineering', 'online'],
+  ['Kofi Mensah', 'Design', 'away'],
+  ['Hana Sato', 'Product', 'busy'],
+  ['Mateo Ruiz', 'Support', 'offline'],
+]
+const MEMBERS = ['ada@inlay.dev', 'grace@inlay.dev', 'linus@inlay.dev', 'katherine@inlay.dev', 'kofi@inlay.dev', 'hana@inlay.dev', 'mateo@inlay.dev']
+const CHAT: [string, boolean, string][] = [
+  ['Priya', false, 'Is the deploy still on for 4pm?'],
+  ['You', true, 'Yes. Migrations are done.'],
+  ['Priya', false, 'Great, I will tell the support team.'],
+]
+const AGENTS: [string, string, string][] = [
+  ['Triage bot', 'Labels new issues', 'online'],
+  ['Release bot', 'Writes the changelog', 'away'],
+  ['Docs bot', 'Checks broken links', 'online'],
+]
+const BOARD: [string, number][] = [
+  ['Zoë', 2410],
+  ['Olu', 2280],
+  ['Aiko', 2105],
+  ['Søren', 1990],
+]
+
+// One app, three surfaces: invented people, plain workplace talk.
+const APP_CHAT: [seed: string, name: string, time: string, text: string][] = [
+  ['ada@inlay.dev', 'Ada', '9:41', 'Pushed the new onboarding flow. Thoughts before standup?'],
+  ['kofi@inlay.dev', 'Kofi', '9:43', 'Step two reads much better. The skip link could be bigger.'],
+  ['hana@inlay.dev', 'Hana', '9:44', 'Agreed. Ship it after lunch?'],
+]
+const APP_THREAD: [seed: string, name: string, text: string, reply?: boolean][] = [
+  ['grace@inlay.dev', 'Grace', 'Can we move the changelog link above the fold?'],
+  ['mateo@inlay.dev', 'Mateo', 'Done in the latest preview.', true],
+  ['priya@inlay.dev', 'Priya', 'Looks right on mobile too.', true],
+]
+const APP_TEAM: [seed: string, name: string, role: string, status: string][] = [
+  ['linus@inlay.dev', 'Linus', 'Engineering', 'online'],
+  ['katherine@inlay.dev', 'Katherine', 'Research', 'away'],
+  ['aiko@inlay.dev', 'Aiko', 'Design', 'busy'],
+  ['soren@inlay.dev', 'Søren', 'Support', 'offline'],
+]
+// Shapelings changes the most from one palette to the next, and no other demo here draws it.
+const PRESET_STYLE = 'shapelings'
+const preset = (size: number, palette: string, instance: string) =>
+  createAvatar(STYLES[PRESET_STYLE], { seed: 'Ada', size, shape: 'square', palette, instance } as never).svg
+// The proof is computed at build time from the real core output, so the numbers can never drift.
+const proof = createAvatar(STYLES.gradient, { seed: 'ada' })
+const SHA = createHash('sha256').update(proof.svg).digest('hex').slice(0, 16)
+const BYTES = Buffer.byteLength(proof.svg).toLocaleString('en')
+
+// The pill nav: the app, each example by a short name, then palettes and the proof.
+const SHORT: Record<string, string> = { comments: 'Comments', team: 'Presence', group: 'Groups', chat: 'Chat', agents: 'Bots', board: 'Leaderboard', profile: 'Profile', initials: 'Initials' }
+
+const EXAMPLES = [
+  {
+    id: 'comments',
+    title: 'Comment thread',
+    text: 'Seed with the author’s user id, so a person keeps the same face everywhere they post.',
+    code: `import { Avatar } from '@inlaylab/opaline-react'
+import { folk } from '@inlaylab/opaline/folk'
+
+{comments.map((c) => (
+  <article key={c.id} className="comment">
+    <Avatar seed={c.author.id} look={folk} size={40} alt={c.author.name} />
+    <div><b>{c.author.name}</b><p>{c.body}</p></div>
+  </article>
+))}`,
+  },
+  {
+    id: 'team',
+    title: 'Team list with presence',
+    text: 'Pass status and the avatar draws the dot, with a shape per status and a label screen readers hear.',
+    code: `import { Avatar } from '@inlaylab/opaline-react'
+import { moji } from '@inlaylab/opaline/moji'
+
+<Avatar seed={user.id} look={moji} size={48} status={user.status} alt={user.name} />`,
+  },
+  {
+    id: 'group',
+    title: 'Project members',
+    text: 'AvatarGroup overlaps the faces and folds the rest into a +N chip.',
+    code: `import { AvatarGroup } from '@inlaylab/opaline-react'
+import { plush } from '@inlaylab/opaline/plush'
+
+<AvatarGroup look={plush} members={project.memberIds} max={4} size={48} alt="Project members" />`,
+  },
+  {
+    id: 'chat',
+    title: 'Chat',
+    text: 'Small sizes stay readable: every style is drawn to hold up at 32px.',
+    code: `import { Avatar } from '@inlaylab/opaline-react'
+import { critters } from '@inlaylab/opaline/critters'
+
+<Avatar seed={message.sender.id} look={critters} size={32} />`,
+  },
+  {
+    id: 'agents',
+    title: 'Bots and agents',
+    text: 'Give automated accounts a style of their own, so people can tell them apart from humans at a glance.',
+    code: `import { Avatar } from '@inlaylab/opaline-react'
+import { automata } from '@inlaylab/opaline/automata'
+
+<Avatar seed={agent.id} look={automata} size={44} status={agent.running ? 'online' : 'away'} />`,
+  },
+  {
+    id: 'board',
+    title: 'Leaderboard',
+    text: 'A simple shape with a face reads at a glance in a ranked list, without a full portrait.',
+    code: `import { Avatar } from '@inlaylab/opaline-react'
+import { gradient } from '@inlaylab/opaline/gradient'
+
+<Avatar seed={player.id} look={gradient} size={40} shape="circle" />`,
+  },
+  {
+    id: 'profile',
+    title: 'Profile card',
+    text: 'One large avatar and a colour preset that matches your brand.',
+    code: `import { Avatar } from '@inlaylab/opaline-react'
+import { clay } from '@inlaylab/opaline/clay'
+
+<Avatar seed={user.id} look={clay} size={120} palette="pastel" alt={user.name} />`,
+  },
+  {
+    id: 'initials',
+    title: 'Initials for a business account',
+    text: 'Initials draws letters that pass WCAG AA contrast on every palette.',
+    code: `import { Avatar } from '@inlaylab/opaline-react'
+import { initials } from '@inlaylab/opaline/initials'
+
+<Avatar seed={org.name} look={initials} size={56} shape="squircle" />`,
+  },
+]
+const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): [string, string] => [ex.id, SHORT[ex.id]!]), ['palettes', 'Palettes'], ['proof', 'Checksum']]
+---
+
+<Base page="examples" title="Examples: avatars in real UI | Opaline" description="Opaline avatars in chat, comment threads, team lists with presence, groups, leaderboards and profiles, plus palettes and a checksum proof, each with code.">
+  <PageHead title="Examples" faces={[['moji', 'Priya'], ['plush', 'Mateo'], ['automata', 'Aiko']]}>
+    Opaline in the places avatars usually go. Each example is drawn by the library and comes with the React code. The other frameworks take the same props.
+  </PageHead>
+
+  <div class="wrap">
+    <nav class="ex-nav" id="ex-nav" aria-label="Examples">
+      {NAV.map(([id, label], i) => <a href={`#${id}`} aria-current={i === 0 ? 'true' : undefined}>{label}</a>)}
+    </nav>
+  </div>
+
+  <Wave tone="butter" />
+  <section class="ex-band ex-app" id="in-app" aria-labelledby="in-app-title">
+    <div class="wrap">
+      <div class="ex-head">
+        <h2 class="big" id="in-app-title">One person, one face, in chat, comments and team lists.</h2>
+        <p>Pick one style for the whole app and seed it with the user id. Every person keeps their face everywhere it shows.</p>
+      </div>
+      <div class="ex-app-grid">
+        <figure class="ex-surface">
+          <h3>#launch <small>3 people</small></h3>
+          <ul>
+            {APP_CHAT.map(([seed, name, time, text]) => (
+              <li class="ex-srow">
+                <span class="ex-av" style="--s:40px" set:html={face('moji', seed, 40, { shape: 'circle' })} />
+                <span><b>{name}</b> <time>{time}</time><p>{text}</p></span>
+              </li>
+            ))}
+          </ul>
+        </figure>
+        <figure class="ex-surface">
+          <h3>Comments <small>Release notes</small></h3>
+          <ul>
+            {APP_THREAD.map(([seed, name, text, reply]) => (
+              <li class:list={['ex-srow', reply && 'ex-reply']}>
+                <span class="ex-av" style="--s:40px" set:html={face('folk', seed, 40, { shape: 'circle' })} />
+                <span><b>{name}</b><p>{text}</p></span>
+              </li>
+            ))}
+          </ul>
+        </figure>
+        <figure class="ex-surface">
+          <h3>Team <small>{APP_TEAM.length} members</small></h3>
+          <ul>
+            {APP_TEAM.map(([seed, name, role, status]) => (
+              <li class="ex-srow ex-member">
+                <span class="ex-av" style="--s:40px" set:html={face('chibi', seed, 40, { status })} />
+                <span><b>{name}</b><small>{role}</small></span>
+              </li>
+            ))}
+          </ul>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <Wave tone="butter" flip />
+
+  <section class="page-body ex-body" aria-label="Examples with code">
+    <div class="wrap ex-grid">
+      {EXAMPLES.map((ex) => (
+        <article class="ex" id={ex.id} aria-labelledby={`${ex.id}-title`}>
+          <div class="ex-demo">
+            {ex.id === 'comments' && (
+              <div class="ex-comments">
+                {COMMENTS.map(([who, when, body]) => (
+                  <div class="ex-comment">
+                    <span class="ex-av" style="--s:40px" set:html={face('folk', who, 40, { shape: 'circle' })} />
+                    <div><b>{who}</b> <small>{when}</small><p>{body}</p></div>
+                  </div>
+                ))}
+              </div>
+            )}
+            {ex.id === 'team' && (
+              <ul class="ex-list">
+                {TEAM.map(([who, role, status]) => (
+                  <li>
+                    <span class="ex-av" style="--s:48px" set:html={face('moji', who, 48, { status })} />
+                    <div><b>{who}</b><small>{role}</small></div>
+                    <small class="ex-tag">{status}</small>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {ex.id === 'group' && (
+              <div class="ex-groups">
+                <div class="ex-row">
+                  <div class="ex-stack" role="img" aria-label="Project members: 7">
+                    {MEMBERS.slice(0, 4).map((m) => <span class="ex-av" style="--s:48px" set:html={face('plush', m, 48)} />)}
+                    <span class="ex-more">+{MEMBERS.length - 4}</span>
+                  </div>
+                  <span>Website redesign</span>
+                </div>
+                <div class="ex-row">
+                  <div class="ex-stack" role="img" aria-label="Project members: 3">
+                    {MEMBERS.slice(4).map((m) => <span class="ex-av" style="--s:48px" set:html={face('plush', m, 48)} />)}
+                  </div>
+                  <span>Billing</span>
+                </div>
+              </div>
+            )}
+            {ex.id === 'chat' && (
+              <div class="ex-chat">
+                {CHAT.map(([who, mine, text]) => (
+                  <div class:list={['ex-msg', { mine }]}>
+                    <span class="ex-av" style="--s:32px" set:html={face('critters', mine ? 'Ada' : who, 32)} />
+                    <p>{text}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {ex.id === 'agents' && (
+              <ul class="ex-list">
+                {AGENTS.map(([who, job, status]) => (
+                  <li>
+                    <span class="ex-av" style="--s:44px" set:html={face('automata', who, 44, { status })} />
+                    <div><b>{who}</b><small>{job}</small></div>
+                    <small class="ex-tag">Bot</small>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {ex.id === 'board' && (
+              <ol class="ex-list ex-board">
+                {BOARD.map(([who, score], i) => (
+                  <li>
+                    <span class="ex-rank">{i + 1}</span>
+                    <span class="ex-av" style="--s:40px" set:html={face('gradient', who, 40, { shape: 'circle' })} />
+                    <div><b>{who}</b></div>
+                    <span class="ex-score">{score.toLocaleString('en')}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+            {ex.id === 'profile' && (
+              <div class="ex-profile">
+                <span class="ex-av" style="--s:120px" set:html={face('clay', 'Radia Perlman', 120, { palette: 'pastel' })} />
+                <b>Radia Perlman</b>
+                <small>Network engineer, Bay Area</small>
+                <span class="btn sm">Follow</span>
+              </div>
+            )}
+            {ex.id === 'initials' && (
+              <ul class="ex-list">
+                {['Northwind Traders', 'Acme Studio', 'Lumen Labs'].map((org) => (
+                  <li>
+                    <span class="ex-av" style="--s:56px" set:html={face('initials', org, 56, { shape: 'squircle' })} />
+                    <div><b>{org}</b><small>Business account</small></div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <div class="ex-copy">
+            <h2 id={`${ex.id}-title`}>{ex.title}</h2>
+            <p>{ex.text}</p>
+            <div class="codeblock"><Code lang="tsx" {...SHIKI} code={ex.code} /><button class="copy" type="button" data-copy={ex.code}>Copy</button></div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <Wave tone="mint" />
+  <section class="ex-band ex-palettes" id="palettes" aria-labelledby="presets-title">
+    <div class="wrap ex-presets-demo">
+      <span class="ex-preset-big" id="preset-big" set:html={preset(340, PALETTE_NAMES[0]!, 'pbig')} />
+      <div class="ex-presets-copy">
+        <h2 class="big" id="presets-title">{PALETTE_NAMES.length} palettes. Ada stays Ada.</h2>
+        <p>Set <code>palette</code> and a style takes a new set of colours while the person stays the same. Pick one to try it.</p>
+        <fieldset class="ex-presets" id="presets">
+          <legend class="sr-only">Palette</legend>
+          {PALETTE_NAMES.map((p, i) => (
+            <label>
+              <input type="radio" name="preset" value={p} checked={i === 0} autocomplete="off" />
+              <span class="ex-swatch" aria-hidden="true" set:html={preset(72, p, `p${p}`)} />
+              <code>{p}</code>
+            </label>
+          ))}
+        </fieldset>
+      </div>
+    </div>
+  </section>
+  <Wave tone="mint" flip />
+
+  <section class="ex-proof" id="proof" aria-labelledby="proof-title">
+    <div class="wrap ex-proof-in">
+      <div class="ex-proof-copy">
+        <h2 class="big" id="proof-title">Rendered twice, one checksum.</h2>
+        <p>The server and the browser write the same bytes for “ada”, so hydration has nothing to fix. Within 2.x the checksum never changes, and a test in CI holds us to it.</p>
+      </div>
+      <div class="proof-panes">
+        <div>
+          <span set:html={createAvatar(STYLES.gradient, { seed: 'ada', size: 96, instance: 's' }).svg}></span>
+          <b>Server, at build time</b>
+          <code>sha256 {SHA}<br />{BYTES} bytes</code>
+        </div>
+        <div>
+          <span id="proof-face"></span>
+          <b>Browser, as you read this</b>
+          <code id="proof-sum">sha256 {SHA}<br />{BYTES} bytes</code>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap ex-more-links">
+    <a class="btn primary lg" href={`${BASE}playground/`}>Open the playground</a>
+    <a class="btn lg" href={`${BASE}docs/`}>Read the docs</a>
+  </div>
+
+  <script>
+    import { createAvatar } from '@inlaylab/opaline'
+    import { gradient } from '@inlaylab/opaline/gradient'
+    import { shapelings } from '@inlaylab/opaline/shapelings'
+    import { swap } from '../scripts/styles'
+
+    const $ = (id: string) => document.getElementById(id)!
+    // A palette swatch recolours the big face; Ada stays Ada.
+    $('presets').addEventListener('change', (e) => {
+      const palette = (e.target as HTMLInputElement).value
+      swap($('preset-big'), createAvatar(shapelings, { seed: 'Ada', size: 340, shape: 'square', palette, instance: 'pbig' } as never).svg)
+    })
+
+    // The browser half of the proof: draw "ada" here and hash it, so the numbers are measured live.
+    const ada = createAvatar(gradient, { seed: 'ada' }).svg
+    $('proof-face').innerHTML = createAvatar(gradient, { seed: 'ada', size: 96, instance: 'b' }).svg
+    crypto.subtle
+      .digest('SHA-256', new TextEncoder().encode(ada))
+      .then((buf) => {
+        const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 16)
+        const sum = $('proof-sum')
+        sum.innerHTML = `sha256 ${hex}<br>${new TextEncoder().encode(ada).length.toLocaleString('en')} bytes`
+        sum.dataset.measured = 'true'
+      })
+      .catch(() => {})
+
+    // The pill nav marks the section the address points at.
+    const links = [...$('ex-nav').querySelectorAll('a')]
+    const here = () => {
+      const hash = location.hash || links[0]!.getAttribute('href')
+      if (!links.some((a) => a.getAttribute('href') === hash)) return
+      for (const a of links) a.getAttribute('href') === hash ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')
+    }
+    addEventListener('hashchange', here)
+    here()
+  </script>
+</Base>

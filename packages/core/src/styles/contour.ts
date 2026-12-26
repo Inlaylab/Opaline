@@ -2,12 +2,18 @@ import type { Rendered, Style } from '../create.ts'
 import { contours } from '../parts/contour.ts'
 import { line, path } from '../parts/draw.ts'
 import { known } from '../parts/known.ts'
-import { PALETTES, pickBase, type PaletteName } from '../parts/palette.ts'
+import {
+  PALETTES,
+  pickBase,
+  PALETTE_NAMES,
+  type NativePalette,
+  type PaletteName,
+} from '../parts/palette.ts'
 import { tiled } from '../parts/persona.ts'
 import { SHAPES, type Shape } from '../parts/tile.ts'
 import { lch } from './paint.ts'
 
-export type Terrain = 'layers' | 'island' | 'lakes' | 'thermal'
+export type Terrain = 'layers' | 'island' | 'lakes' | 'thermal' | 'lines' | 'dunes' | 'night'
 export type ContourOptions = {
   /** How the land is drawn. Unset: drawn from the seed. */
   terrain?: Terrain
@@ -20,6 +26,9 @@ export const TERRAINS: Record<Terrain, true> = {
   island: true,
   lakes: true,
   thermal: true,
+  lines: true,
+  dunes: true,
+  night: true,
 }
 const NAMES = Object.keys(TERRAINS) as Terrain[]
 const GRID = 20
@@ -53,6 +62,8 @@ function smooth(line: number[]): string {
 export const contour: Style<ContourOptions> = {
   name: 'contour',
   defaults: { palette: 'vivid', shape: 'square' },
+  options: { terrain: NAMES, palette: PALETTE_NAMES, shape: Object.keys(SHAPES) },
+  native: Object.keys(PALETTES) as NativePalette[],
   render(ctx, opts): Rendered {
     const { rng, id } = ctx
     const palette = known(PALETTES, opts.palette) ?? 'vivid'
@@ -75,19 +86,32 @@ export const contour: Style<ContourOptions> = {
     const terrain = known(TERRAINS, opts.terrain) ?? drawn
     const isle = terrain === 'island' || terrain === 'layers'
     // Filled land runs to a cool top: red layers look medical.
-    const h2 = isle ? h + (((((cool - h) % 360) + 540) % 360) - 180) : h + turn
+    // `warm` and `cool` keep to their own side of the wheel, whatever the seed turns to.
+    const temper = palette === 'warm' || palette === 'cool'
+    const h2 =
+      isle && palette !== 'warm'
+        ? h + (((((cool - h) % 360) + 540) % 360) - 180)
+        : isle
+          ? 60
+          : h + (temper ? turn * 0.35 : turn)
+    const sea = palette === 'cool' ? 215 : h2 + 150
     // Chroma follows the palette; 0.16 is vivid's.
     const k = PALETTES[palette].c / 0.16
     const col = (l: number, c: number, hue: number) => lch(l, c * k, hue)
 
     const N = GRID + 1
     const field = new Float64Array(N * N)
+    // Filled bands need closed contours, or open ones get shut by a straight chord: the grid
+    // reaches one cell past the frame, and that rim is set to the lowest height.
+    const closed = terrain === 'dunes' || terrain === 'thermal'
+    const span = closed ? GRID - 2 : GRID
+    const from = closed ? 1 : 0
     let min = Infinity
     let max = -Infinity
     for (let j = 0; j < N; j++)
       for (let i = 0; i < N; i++) {
-        const x0 = i / GRID
-        const y0 = j / GRID
+        const x0 = (i - from) / span
+        const y0 = (j - from) / span
         const x = x0 + 0.09 * Math.sin(y0 * freq * 1.7 + wx)
         const y = y0 + 0.09 * Math.sin(x0 * freq * 1.5 + wy)
         let v =
@@ -102,14 +126,21 @@ export const contour: Style<ContourOptions> = {
         if (v > max) max = v
       }
 
+    if (closed)
+      for (let j = 0; j < N; j++)
+        for (let i = 0; i < N; i++) if (!i || !j || i === GRID || j === GRID) field[j * N + i] = min
+
     const count = isle ? 7 : 9
     const lo = isle ? 0.02 : min + (max - min) * 0.06
     const hi = max - (max - min) * 0.05
     const ground = {
       layers: col(0.96, 0.025, h),
-      island: col(0.86, 0.06, h2 + 150),
+      island: col(0.86, 0.06, sea),
       lakes: col(0.74, 0.09, cool),
-      thermal: col(0.84, 0.12, h - 30),
+      thermal: col(0.84, 0.12, temper ? h - 40 : h - 30),
+      lines: col(0.97, 0.018, h),
+      dunes: col(0.93, 0.045, 85),
+      night: col(0.22, 0.05, temper ? h : h + 200),
     }[terrain]
     let out = ''
     let levels = 0
@@ -133,13 +164,32 @@ export const contour: Style<ContourOptions> = {
         // Every band its own hue, kept light so no band reads as blood red.
         out += path(
           d,
-          col(0.82 - 0.14 * t, 0.14, h + 260 * t),
+          col(0.82 - 0.14 * t, 0.14, temper ? h - 40 + 80 * t : h + 260 * t),
           'fill-rule="evenodd" stroke="#fff" stroke-width=".7" stroke-opacity=".8"',
         )
+      else if (terrain === 'lines')
+        // A survey map: thin lines, every fourth one heavier.
+        out += line(d, col(0.42, 0.1, hue), i % 4 === 0 ? 1.5 : 0.8)
+      else if (terrain === 'dunes')
+        // Sand ridges: a cast shadow, then pale sand deepening to amber, each crest lit.
+        out +=
+          path(
+            d,
+            col(0.4, 0.08, 45),
+            'fill-rule="evenodd" opacity=".2" transform="translate(1.2 1.6)"',
+          ) +
+          path(
+            d,
+            col(0.88 - 0.34 * t, 0.07 + 0.08 * t, 82 - 36 * t),
+            `fill-rule="evenodd" stroke="${col(0.97, 0.03, 85)}" stroke-width=".6" stroke-opacity=".75"`,
+          )
+      else if (terrain === 'night')
+        // Glowing lines on a dark ground.
+        out += line(d, col(0.72 + 0.18 * t, 0.15, temper ? hue : hue + 60 * t), 1.1)
       else {
         // Island and lakes: water under the shore level (ripples on lakes), a beach on it, land above.
         const s = isle ? 0 : 3
-        const shore = col(0.93, 0.04, isle ? h2 + 150 : cool)
+        const shore = col(0.93, 0.04, isle ? sea : cool)
         if (i < s) out += line(d, '#fff', 0.8, 'opacity=".55"')
         else {
           if (i === s)
@@ -157,6 +207,9 @@ export const contour: Style<ContourOptions> = {
       }
     }
 
+    // The rim cells sit outside the frame: scale the grid's inner span back to 0 to 100.
+    // x' = (x - 5) × 20/18 for a 20-cell grid.
+    if (closed) out = `<g transform="matrix(1.111 0 0 1.111 -5.556 -5.556)">${out}</g>`
     const shape = known(SHAPES, opts.shape) ?? 'square'
     const defs: string[] = []
     const body = tiled(

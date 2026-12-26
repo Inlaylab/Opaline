@@ -11,7 +11,14 @@ import {
 } from '../parts/cast.ts'
 import { circle, ellipse, line, path, tidy } from '../parts/draw.ts'
 import { known } from '../parts/known.ts'
-import { PALETTES, pickBase, type PaletteName } from '../parts/palette.ts'
+import { SHAPE_NAMES } from '../parts/kit.ts'
+import {
+  PALETTES,
+  PRESETS,
+  pickBase,
+  type NativePalette,
+  type PaletteName,
+} from '../parts/palette.ts'
 import { tiled, type PersonaShape } from '../parts/persona.ts'
 import { SHAPES } from '../parts/tile.ts'
 import { lch } from './paint.ts'
@@ -29,6 +36,12 @@ export type IsoBody =
   | 'house'
   | 'gift'
   | 'robot'
+  | 'mushroom'
+  | 'tower'
+  | 'cart'
+  | 'step'
+  | 'fridge'
+  | 'wide'
 export type IsoTopper =
   | 'none'
   | 'block'
@@ -44,6 +57,13 @@ export type IsoTopper =
   | 'candle'
   | 'propeller'
   | 'bird'
+  | 'tophat'
+  | 'cactus'
+  | 'cherry'
+  | 'nest'
+  | 'pinwheel'
+  | 'shroom'
+  | 'donut'
 export type IsoProp =
   | 'none'
   | 'ball'
@@ -56,8 +76,27 @@ export type IsoProp =
   | 'gamepad'
   | 'star'
   | 'icecream'
+  | 'duck'
+  | 'clock'
+  | 'radio'
+  | 'lamp'
+  | 'cake'
+  | 'kite'
 export type IsoPattern =
-  'none' | 'stripes' | 'dots' | 'check' | 'heart' | 'star' | 'window' | 'zigzag' | 'pocket'
+  | 'none'
+  | 'stripes'
+  | 'dots'
+  | 'check'
+  | 'heart'
+  | 'star'
+  | 'window'
+  | 'zigzag'
+  | 'pocket'
+  | 'waves'
+  | 'bolt'
+  | 'daisy'
+  | 'rings'
+  | 'vents'
 export type IsometricOptions = {
   body?: IsoBody
   /** What sits on top. */
@@ -84,6 +123,12 @@ type Body = {
   scr?: 1
   roof?: 1
   rib?: 1
+  /** Wheels on both walls. */
+  wh?: 1
+  /** A door seam and handle below the face. */
+  door?: 1
+  /** Which box takes the left-wall pattern, when it is not the last main-colour one. */
+  p?: number
 }
 const BODIES: Record<IsoBody, Body> = {
   cube: {
@@ -179,6 +224,54 @@ const BODIES: Record<IsoBody, Body> = {
     t: [1.5, 1.5, 3.15],
     scr: 1,
   },
+  mushroom: {
+    b: [
+      [0.85, 0.85, 0, 1.3, 1.3, 1.5, 1],
+      [-0.3, -0.3, 1.5, 3.6, 3.6, 1.5, 0],
+    ],
+    f: [3.3, 3.3, 3.6, 1.5, 1.5],
+    t: [1.5, 1.5, 3],
+  },
+  tower: {
+    b: [
+      [0.35, 0.35, 0, 2.3, 2.3, 3.3, 0],
+      [0.35, 0.35, 3.3, 0.6, 0.6, 0.45, 0],
+      [2.05, 0.35, 3.3, 0.6, 0.6, 0.45, 0],
+      [0.35, 2.05, 3.3, 0.6, 0.6, 0.45, 0],
+      [2.05, 2.05, 3.3, 0.6, 0.6, 0.45, 0],
+    ],
+    f: [2.65, 2.65, 2.3, 1, 2.3],
+    t: [1.5, 1.5, 3.3],
+    p: 0,
+  },
+  cart: {
+    b: [[0, 0, 0.45, 3, 3, 2.5, 0]],
+    f: [3, 3, 3, 0.9, 2.05],
+    t: [1.5, 1.5, 2.95],
+    wh: 1,
+  },
+  step: {
+    b: [
+      [0, 0, 0, 3, 3, 1.2, 1],
+      [0, 0, 1.2, 1.9, 3, 2, 0],
+    ],
+    f: [1.9, 3, 3, 1.2, 2],
+    t: [0.95, 1.5, 3.2],
+  },
+  fridge: {
+    b: [[0.3, 0.2, 0, 2.4, 2.6, 4, 0]],
+    f: [2.7, 2.8, 2.6, 2.1, 1.9],
+    t: [1.5, 1.5, 4],
+    door: 1,
+  },
+  wide: {
+    b: [
+      [0, -0.6, 0, 2.4, 3.9, 0.5, 1],
+      [0, -0.6, 0.5, 2.4, 3.9, 1.6, 0],
+    ],
+    f: [2.4, 3.3, 3.9, 0.5, 1.6],
+    t: [1.2, 1.35, 2.1],
+  },
 }
 
 const names = <K extends string>(keys: readonly K[]) =>
@@ -201,6 +294,13 @@ const TOPPERS: IsoTopper[] = [
   'candle',
   'propeller',
   'bird',
+  'tophat',
+  'cactus',
+  'cherry',
+  'nest',
+  'pinwheel',
+  'shroom',
+  'donut',
 ]
 const PROPS: IsoProp[] = [
   'none',
@@ -215,6 +315,12 @@ const PROPS: IsoProp[] = [
   'gamepad',
   'star',
   'icecream',
+  'duck',
+  'clock',
+  'radio',
+  'lamp',
+  'cake',
+  'kite',
 ]
 const PATTERNS: IsoPattern[] = [
   'none',
@@ -226,13 +332,18 @@ const PATTERNS: IsoPattern[] = [
   'window',
   'zigzag',
   'pocket',
+  'waves',
+  'bolt',
+  'daisy',
+  'rings',
+  'vents',
 ]
 export const ISO_BODIES: Record<IsoBody, true> = names(BODY_NAMES)
 export const ISO_TOPPERS: Record<IsoTopper, true> = names(TOPPERS)
 export const ISO_PROPS: Record<IsoProp, true> = names(PROPS)
 export const ISO_PATTERNS: Record<IsoPattern, true> = names(PATTERNS)
-const NO_FEET: IsoBody[] = ['tv', 'arch', 'robot']
-const NO_ARMS: IsoBody[] = ['sofa', 'tv']
+const NO_FEET: IsoBody[] = ['tv', 'arch', 'robot', 'mushroom', 'cart', 'step']
+const NO_ARMS: IsoBody[] = ['sofa', 'tv', 'mushroom']
 /** Pixels per block unit. */
 const U = 11.4
 const r1 = (v: number) => Math.round(v * 10) / 10
@@ -242,6 +353,16 @@ const r2 = (v: number) => Math.round(v * 100) / 100
 export const isometric: Style<IsometricOptions> = {
   name: 'isometric',
   defaults: { palette: 'vivid', shape: 'square' },
+  options: {
+    body: BODY_NAMES,
+    topper: Object.keys(ISO_TOPPERS),
+    prop: Object.keys(ISO_PROPS),
+    pattern: Object.keys(ISO_PATTERNS),
+    expression: Object.keys(CAST),
+    palette: PRESETS.characters,
+    shape: SHAPE_NAMES,
+  },
+  native: Object.keys(PALETTES) as NativePalette[],
   render(ctx, opts): Rendered {
     const { rng, id } = ctx
     const palette = known(PALETTES, opts.palette) ?? 'vivid'
@@ -258,8 +379,23 @@ export const isometric: Style<IsometricOptions> = {
     const turn2 = g.pick([110, -90, 210])
     const expression = pickCast(g.fork('expr'), opts.expression)
     const body = known(BODIES, opts.body) ?? bodyDrawn
-    const topper = known(ISO_TOPPERS, opts.topper) ?? topperDrawn
-    const prop = known(ISO_PROPS, opts.prop) ?? propDrawn
+    const askT = known(ISO_TOPPERS, opts.topper)
+    const askP = known(ISO_PROPS, opts.prop)
+    // At most one prop beside the face, so it never competes: the seed's pair is settled by a coin
+    // first, so asking for one (even `none`) keeps the other's seeded pick; an asked one wins.
+    let topper = topperDrawn
+    let prop = propDrawn
+    const keepTop = rng.fork('iso-one').next() < 0.25
+    if (topper !== 'none' && prop !== 'none') {
+      if (keepTop) prop = 'none'
+      else topper = 'none'
+    }
+    topper = askT ?? topper
+    prop = askP ?? prop
+    if (topper !== 'none' && prop !== 'none' && !(askT && askP)) {
+      if (askT) prop = 'none'
+      else topper = 'none'
+    }
     const pattern = known(ISO_PATTERNS, opts.pattern) ?? patternDrawn
     const feet = feetRoll < 0.4 && !NO_FEET.includes(body)
     const arms = armsRoll < 0.3 && !NO_ARMS.includes(body)
@@ -313,7 +449,7 @@ export const isometric: Style<IsometricOptions> = {
         poly([P(-0.25, 3.2, 2), P(1.5, 3.2, 3.35), P(1.5, 3.2, 3.1), P(0, 3.2, 1.95)], cs[1][1])
     const [fx, fy, fl, fz, fh] = B.f
     // left wall decoration: x along the wall, y straight down
-    const [lx, ly, lz, lw, ld, lh] = B.b.filter((c) => c[6] === 0).at(-1)!,
+    const [lx, ly, lz, lw, ld, lh] = B.b[B.p ?? B.b.map((c) => c[6]).lastIndexOf(0)]!,
       LW = lw * U,
       LH = lh * U,
       dk = cs[1][1],
@@ -356,19 +492,53 @@ export const isometric: Style<IsometricOptions> = {
         `M${(LW * 0.28).toFixed(1)} ${(LH * 0.4).toFixed(1)}h${(LW * 0.44).toFixed(1)}v${(LH * 0.26).toFixed(1)}q0 4 -4 4h-${(LW * 0.44 - 8).toFixed(1)}q-4 0 -4 -4Z`,
         dk,
       ),
+      waves: [0.36, 0.64]
+        .map((v) =>
+          line(`M0 ${LH * v}q${LW / 12} -3.2 ${LW / 6} 0` + `t${LW / 6} 0`.repeat(5), dk, 2),
+        )
+        .join(''),
+      bolt: path(
+        `M${LW * 0.56} ${LH * 0.14}L${LW * 0.34} ${LH * 0.56}H${LW * 0.5}L${LW * 0.42} ${LH * 0.88}L${LW * 0.68} ${LH * 0.42}H${LW * 0.52}Z`,
+        dk,
+      ),
+      daisy:
+        [0, 60, 120, 180, 240, 300]
+          .map(
+            (a) =>
+              `<ellipse cx="${LW / 2}" cy="${LH / 2 - 4.2}" rx="2.1" ry="3.4" fill="${dk}" transform="rotate(${a} ${LW / 2} ${LH / 2})"/>`,
+          )
+          .join('') + circle(LW / 2, LH / 2, 2.2, col(0.86, 0.15, 85)),
+      rings:
+        circle(LW / 2, LH / 2, 6.6, 'none', `stroke="${dk}" stroke-width="2"`) +
+        circle(LW / 2, LH / 2, 2.6, dk),
+      vents: [0.3, 0.5, 0.7]
+        .map(
+          (a) =>
+            `<rect x="${LW * a - 1.3}" y="${LH * 0.24}" width="2.6" height="${LH * 0.52}" rx="1.3" fill="${dk}"/>`,
+        )
+        .join(''),
     }
     b += `<g transform="matrix(.866 .5 0 1 ${P(lx, Ld, lz + lh)})">${PATTERN[pattern]}</g>`
     if (B.rib)
       b += poly([P(1.2, 3.12, 2.8), P(1.8, 3.12, 2.8), P(1.8, 3.12, 0), P(1.2, 3.12, 0)], cs[1][1])
+    if (B.wh) {
+      const w = (x: number) => circle(x, 0, 4.6, ink) + circle(x, 0, 1.8, cs[1][0])
+      const ws = w(0.75 * U) + w(2.25 * U)
+      b +=
+        `<g transform="matrix(.866 .5 0 1 ${P(0, 3, 0.45)})">${ws}</g>` +
+        `<g transform="matrix(.866 -.5 0 1 ${P(3, 3, 0.45)})">${ws}</g>`
+    }
+    if (B.door)
+      b += `<g transform="matrix(.866 -.5 0 1 ${P(fx, fy, fz)})"><rect x="0" y="-.6" width="${fl * U}" height="1.2" fill="${cs[0][1]}"/><rect x="${fl * U - 5.4}" y="3.4" width="2" height="9" rx="1" fill="${cs[0][1]}"/></g>`
     if (arms) b += box(1.1, Ld, fz + 0.5, 0.6, 0.5, 0.5, cs[1])
     if (feet)
       b +=
         box(fx, fy - fl * 0.36, 0, 0.5, 0.6, 0.32, cs[2]) +
         box(fx, fy - fl * 0.86, 0, 0.5, 0.6, 0.32, cs[2])
-    // face plane: 40 wide, 26 tall, scaled to the wall
-    const s = Math.min((fl * U) / 40, (fh * U) / 25),
-      oxx = (fl * U - 40 * s) / 2,
-      oyy = (fh * U - 26 * s) / 2 + 0.4
+    // face plane: the drawing spans x 4..36, y 0..25; fit 32 by 22 to the wall, a bigger face
+    const s = Math.min((fl * U) / 32, (fh * U) / 22),
+      oxx = (fl * U) / 2 - 20 * s,
+      oyy = (fh * U) / 2 - 12.6 * s + 0.4
     const scr = B.scr
       ? `<rect x="${(fl * U * 0.07).toFixed(1)}" y="${(fh * U * 0.1).toFixed(1)}" width="${(fl * U * 0.86).toFixed(1)}" height="${(fh * U * 0.8).toFixed(1)}" rx="3" fill="${col(0.95, 0.035, h)}"/>`
       : ''
@@ -410,12 +580,11 @@ export const isometric: Style<IsometricOptions> = {
     if (eye === 'shades')
       f +=
         path(
-          'M3 5.6H37V9C37 15.4 33.4 17 29.4 17C25 17 22.4 13.8 21.4 10.4H18.6C17.6 13.8 15 17 10.6 17C6.6 17 3 15.4 3 9Z',
+          'M4 5.6H36V9C36 15.4 32.6 17 29 17C24.8 17 22.4 13.8 21.4 10.4H18.6C17.6 13.8 15.2 17 11 17C7.4 17 4 15.4 4 9Z',
           ink,
         ) + line('M8 13.6L12 8.4M26.6 13.6L30.6 8.4', '#fff', 1.6, 'opacity=".7"')
     else f += eye === 'wink' ? E('dot', 10) + E('arc', 30) : E(eye, 10) + E(eye, 30)
     const BROWS: Partial<Record<CastBrow, string>> = {
-      angry: line('M5 2.2L14.6 4.6M35 2.2L25.4 4.6', ink, 2.4),
       worry: line('M5 4.4L14 1.4M35 4.4L26 1.4', ink, 2.4),
       raise: line('M25.6 1.6Q30 -1 34.6 1.2', ink, 2.2),
     }
@@ -438,9 +607,6 @@ export const isometric: Style<IsometricOptions> = {
       pout: () => line('M15.6 22.2Q20 17.6 24.4 22.2', ink, 2.7),
       o: () => ellipse(20, 20.6, 2.6, 3.2, ink),
       yawn: () => ellipse(20, 21, 4.2, 5, ink) + ellipse(20, 23.8, 2.6, 1.6, '#ff7d8c'),
-      teeth: () =>
-        `<rect x="13" y="17.4" width="14" height="6.6" rx="3.3" fill="#fff" stroke="${ink}" stroke-width="2"/>` +
-        line('M17.8 18V23.4M22.2 18V23.4', ink, 1.2),
     }
     f += MOUTHS[mouth]()
     if (mark === 'blush' || mark === 'note' || brow === 'up')
@@ -449,7 +615,7 @@ export const isometric: Style<IsometricOptions> = {
         ellipse(35.4, 17.4, 3, 2, '#ff5f7a', 'opacity=".42"')
     if (mark === 'sweat')
       f += path(
-        'M37.4 -1C38.8 1.6 39.8 2.8 39.8 4.4A2.4 2.4 0 0 1 35 4.4C35 2.8 36 1.6 37.4 -1Z',
+        'M35.4 -.4C36.6 1.8 37.4 2.8 37.4 4.2A2 2 0 0 1 33.4 4.2C33.4 2.8 34.2 1.8 35.4 -.4Z',
         '#eaf6ff',
       )
     b += `<g transform="matrix(.866 -.5 0 1 ${P(fx, fy, fz + fh)})">${scr}<g transform="translate(${oxx.toFixed(2)} ${oyy.toFixed(2)}) scale(${s.toFixed(3)})">${f}</g></g>`
@@ -555,6 +721,71 @@ export const isometric: Style<IsometricOptions> = {
           circle(4.8, -9.2, 0.8, ink) +
           path('M-4 -6C-9 -6 -10 -9 -10 -9C-9 -3 -6 -2 -3 -3Z', a2[1]),
       )
+    if (topper === 'tophat')
+      b += T(
+        ellipse(0, -1.2, 9, 2.6, ink) +
+          `<rect x="-5.6" y="-14" width="11.2" height="12.8" fill="${ink}"/>` +
+          `<rect x="-5.6" y="-5" width="11.2" height="2.4" fill="${a1[2]}"/>` +
+          ellipse(0, -14, 5.6, 1.8, col(0.36, 0.05, h)),
+      )
+    if (topper === 'cactus')
+      b += T(
+        line('M-3 -6H-6.4V-10.6M3 -8.6H6.2V-12.4', gr, 3) +
+          `<rect x="-3.2" y="-16" width="6.4" height="16" rx="3.2" fill="${gr}"/>` +
+          line('M0 -13.4V-1.6', gd, 0.9) +
+          circle(0, -16.4, 1.8, col(0.74, 0.17, 350)),
+      )
+    if (topper === 'cherry')
+      b += T(
+        line('M-3.8 -4Q-3 -10 1 -14.6M4 -4.6Q4 -10 1 -14.6', gd, 1.3) +
+          path('M1 -14.6C3 -17.6 7 -17.4 8 -15.4C5.6 -13.6 3 -13.6 1 -14.6Z', gr) +
+          circle(-3.8, -3.8, 3.7, col(0.58, 0.2, 22)) +
+          circle(4, -4.4, 3.7, col(0.58, 0.2, 22)) +
+          circle(-5, -5, 1, '#fff', 'opacity=".75"') +
+          circle(2.8, -5.6, 1, '#fff', 'opacity=".75"'),
+      )
+    if (topper === 'nest')
+      b += T(
+        ellipse(-2.4, -7.4, 2.8, 3.6, col(0.96, 0.03, 90)) +
+          ellipse(2.6, -7, 2.6, 3.4, a2[0]) +
+          path('M-9.4 -5.6Q-9 1 0 1Q9 1 9.4 -5.6Z', col(0.6, 0.08, 65)) +
+          line('M-8 -3.4Q0 -.6 8 -3.4M-6 -.8Q0 -2.6 6 -.8', col(0.46, 0.07, 60), 1),
+      )
+    if (topper === 'pinwheel')
+      b += T(
+        line('M0 0V-10', col(0.62, 0.06, 65), 1.6) +
+          [a1[2], a2[2], a1[0], a2[0]]
+            .map((c, i) =>
+              path('M0 -11V-19Q5.6 -17.4 5 -11Z', c, `transform="rotate(${i * 90} 0 -11)"`),
+            )
+            .join('') +
+          circle(0, -11, 1.3, '#fff'),
+      )
+    if (topper === 'shroom')
+      b += T(
+        `<rect x="-2.4" y="-6.4" width="4.8" height="6.4" rx="1.6" fill="${col(0.94, 0.03, 80)}"/>` +
+          path(
+            'M-8.4 -5.4C-8.4 -11 -4.4 -14.4 0 -14.4C4.4 -14.4 8.4 -11 8.4 -5.4Z',
+            col(0.6, 0.19, 25),
+          ) +
+          circle(-3.8, -9, 1.4, '#fff') +
+          circle(1.2, -11.8, 1.2, '#fff') +
+          circle(4.4, -7.8, 1, '#fff'),
+      )
+    if (topper === 'donut')
+      b += T(
+        ellipse(0, -3.6, 9, 4.4, col(0.74, 0.1, 65)) +
+          path(
+            'M-8 -5C-8 -8 -4 -9.4 0 -9.4C4 -9.4 8 -8 8 -5Q6.4 -3 5 -4.4Q3 -2.4 1 -3.6Q-1.4 -2.2 -3.4 -3.6Q-5.4 -2.6 -6.4 -4.2Q-7.4 -3.6 -8 -5Z',
+            a1[0],
+          ) +
+          ellipse(0, -5.6, 2.6, 1.1, col(0.6, 0.09, 60)) +
+          line(
+            'M-5.4 -6.4l1.4 -.6M4 -7.4l1.4 .4M-1.6 -8.4l1.2 .6M2.2 -4.4l1 -.8M-4 -4.6l.8 .8',
+            a2[2],
+            1.1,
+          ),
+      )
     // ground props, front left
     const G = (s: string) =>
       `<g transform="translate(15 86)"><ellipse cx="0" cy="1" rx="8" ry="2.4" ${spot}/>${s}</g>`
@@ -621,7 +852,8 @@ export const isometric: Style<IsometricOptions> = {
     if (prop === 'star')
       b += G(
         path(
-          'M0 -13L2.6 -7.6L8.4 -7L4 -3L5.4 2L0 -.6L-5.4 2L-4 -3L-8.4 -7L-2.6 -7.6Z',
+          // A plump four-point sparkle, never a five-point star.
+          'M0 -13.4Q3.2 -8.8 8 -5.6Q3.2 -2.4 0 2.2Q-3.2 -2.4 -8 -5.6Q-3.2 -8.8 0 -13.4Z',
           col(0.86, 0.16, 88),
           `stroke="${col(0.86, 0.16, 88)}" stroke-width="1.6" stroke-linejoin="round"`,
         ) +
@@ -637,6 +869,54 @@ export const isometric: Style<IsometricOptions> = {
           circle(0, -12, 3.8, cs[0][0]) +
           circle(0.6, -15.6, 1.2, col(0.62, 0.2, 20)),
       )
+    if (prop === 'duck') {
+      const yl = col(0.88, 0.16, 95)
+      b += G(
+        path('M-6.4 -4.6L-9 -8.4L-4.6 -6.6Z', yl) +
+          ellipse(0, -3.6, 7, 4.4, yl) +
+          circle(3.2, -9.2, 3.6, yl) +
+          path('M6.4 -9.8L9.8 -8.8L6.4 -7.6Z', col(0.72, 0.17, 55)) +
+          circle(4, -10, 0.8, ink) +
+          path('M-4 -4.6Q-1 -6.6 1.8 -3.8Q-1.4 -1.6 -4 -4.6Z', col(0.8, 0.15, 85)),
+      )
+    }
+    if (prop === 'clock')
+      b += G(
+        line('M-4 -1.4L-5.4 1M4 -1.4L5.4 1', ink, 1.3) +
+          circle(-4.6, -12, 2.4, a1[1]) +
+          circle(4.6, -12, 2.4, a1[1]) +
+          circle(0, -6.8, 6.6, a1[2]) +
+          circle(0, -6.8, 4.8, '#fff') +
+          line('M0 -6.8V-9.8M0 -6.8H2.4', ink, 1.1),
+      )
+    if (prop === 'radio')
+      b += G(
+        line('M-5 -10V-12.6H5V-10', ink, 1.3) +
+          `<rect x="-9" y="-10" width="18" height="10.4" rx="2" fill="${a2[2]}"/>` +
+          [-4.6, 4.6].map((x) => circle(x, -4.8, 3.1, ink) + circle(x, -4.8, 1.2, a2[0])).join(''),
+      )
+    if (prop === 'lamp')
+      b += G(
+        ellipse(0, 0, 5, 1.6, ink) +
+          line('M0 -.6L-3 -8L1.6 -13', ink, 1.4) +
+          path('M-.8 -15.4L7.6 -12.6L4.6 -8Z', a1[2]) +
+          circle(5.8, -10, 1.7, col(0.94, 0.13, 95)),
+      )
+    if (prop === 'cake')
+      b += G(
+        `<rect x="-7" y="-8" width="14" height="8.4" rx="1.4" fill="${col(0.86, 0.06, 70)}"/>` +
+          path(
+            'M-7 -6.8Q-7 -8 -5.8 -8H5.8Q7 -8 7 -6.8V-5.4Q5.6 -3.6 4.2 -5.4Q2.8 -3.6 1.4 -5.4Q0 -3.6 -1.4 -5.4Q-2.8 -3.6 -4.2 -5.4Q-5.6 -3.6 -7 -5.4Z',
+            a1[0],
+          ) +
+          `<rect x="-.8" y="-12.6" width="1.6" height="4.6" fill="${a2[2]}"/>` +
+          path(
+            'M0 -16.4C1.6 -14.6 1.6 -13 0 -12.8C-1.6 -13 -1.6 -14.6 0 -16.4Z',
+            col(0.82, 0.17, 70),
+          ),
+      )
+    if (prop === 'kite')
+      b += `<g transform="translate(14 34)">${line('M0 9Q-4 15 0 21Q4 27 0 33', ink, 1)}${path('M-2.4 14L0 16L-2.4 18ZM2.4 24L0 26L2.4 28Z', a2[2])}${path('M0 -12L7.4 -2L0 9L-7.4 -2Z', a1[2])}${path('M0 -12L7.4 -2H0Z', a1[0])}${line('M0 -12V9M-7.4 -2H7.4', a1[1], 0.9)}</g>`
     // floating marks
     if (mark === 'zzz')
       b += line('M82 26H89L82 34H89', ink, 2.3) + line('M90 16H94.6L90 21.4H94.6', ink, 1.7)
@@ -648,7 +928,8 @@ export const isometric: Style<IsometricOptions> = {
 
     const defs: string[] = []
     const svg = tiled(
-      `<rect width="100" height="100" fill="${col(0.955, 0.024, h)}"/>`,
+      // The wall takes the third block colour, so seeds of one hue still differ at 24px.
+      `<rect width="100" height="100" fill="${col(0.94, 0.04, h + turn2)}"/>`,
       tidy(b),
       defs,
       id,

@@ -17,6 +17,7 @@ import { faces } from '../src/styles/faces.ts'
 import { automata } from '../src/styles/automata.ts'
 import { beasties } from '../src/styles/beasties.ts'
 import { glass } from '../src/styles/glass.ts'
+import { NEW_IN_2, STYLES } from '../src/all.ts'
 import { goldenSuite } from './golden.ts'
 
 goldenSuite(morph, 'morph')
@@ -54,3 +55,4 @@ goldenSuite(automata, 'automata-working', { state: 'working' })
 goldenSuite(beasties, 'beasties')
 goldenSuite(glass, 'glass')
 goldenSuite(glass, 'glass-text', { text: 'Northwind Labs' })
+for (const name of NEW_IN_2) goldenSuite(STYLES[name], name)

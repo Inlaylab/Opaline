@@ -1,10 +1,10 @@
 import { expect, test } from 'vitest'
 import { createRng } from '../src/prng.ts'
-import { PALETTES, pickBase, type PaletteName } from '../src/parts/palette.ts'
+import { PALETTES, pickBase, type NativePalette } from '../src/parts/palette.ts'
 
 const angle = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180)
 
-test.each(Object.keys(PALETTES) as PaletteName[])(
+test.each(Object.keys(PALETTES) as NativePalette[])(
   '%s stays near its hues and lightness',
   (name) => {
     const p = PALETTES[name]

@@ -7,20 +7,14 @@ const strip = (svg: string) => svg.replace(/a[0-9a-z]{7}-/g, 'ID-')
 
 describe('pick order', () => {
   test('setting the drawn body or ears changes no pick', () => {
-    let jelly = 0,
-      hood = 0
+    const bodies = new Set()
     for (const seed of seeds(100)) {
       const j = createAvatar(clay, { seed }).toJSON()
-      if (j.body === 'jelly') {
-        jelly++
-        expect(createAvatar(clay, { seed, body: 'jelly' }).toJSON()).toEqual(j)
-      } else {
-        hood++
-        expect(createAvatar(clay, { seed, ears: j.ears as never }).toJSON()).toEqual(j)
-      }
+      bodies.add(j.body)
+      expect(createAvatar(clay, { seed, body: j.body as never }).toJSON()).toEqual(j)
+      if (j.ears) expect(createAvatar(clay, { seed, ears: j.ears as never }).toJSON()).toEqual(j)
     }
-    expect(jelly).toBeGreaterThan(20)
-    expect(hood).toBeGreaterThan(20)
+    expect(bodies.size).toBe(3)
   })
 
   test('switching body keeps hue and expression', () => {
@@ -33,13 +27,25 @@ describe('pick order', () => {
   })
 })
 
+test('always has a face, and `expression` sets it', () => {
+  expect(clay.options).not.toHaveProperty('face')
+  for (const seed of seeds(5)) {
+    const plain = createAvatar(clay, { seed })
+    expect(strip(createAvatar(clay, { seed, face: false } as never).svg)).toBe(strip(plain.svg))
+    expect(createAvatar(clay, { seed, expression: 'wink' }).toJSON().expression).toBe('wink')
+  }
+})
+
 describe('geometry', () => {
   test('arms and ears stay inside the frame', () => {
     // Collect, then assert once: one expect per number made this test slow on busy CI runners.
     const outside: string[] = []
     for (const seed of seeds(300))
       for (const body of ['jelly', 'hood'] as const) {
-        const svg = createAvatar(clay, { seed, body, finish: 'flat', face: false }).svg
+        // The face comes last, in its own scaled coordinates.
+        const svg = createAvatar(clay, { seed, body, finish: 'flat' }).svg.split(
+          /<g[^>]*transform="translate\([^"]*scale\(/,
+        )[0]!
         for (const m of svg.matchAll(/\b(?:cx|cy|d)="([^"]+)"/g))
           for (const n of m[1]!.match(/-?\d+(?:\.\d+)?/g) ?? [])
             if (Number(n) < -1 || Number(n) > 101) outside.push(`${seed}/${body}: ${n}`)
@@ -66,10 +72,10 @@ describe('theme variables', () => {
     expect(svg).toMatch(/<path d="M[^"]+" fill="var\(--avatar-c1, #[0-9a-f]{6}\)"\/>/)
   })
 
-  test('hood: opening c3, ears c2, tint is --avatar-bg', () => {
+  test('hood: opening c3, ears in the hood clay c1, tint is --avatar-bg', () => {
     const svg = createAvatar(clay, { seed: 'a', body: 'hood', ears: 'bear', backdrop: 'tint' }).svg
     expect(svg).toMatch(/fill="var\(--avatar-c3, #[0-9a-f]{6}\)" stroke=/)
-    expect(svg.match(/<circle[^>]*r="11" fill="var\(--avatar-c2,/g)).toHaveLength(2)
+    expect(svg.match(/<path[^>]*fill="var\(--avatar-c1,[^>]*transform="translate/g)).toHaveLength(2)
     expect(svg).toMatch(/fill="var\(--avatar-bg, #/)
   })
 })

@@ -1,6 +1,6 @@
 {
   "name": "@inlaylab/opaline-angular",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "Seeded avatars for Angular: a standalone, zoneless, SSR-safe component.",
   "keywords": [
     "avatar",
@@ -16,7 +16,7 @@
     "ssr",
     "zoneless"
   ],
-  "homepage": "https://inlaylab.github.io/Opaline/",
+  "homepage": "https://opaline.inlaylab.dev/",
   "bugs": {
     "url": "https://github.com/Inlaylab/Opaline/issues"
   },

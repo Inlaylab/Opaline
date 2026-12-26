@@ -23,7 +23,7 @@ export class UserAvatar {
 }
 ```
 
-The inputs are `seed`, `look`, `size`, `src`, `alt`, `palette`, `finish`, `expression`, `mood`, `face`, `family`, `backdrop`, `shape`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `material`, `animal`, `coat`, `object`, `tone`, `scheme`, and from 1.4 `hair`, `outfit`, `glasses`, `mouth`, `prop`, `topper`, `pattern` and `terrain`. `<op-avatar-group>` takes the same options and passes them to every member. Works with Angular 20 to 22.
+The inputs are `seed`, `look`, `size`, `src`, `alt`, and every core option, such as `palette`, `shape`, `finish`, `expression` and `status`. `OPTION_NAMES` from `@inlaylab/opaline` lists them all. `<op-avatar-group>` takes the same options and passes them to every member. Works with Angular 20 to 22.
 
 With `status` and `alt`, the avatar is read out as `Ada (away)`.
 
@@ -33,6 +33,6 @@ With `status` and `alt`, the avatar is read out as `Ada (away)`.
 <op-avatar-group [members]="people" [look]="clay" max="4" alt="Project members" />
 ```
 
-From 1.0, the same seed and options give a byte-identical SVG in every 1.x release.
+The same seed and options give a byte-identical SVG in every 2.x release. 2.0 changed what existing seeds draw; staying on 1.5 keeps the old avatars.
 
-[Playground and docs](https://inlaylab.github.io/Opaline/) · [GitHub](https://github.com/Inlaylab/Opaline) · [Changelog](https://github.com/Inlaylab/Opaline/blob/main/CHANGELOG.md) · MIT for code and art.
+[Playground and docs](https://opaline.inlaylab.dev/) · [GitHub](https://github.com/Inlaylab/Opaline) · [Changelog](https://github.com/Inlaylab/Opaline/blob/main/CHANGELOG.md) · MIT for code and art.

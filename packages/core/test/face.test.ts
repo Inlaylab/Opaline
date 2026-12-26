@@ -1,30 +1,46 @@
 import { expect, test } from 'vitest'
 import { oklchToHex } from '../src/color.ts'
 import { createRng } from '../src/prng.ts'
-import { EXPRESSIONS, JOLLY, LEGACY_EXPRESSIONS, face, type Expression } from '../src/parts/face.ts'
+import { EXPRESSIONS, ALL_EXPRESSIONS, JOLLY, face, type Expression } from '../src/parts/face.ts'
 
 const at = { x: 50, y: 50, r: 30, hue: 200 }
 
-test('20 expressions grouped by mood as in the spec', () => {
+test('32 expressions grouped by mood', () => {
   const byMood: Record<string, string[]> = {}
-  for (const [name, e] of Object.entries(EXPRESSIONS)) (byMood[e.mood] ??= []).push(name)
+  for (const name of ALL_EXPRESSIONS) (byMood[EXPRESSIONS[name].mood] ??= []).push(name)
   expect(byMood).toEqual({
-    happy: ['beam', 'content', 'proud', 'starry', 'love', 'laugh', 'cool', 'nice'],
-    calm: ['dreamy', 'hmm', 'shy', 'sleepy', 'yawn'],
-    surprised: ['curious', 'oh', 'wow'],
-    playful: ['cheeky', 'wink', 'giggle', 'smug'],
+    happy: [
+      'beam',
+      'content',
+      'proud',
+      'starry',
+      'love',
+      'laugh',
+      'cool',
+      'nice',
+      'toothy',
+      'yum',
+      'adore',
+    ],
+    calm: ['dreamy', 'hmm', 'shy', 'sleepy', 'yawn', 'skeptic', 'whistle', 'pout', 'flustered'],
+    surprised: ['curious', 'oh', 'wow', 'gasp'],
+    playful: ['cheeky', 'wink', 'giggle', 'smug', 'kiss', 'dizzy', 'buck', 'blep'],
   })
 })
 
-test('free and mood picks stay in the 1.2 set unless a pool is given', () => {
-  for (let i = 0; i < 300; i++) {
-    expect(LEGACY_EXPRESSIONS).toContain(face(createRng('f' + i), at, {}).expression)
-    expect(LEGACY_EXPRESSIONS).toContain(face(createRng('f' + i), at, { mood: 'happy' }).expression)
+test('2.0: seeds reach every expression; pools and moods still hold', () => {
+  const seen = new Set<string>()
+  for (let i = 0; i < 2000; i++) {
+    seen.add(face(createRng('f' + i), at, {}).expression)
+    expect(EXPRESSIONS[face(createRng('f' + i), at, { mood: 'happy' }).expression].mood).toBe(
+      'happy',
+    )
     expect(JOLLY).toContain(face(createRng('f' + i), at, { pool: JOLLY }).expression)
     expect(
       EXPRESSIONS[face(createRng('f' + i), at, { pool: JOLLY, mood: 'calm' }).expression].mood,
     ).toBe('calm')
   }
+  expect(seen.size).toBe(ALL_EXPRESSIONS.length)
 })
 
 test('blush: true adds blush to an expression without it', () => {
@@ -40,7 +56,7 @@ test.each(Object.keys(EXPRESSIONS) as Expression[])('%s renders without NaN', (n
 test('mood narrows the expressions', () => {
   for (let i = 0; i < 200; i++) {
     const { expression } = face(createRng('m' + i), at, { mood: 'calm' })
-    expect(['dreamy', 'hmm', 'shy', 'sleepy']).toContain(expression)
+    expect(EXPRESSIONS[expression].mood).toBe('calm')
   }
 })
 
@@ -55,7 +71,8 @@ test('forcing an expression keeps spread and tilt', () => {
   expect(forced.svg).toBe(free.svg)
 })
 
-test.each([...LEGACY_EXPRESSIONS])('%s: two catch-lights per open eye', (name) => {
+// The 1.2 set: later eyes (sparkle, shine, half...) draw their own lights.
+test.each(ALL_EXPRESSIONS.slice(0, 12))('%s: two catch-lights per open eye', (name) => {
   const { svg } = face(createRng('c'), at, { expression: name })
   const open = EXPRESSIONS[name].eyes.filter((e) => e === 'dot' || e === 'round').length
   const catchLights = [...svg.matchAll(/<circle [^>]*r="([\d.]+)" fill="#fff"/g)].filter(

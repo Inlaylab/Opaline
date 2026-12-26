@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro'
+import { CATALOG } from '../data/catalog'
+
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+---
+
+<Base noindex title="Page not found | Opaline" description="This page does not exist. Find your way back to the Opaline styles, docs and playground.">
+  <section class="wrap lost">
+    <figure class="lost-face">
+      <!-- The missing path becomes the seed, so every wrong turn meets its own beastie. -->
+      <opaline-avatar id="lost-avatar" seed="lost" look="beasties" shape="square" size="220" alt="A beastie drawn from the missing page's name"></opaline-avatar>
+      <figcaption class="lost-tag" id="lost-path">/lost</figcaption>
+    </figure>
+    <div>
+      <p class="lost-code">404</p>
+      <h1>This page wandered off.</h1>
+      <p class="lost-lead">Nothing lives at this address, so we drew whoever was standing there instead. The {CATALOG.length} styles are still where you left them.</p>
+      <div class="lost-go">
+        <a class="btn primary lg" href={BASE}>Back home</a>
+        <a class="btn lg" href={`${BASE}styles/`}>Browse the styles</a>
+        <a class="btn lg" href={`${BASE}playground/`}>Open the playground</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    padding-block: clamp(56px, 10vw, 140px);
+  }
+  .lost-face {
+    position: relative;
+    margin: 0;
+    rotate: -4deg;
+  }
+  .lost-face opaline-avatar {
+    display: block;
+    width: clamp(160px, 22vw, 220px);
+    aspect-ratio: 1;
+    border-radius: 24%;
+    overflow: hidden;
+    background: var(--lav);
+    box-shadow: 0 16px 30px rgb(22 22 26 / 0.16);
+  }
+  /* The element sizes its box inline from size="220"; the frame shrinks on phones, so the drawing follows it. */
+  .lost-face opaline-avatar :global([data-opaline]),
+  .lost-face opaline-avatar :global(svg) {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .lost-tag {
+    position: absolute;
+    left: 50%;
+    bottom: -18px;
+    translate: -50% 0;
+    rotate: 4deg;
+    max-width: min(320px, 80vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--pop);
+    color: #17161b;
+    font: 600 14px var(--mono);
+    white-space: nowrap;
+  }
+  .lost-code {
+    margin: 0;
+    font: 700 15px var(--mono);
+    color: var(--muted-foreground);
+  }
+  .lost h1 {
+    margin: 8px 0 0;
+    font-size: clamp(44px, 7vw, 96px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  .lost-lead {
+    max-width: 46ch;
+    margin: 20px 0 0;
+    font-size: 18px;
+    color: var(--muted-foreground);
+  }
+  .lost-go {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  @media (max-width: 720px) {
+    .lost {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+    .lost-lead {
+      margin-inline: auto;
+    }
+    .lost-go {
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  import { register } from '@inlaylab/opaline-element/core'
+  import { beasties } from '@inlaylab/opaline/beasties'
+
+  const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+  let path = location.pathname
+  try {
+    path = decodeURIComponent(path) // a malformed escape keeps the raw path
+  } catch {}
+  path = path.replace(base, '/').replace(/\/$/, '') || '/'
+  document.getElementById('lost-avatar')!.setAttribute('seed', path)
+  document.getElementById('lost-path')!.textContent = path
+  register(beasties)
+</script>

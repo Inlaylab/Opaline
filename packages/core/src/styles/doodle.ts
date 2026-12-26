@@ -1,7 +1,15 @@
 import type { Rendered, Style } from '../create.ts'
 import { known } from '../parts/known.ts'
-import { PALETTES, pickBase, type PaletteName } from '../parts/palette.ts'
+import { pk } from '../parts/kit.ts'
 import {
+  PALETTES,
+  pickBase,
+  PRESETS,
+  type NativePalette,
+  type PaletteName,
+} from '../parts/palette.ts'
+import {
+  PERSONA,
   lineStroke as stroke,
   personaFace,
   pickPersona,
@@ -17,7 +25,21 @@ import {
 import { num } from '../svg.ts'
 import { lch } from './paint.ts'
 
+export type DoodleNose = 'hook' | 'button' | 'line' | 'dot' | 'round' | 'curve' | 'wide'
+export type DoodleExtra =
+  | 'none'
+  | 'glasses'
+  | 'square'
+  | 'freckles'
+  | 'cheeks'
+  | 'bandaid'
+  | 'mole'
+  | 'sweat'
+  | 'sparkle'
+  | 'monocle'
 export type DoodleOptions = {
+  nose?: DoodleNose
+  extra?: DoodleExtra
   palette?: PaletteName
   /** The colour look. Default `natural`. */
   scheme?: Scheme
@@ -27,14 +49,44 @@ export type DoodleOptions = {
   shape?: PersonaShape
 }
 
-const NOSES = ['hook', 'button', 'line', 'dot'] as const
-// `none` twice: about one doodle in three has no extra.
-const EXTRAS = ['none', 'glasses', 'square', 'freckles', 'none', 'cheeks'] as const
+export const DOODLE_NOSES: readonly DoodleNose[] = [
+  'hook',
+  'button',
+  'line',
+  'dot',
+  'round',
+  'curve',
+  'wide',
+]
+export const DOODLE_EXTRAS: readonly DoodleExtra[] = [
+  'none',
+  'glasses',
+  'square',
+  'freckles',
+  'cheeks',
+  'bandaid',
+  'mole',
+  'sweat',
+  'sparkle',
+  'monocle',
+]
+// `none` three times: about one doodle in four has no extra.
+const EXTRA_DRAW: readonly DoodleExtra[] = ['none', 'none', ...DOODLE_EXTRAS]
 
 /** Face-only line drawings with big, expressive features. */
 export const doodle: Style<DoodleOptions> = {
   name: 'doodle',
   defaults: { palette: 'vivid', scheme: 'natural', shape: 'square' },
+  options: {
+    nose: DOODLE_NOSES,
+    extra: DOODLE_EXTRAS,
+    scheme: Object.keys(SCHEMES),
+    // `mood` is left out: it filters `expression`, so it moves that pick by design.
+    expression: Object.keys(PERSONA),
+    palette: PRESETS.characters,
+    shape: ['circle', 'squircle', 'square', 'none'],
+  },
+  native: Object.keys(PALETTES) as NativePalette[],
   render(ctx, opts): Rendered {
     const { rng, id } = ctx
     const palette = known(PALETTES, opts.palette) ?? 'vivid'
@@ -42,12 +94,13 @@ export const doodle: Style<DoodleOptions> = {
     const b = pickBase(rng, palette)
     // Every draw is always taken, in this order, so a set option never shifts the others.
     const g = rng.fork('doodle')
-    const nose = g.pick(NOSES)
-    const extra = g.pick(EXTRAS)
+    const nose = pk(g, opts.nose, DOODLE_NOSES)
+    const drawnExtra = g.pick(EXTRA_DRAW)
+    const extra = DOODLE_EXTRAS.includes(opts.extra!) ? opts.extra! : drawnExtra
     const tilt = g.float(-7, 7)
     const heavy = g.float(2.6, 3.4)
     const expression = pickPersona(g.fork('expr'), opts)
-    const c0 = schemeColors(g.fork('colour'), scheme, b.h)
+    const c0 = schemeColors(g.fork('colour'), scheme, b.h, 0, PALETTES[palette])
     // Doodle has no skin: catch-lights take the wall colour, and natural ink is a deep shade of the hue.
     const c =
       scheme === 'natural'
@@ -74,7 +127,13 @@ export const doodle: Style<DoodleOptions> = {
           ? stroke('M-1.8 5.6Q0 7 1.8 5.6', ink, 1.6)
           : nose === 'line'
             ? stroke('M0.4 1L-1.2 6L1.2 6', ink, 1.6)
-            : `<circle cx="0" cy="5.4" r="1" fill="${ink}"/>`
+            : nose === 'round'
+              ? `<circle cx="0" cy="4.8" r="2" fill="none" stroke="${ink}" stroke-width="1.4"/>`
+              : nose === 'curve'
+                ? stroke('M-1 1Q2.8 4 -0.6 6.4', ink, 1.6)
+                : nose === 'wide'
+                  ? stroke('M-2.8 5.2Q-1.6 6.8 0 5.8Q1.6 6.8 2.8 5.2', ink, 1.6)
+                  : `<circle cx="0" cy="5.4" r="1" fill="${ink}"/>`
     face += f.mouth
     if (extra === 'glasses' && !f.shades)
       face +=
@@ -94,8 +153,76 @@ export const doodle: Style<DoodleOptions> = {
           [1, 2.8],
         ] as const)
           face += `<circle cx="${n(k * (s + 1) + dx)}" cy="${n(6 + dy)}" r=".7" fill="${ink}"/>`
-    if (extra === 'cheeks')
-      face += stroke(`M${-s - 5} 7L${-s - 2} 9M${s + 5} 7L${s + 2} 9`, ink, 1.2)
+    if (extra === 'bandaid')
+      face += `<g transform="rotate(-24 ${s + 3} 8)"><rect x="${s - 2}" y="6.2" width="10" height="3.8" rx="1.9" fill="#f2d3b3" stroke="${ink}" stroke-width=".9"/><path d="M${s + 1.6} 8.1h.01M${s + 4.4} 8.1h.01" stroke="${ink}" stroke-width="1" stroke-linecap="round"/></g>`
+    if (extra === 'mole') face += `<circle cx="${s - 3}" cy="9.6" r=".9" fill="${ink}"/>`
+    if (extra === 'sweat')
+      face += `<path d="M${s + 9} -9Q${s + 6.6} -4.4 ${s + 9} -3.6Q${s + 11.4} -4.4 ${s + 9} -9Z" fill="#8fd3f4" stroke="${ink}" stroke-width=".9" stroke-linejoin="round"/>`
+    if (extra === 'sparkle')
+      face += stroke(
+        [
+          [-s - 8, -9, 2.4],
+          [s + 9, -10, 2],
+          [s + 12, -4, 1.4],
+        ]
+          .map(([x, y, r]) => `M${x! - r!} ${y}H${x! + r!}M${x} ${y! - r!}V${y! + r!}`)
+          .join(''),
+        ink,
+        1.2,
+      )
+    if (extra === 'monocle' && !f.shades)
+      face +=
+        `<circle cx="${s}" cy="0" r="6.4" fill="none" stroke="${ink}" stroke-width="1.6"/>` +
+        stroke(`M${s + 4.6} 4.4Q${s + 9} 12 ${s + 5} 18`, ink, 0.9)
+    // Brush marks round the face, from their own fork so the picks above never move:
+    // a tapered hair flick, an ear, and sometimes cheek hatching. `cheeks` is the hatching itself;
+    // `none` keeps the face clear of it.
+    const m = rng.fork('doodle-marks')
+    const side = m.next() < 0.5 ? -1 : 1
+    const flick = m.int(0, 2)
+    const hatch =
+      m.next() < 0.55 ? !['none', 'freckles', 'bandaid'].includes(extra) : extra === 'cheeks'
+    // A crescent: thick in the middle, tapered at both ends, like one brush stroke.
+    const brush = (
+      x0: number,
+      y0: number,
+      cx: number,
+      cy: number,
+      x1: number,
+      y1: number,
+      w: number,
+    ) =>
+      `<path d="M${n(x0)} ${n(y0)}Q${n(cx)} ${n(cy)} ${n(x1)} ${n(y1)}Q${n(cx)} ${n(cy + w)} ${n(x0)} ${n(y0)}Z" fill="${ink}"/>`
+    const k = side
+    face +=
+      flick === 0
+        ? brush(-9 * k, -14, 0, -22, 9 * k, -18, 3.2)
+        : flick === 1
+          ? brush(-6 * k, -14.5, -2 * k, -21, 3 * k, -20, 2.4) +
+            brush(1 * k, -14.5, 5 * k, -20, 10 * k, -18, 2.4)
+          : stroke(
+              `M${-2 * k} -14Q${-3 * k} -21 ${3 * k} -21Q${7 * k} -20 ${4.5 * k} -17`,
+              ink,
+              1.6,
+            )
+    // One ear, on the side away from the flick: an outward C with a small inner curl.
+    face += stroke(
+      `M${-18.8 * k} 2.4Q${-23.6 * k} 2.4 ${-22.4 * k} 6.8Q${-21.4 * k} 10.4 ${-18.6 * k} 10M${-19.6 * k} 5.2Q${-21 * k} 5.8 ${-19.8 * k} 7.6`,
+      ink,
+      1.5,
+    )
+    if (hatch)
+      face += stroke(
+        [-1, 1]
+          .map((q) =>
+            [0, 2.2, 4.4]
+              .map((d) => `M${n(q * (s + 2) + d - 3)} 10L${n(q * (s + 2) + d - 1.8)} 7`)
+              .join(''),
+          )
+          .join(''),
+        ink,
+        0.9,
+      )
     const out = `<g transform="translate(50 46) rotate(${n(tilt)}) scale(2.05)">${face}</g>`
 
     const shape =

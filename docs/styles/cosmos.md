@@ -1,6 +1,6 @@
 # Cosmos
 
-Glowing pastel space objects. On a tile they sit on a night sky.
+Glowing space objects with deep, lit surfaces: rings, storms, craters and a clear shadow side. The background is clear unless you ask for the night sky.
 
 ```ts
 import { createAvatar } from '@inlaylab/opaline'
@@ -13,16 +13,24 @@ Every wrapper takes the same options: as props in React, Vue, Svelte and Angular
 
 ## Options
 
-| Option   | Values                                                                                                                                                  | When unset                             |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `object` | `sun`, `galaxy`, `black hole`, `nebula`, `comet`, `moon`, `crescent`, `star`, `quasar`, `pulsar`, `ufo`, `rocket`, `asteroid`, `supernova`, `satellite` | Chosen by the seed                     |
-| `tone`   | A number: one of the object's colour themes                                                                                                             | Chosen by the seed                     |
-| `shape`  | `circle`, `squircle`, `square`                                                                                                                          | No tile. A shape adds a night-sky tile |
+| Option       | Values                                                                                                                                                                                                                                                                                    | When unset                             |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `object`     | `sun`, `galaxy`, `black hole`, `nebula`, `comet`, `moon`, `crescent`, `star`, `quasar`, `pulsar`, `ufo`, `rocket`, `asteroid`, `supernova`, `satellite`, `planet`, `giant`, `eclipse`, `station`, `alien`, `meteor`, `wormhole`, `crystal`, `binary`                                      | Chosen by the seed                     |
+| `tone`       | `0`, `1`, `2`, `3`, `4`, `5`                                                                                                                                                                                                                                                              | Chosen by the seed                     |
+| `shape`      | `circle`, `squircle`, `square`                                                                                                                                                                                                                                                            | No tile. A shape adds a night-sky tile |
+| `backdrop`   | `none`, `night`                                                                                                                                                                                                                                                                           | `none`: clear. Never seeded            |
+| `face`       | `true`, `false`                                                                                                                                                                                                                                                                           | `true`                                 |
+| `expression` | `beam`, `content`, `proud`, `dreamy`, `hmm`, `shy`, `sleepy`, `curious`, `oh`, `cheeky`, `wink`, `giggle`, `starry`, `love`, `laugh`, `cool`, `nice`, `smug`, `yawn`, `wow`, `kiss`, `dizzy`, `toothy`, `buck`, `blep`, `yum`, `skeptic`, `whistle`, `pout`, `gasp`, `flustered`, `adore` | Chosen by the seed                     |
+| `palette`    | `vivid`, `muted`, `bold`                                                                                                                                                                                                                                                                  | `vivid`: the style's own colours       |
+
+`palette` recolours the finished drawing. Presets: `vivid`, `muted`, `bold`.
+
+The face never recolours.
+
+`backdrop: 'night'` puts a night sky behind the object: the full square, or the `shape` outline when one is set.
 
 Any option you set fixes that part; the seed fills in the rest. A value the style does not know falls back to the seeded one.
 
-Cosmos objects keep their own colours; the face never recolours.
-
 Every style also takes `seed`, `size`, `status`, `title` and `alt`: see [Customize](../../README.md#customize).
 
-See every value drawn on the [Cosmos page](https://inlaylab.github.io/Opaline/styles/cosmos/), or try it in the [playground](https://inlaylab.github.io/Opaline/playground/?style=cosmos).
+See every value drawn on the [Cosmos page](https://opaline.inlaylab.dev/styles/cosmos/), or try it in the [playground](https://opaline.inlaylab.dev/playground/?style=cosmos).

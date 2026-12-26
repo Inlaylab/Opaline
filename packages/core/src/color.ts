@@ -72,7 +72,7 @@ export function adjust(hex: string, d: { l?: number; c?: number; h?: number }): 
 }
 
 /** WCAG 2 relative luminance of a hex color. */
-function luminance(hex: string): number {
+export function luminance(hex: string): number {
   let h = hex.replace('#', '')
   if (h.length === 3) h = h.replace(/./g, '$&$&')
   const [r, g, b] = [0, 2, 4].map((i) => toLinear(parseInt(h.slice(i, i + 2), 16) / 255)) as Rgb

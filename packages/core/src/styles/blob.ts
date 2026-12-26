@@ -1,7 +1,7 @@
 import type { RenderContext, Rendered, Style } from '../create.ts'
-import { face, type Expression, type Mood } from '../parts/face.ts'
+import { face, type Expression, type Kit, type Mood } from '../parts/face.ts'
 import { inscribed } from '../parts/inscribed.ts'
-import { pickBase, type PaletteName } from '../parts/palette.ts'
+import { BODY_COLOR_NAMES, pickBase, type BodyColor, type PaletteName } from '../parts/palette.ts'
 import { genome, type Family, type Point } from '../parts/shape.ts'
 import { known } from '../parts/known.ts'
 import { PALETTES } from '../parts/palette.ts'
@@ -21,6 +21,8 @@ import { colorVars, lch } from './paint.ts'
 
 export type BlobOptions = {
   palette?: PaletteName
+  /** The body colour by name; the seed picks one when unset. */
+  color?: BodyColor
   family?: Family
   face?: boolean
   mood?: Mood
@@ -51,6 +53,7 @@ export function blobStyle<O extends BlobOptions = BlobOptions>(
   name: string,
   fill: Fill,
   outline?: Outline<O>,
+  kit?: Kit,
 ): Style<O> {
   return {
     name,
@@ -58,7 +61,7 @@ export function blobStyle<O extends BlobOptions = BlobOptions>(
     render(ctx, opts): Rendered {
       const finish = known(FINISHES, opts.finish) ?? 'flat'
       const palette = known(PALETTES, opts.palette) ?? 'vivid'
-      const base = pickBase(ctx.rng, palette)
+      const base = pickBase(ctx.rng, palette, opts.color)
       const genes = genome(ctx.rng, opts.family)
       const own = outline?.(ctx, opts)
       const shape = own ?? genes
@@ -99,9 +102,10 @@ export function blobStyle<O extends BlobOptions = BlobOptions>(
         ...(own ? own.picks : { family: genes.family, lobes: genes.lobes }),
       }
       if (finish !== 'flat') picks.finish = finish
+      if (BODY_COLOR_NAMES.includes(opts.color as BodyColor)) picks.color = opts.color
       if (tile) picks.shape = tile
       if (opts.face !== false) {
-        const f = face(ctx.rng, { x, y, r, hue: base.h }, opts)
+        const f = face(ctx.rng, { x, y, r, hue: base.h }, opts, undefined, kit)
         body += f.svg
         picks.expression = f.expression
       }

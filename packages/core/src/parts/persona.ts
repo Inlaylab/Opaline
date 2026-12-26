@@ -2,6 +2,7 @@ import type { Rng } from '../prng.ts'
 import { lch } from '../styles/paint.ts'
 import { num } from '../svg.ts'
 import { known } from './known.ts'
+import { beardOf, HAIR_DRAW, hairTone, isGrey, skinTone } from './people.ts'
 import { SHAPES, type Shape } from './tile.ts'
 
 /**
@@ -28,6 +29,15 @@ export type PersonaExpression =
   | 'chill'
   | 'thinking'
   | 'oops'
+  | 'cat'
+  | 'blep'
+  | 'adore'
+  | 'proud'
+  | 'fierce'
+  | 'sulk'
+  | 'sleepy'
+  | 'eek'
+  | 'dizzy'
 type LineEye =
   | 'dot'
   | 'side'
@@ -41,7 +51,9 @@ type LineEye =
   | 'heart'
   | 'shades'
   | 'star'
-type Brows = 'up' | 'flat' | 'high' | 'angry' | 'moody' | 'raise1'
+  | 'big'
+  | 'spiral'
+type Brows = 'up' | 'flat' | 'high' | 'moody' | 'raise1' | 'worried'
 type LineMouth =
   | 'grin'
   | 'smile'
@@ -54,6 +66,10 @@ type LineMouth =
   | 'pout'
   | 'tiny'
   | 'o'
+  | 'cat'
+  | 'blep'
+  | 'oh'
+  | 'wobble'
 type Spec = {
   mood: PersonaMood
   eyes: [LineEye, LineEye]
@@ -73,7 +89,8 @@ export const PERSONA: Record<PersonaExpression, Spec> = {
   whistle: { mood: 'playful', eyes: ['side', 'side'], brows: 'raise1', mouth: 'whistle' },
   smug: { mood: 'attitude', eyes: ['half', 'half'], brows: 'raise1', mouth: 'smirk' },
   cool: { mood: 'attitude', eyes: ['shades', 'shades'], brows: 'flat', mouth: 'smirk' },
-  boss: { mood: 'attitude', eyes: ['dot', 'dot'], brows: 'angry', mouth: 'set' },
+  // Cocky, never cross: one raised brow. No brow slopes in and down.
+  boss: { mood: 'attitude', eyes: ['dot', 'dot'], brows: 'raise1', mouth: 'set' },
   meh: { mood: 'attitude', eyes: ['up', 'up'], brows: 'flat', mouth: 'flatSide' },
   moody: { mood: 'moody', eyes: ['half', 'half'], brows: 'moody', mouth: 'pout' },
   dreamy: { mood: 'moody', eyes: ['lid', 'lid'], brows: 'up', mouth: 'tiny', blush: 1 },
@@ -82,6 +99,15 @@ export const PERSONA: Record<PersonaExpression, Spec> = {
   chill: { mood: 'attitude', eyes: ['lid', 'lid'], brows: 'flat', mouth: 'smirk' },
   thinking: { mood: 'attitude', eyes: ['side', 'side'], brows: 'raise1', mouth: 'flatSide' },
   oops: { mood: 'surprised', eyes: ['wide', 'wide'], brows: 'high', mouth: 'set', sweat: 1 },
+  cat: { mood: 'playful', eyes: ['arc', 'arc'], brows: 'up', mouth: 'cat', blush: 1 },
+  blep: { mood: 'playful', eyes: ['dot', 'dot'], brows: 'up', mouth: 'blep' },
+  adore: { mood: 'happy', eyes: ['big', 'big'], brows: 'up', mouth: 'tiny', blush: 1 },
+  proud: { mood: 'attitude', eyes: ['lid', 'lid'], brows: 'high', mouth: 'grin' },
+  fierce: { mood: 'attitude', eyes: ['half', 'half'], brows: 'raise1', mouth: 'grin' },
+  sulk: { mood: 'moody', eyes: ['side', 'side'], brows: 'worried', mouth: 'wobble' },
+  sleepy: { mood: 'moody', eyes: ['lid', 'lid'], brows: 'flat', mouth: 'o' },
+  eek: { mood: 'surprised', eyes: ['wide', 'wide'], brows: 'worried', mouth: 'oh' },
+  dizzy: { mood: 'surprised', eyes: ['spiral', 'spiral'], brows: 'high', mouth: 'wobble' },
 }
 const NAMES = Object.keys(PERSONA) as PersonaExpression[]
 export const PERSONA_MOODS: Record<PersonaMood, true> = {
@@ -142,6 +168,14 @@ function eye(kind: LineEye, x: number, c: Ink): string {
       return `<path d="M${n(x)} 3.6C${n(x - 1.4)} 2.6 ${n(x - 4.8)} 0.4 ${n(x - 4.2)} -2C${n(x - 3.6)} -4.2 ${n(x - 1)} -4.3 ${n(x)} -2.3C${n(x + 1)} -4.3 ${n(x + 3.6)} -4.2 ${n(x + 4.2)} -2C${n(x + 4.8)} 0.4 ${n(x + 1.4)} 2.6 ${n(x)} 3.6Z" fill="#e2456f"/>`
     case 'star':
       return `<path d="M${n(x)} -4.2Q${n(x + 0.9)} -0.9 ${n(x + 4.2)} 0Q${n(x + 0.9)} 0.9 ${n(x)} 4.2Q${n(x - 0.9)} 0.9 ${n(x - 4.2)} 0Q${n(x - 0.9)} -0.9 ${n(x)} -4.2Z" fill="${ink}"/>`
+    case 'big':
+      return `<circle cx="${n(x)}" cy="0" r="3.8" fill="${ink}"/><circle cx="${n(x - 1.2)}" cy="-1.3" r="1.3" fill="${skin}"/><circle cx="${n(x + 1.3)}" cy="1.3" r="0.6" fill="${skin}"/>`
+    case 'spiral':
+      return stroke(
+        `M${n(x)} 0A1 1 0 0 1 ${n(x + 1)} 0A2 2 0 0 1 ${n(x - 1.8)} 0.6A3.2 3.2 0 0 1 ${n(x + 3.6)} -0.8`,
+        ink,
+        1.4,
+      )
     case 'shades':
       return (
         `<path d="M${n(x - 6)} -3.2H${n(x + 6)}Q${n(x + 6.2)} 3.4 ${n(x)} 4Q${n(x - 6.2)} 3.4 ${n(x - 6)} -3.2Z" fill="${ink}"/>` +
@@ -158,8 +192,9 @@ function brows(kind: Brows, s: number, ink: string, w = 2.2): string {
     if (type === 'up') return stroke(`M${n(x - 4)} -7.6Q${n(x)} -10.2 ${n(x + 4)} -7.6`, ink, w)
     if (type === 'flat') return stroke(`M${n(x - 4)} -8.4L${n(x + 4)} -8.4`, ink, w)
     if (type === 'high') return stroke(`M${n(x - 4)} -10.6Q${n(x)} -13.4 ${n(x + 4)} -10.6`, ink, w)
-    if (type === 'angry') return stroke(`M${n(x + k * 4)} -10.6L${n(x - k * 4)} -7.4`, ink, w)
-    return stroke(`M${n(x + k * 4)} -9.6L${n(x - k * 4)} -7.8`, ink, w)
+    if (type === 'worried') return stroke(`M${n(x - k * 4)} -10.4L${n(x + k * 4)} -7.8`, ink, w)
+    // moody: low, level and heavy.
+    return stroke(`M${n(x - 4)} -7.6L${n(x + 4)} -7.6`, ink, w + 0.6)
   }
   return kind === 'raise1' ? one(-1, 'flat') + one(1, 'high') : one(-1, kind) + one(1, kind)
 }
@@ -192,6 +227,17 @@ function mouth(kind: LineMouth, c: Ink): string {
       return stroke('M-2.8 12.6Q0 14.8 2.8 12.6', ink, c.w)
     case 'o':
       return `<ellipse cx="0" cy="13.6" rx="2.4" ry="3" fill="${ink}"/>`
+    case 'cat':
+      return stroke('M-4.6 11.6Q-2.3 14.6 0 11.8Q2.3 14.6 4.6 11.6', ink, c.w)
+    case 'blep':
+      return (
+        `<path d="M-1.8 12.6Q-1.8 16.4 0 16.4Q1.8 16.4 1.8 12.6Z" fill="${tongue}" stroke="${ink}" stroke-width="1.2" stroke-linejoin="round"/>` +
+        stroke('M-4.4 11.8Q0 13.8 4.4 11.8', ink, c.w)
+      )
+    case 'oh':
+      return `<ellipse cx="0" cy="13.8" rx="3.4" ry="4.2" fill="${ink}"/><ellipse cx="0" cy="16.2" rx="2" ry="1.3" fill="${tongue}"/>`
+    case 'wobble':
+      return stroke('M-4.6 13.4Q-2.3 11.4 0 13.2Q2.3 15 4.6 12.8', ink, c.w)
   }
 }
 
@@ -323,28 +369,9 @@ export const SCHEMES: Record<Scheme, true> = {
   bold: true,
   sunrise: true,
 }
-// Six skin tones, given equal weight, and natural hair.
-const SKINS = [
-  [0.93, 0.035, 65],
-  [0.86, 0.055, 60],
-  [0.77, 0.075, 55],
-  [0.67, 0.085, 48],
-  [0.56, 0.08, 42],
-  [0.45, 0.065, 38],
-] as const
-const HAIRS = [
-  [0.27, 0.02, 40],
-  [0.36, 0.04, 50],
-  [0.48, 0.08, 55],
-  [0.63, 0.1, 70],
-  [0.8, 0.1, 88],
-  [0.74, 0.01, 280],
-  [0.56, 0.14, 40],
-] as const
-
 export type Colors = Ink & {
   hair: string
-  /** Set on darker skin under pale hair: a pale beard there reads as a caricature. */
+  /** Natural facial hair: the hair colour, never paler than the skin (unset in the line schemes). */
   beard?: string
   cloth: string
   cloth2: string
@@ -352,34 +379,49 @@ export type Colors = Ink & {
   bg: string | null
   blush: boolean
   flat: boolean
+  /** The person's natural hair is grey or white, in any scheme: no seeded beard. */
+  grey: boolean
 }
 
-/** One avatar's colours. Every draw is always taken, so a scheme never shifts the person. */
-export function schemeColors(g: Rng, scheme: Scheme, hue: number): Colors {
-  const skin = g.pick(SKINS)
-  const hair = g.pick(HAIRS)
+const VIVID = { l: 0.74, c: 0.16 }
+
+/**
+ * One avatar's colours. Every draw is always taken, so a scheme never shifts the person. `skin` is
+ * the people skin tone, drawn by the caller from its own fork.
+ */
+export function schemeColors(
+  g: Rng,
+  scheme: Scheme,
+  hue: number,
+  skin = 0,
+  tone: { l: number; c: number } = VIVID,
+): Colors {
+  // The palette's lightness and chroma, relative to vivid: vivid changes nothing, pastel lifts the
+  // fills toward white and softens them, muted greys them. Ink and hair keep their depth.
+  const k = tone.c / VIVID.c
+  const up = (tone.l - VIVID.l) / (1 - VIVID.l)
+  const fill = (l: number, c: number, h: number) => lch(l + up * (1 - l), c * k, h)
+  const sk = skinTone(skin)
+  const hi = g.pick(HAIR_DRAW)
+  const ht = hairTone(hi)
   const clothH = hue + g.float(-30, 30)
   const wallPick = g.next()
   const hairPick = g.next()
   const nat: Colors = {
     ink: '#1f1c2a',
-    skin: lch(skin[0], skin[1], skin[2]),
-    hair: lch(hair[0], hair[1], hair[2]),
-    cloth: lch(0.76, 0.11, clothH),
-    cloth2: lch(0.64, 0.12, clothH + 40),
-    bg: lch(0.95, 0.03, hue),
+    skin: sk.b,
+    hair: ht.b,
+    beard: beardOf(ht, sk),
+    cloth: fill(0.76, 0.11, clothH),
+    cloth2: fill(0.64, 0.12, clothH + 40),
+    bg: fill(0.95, 0.03, hue),
     blush: true,
     flat: false,
+    grey: isGrey(hi),
     tongue: lch(0.7, 0.15, 15),
   }
   // Darker skin: near-black ink and thicker lines, so brows, eyes and mouth keep their contrast.
-  if (skin[0] < 0.62)
-    Object.assign(nat, {
-      ink: '#0b080c',
-      w: 2.8,
-      bw: 3,
-      ...(hair[0] > 0.5 && { beard: lch(0.27, 0.02, 40) }),
-    })
+  if (sk.l < 0.62) Object.assign(nat, { ink: '#0b080c', w: 2.8, bw: 3 })
   const walls = WALLS[scheme]
   if (walls)
     return {
@@ -399,12 +441,12 @@ export function schemeColors(g: Rng, scheme: Scheme, hue: number): Colors {
   const t =
     scheme === 'duotone'
       ? {
-          ink: lch(0.3, 0.07, hue),
-          skin: lch(0.98, 0.012, hue),
-          hair: [lch(0.3, 0.07, hue)],
-          cloth: lch(0.9, 0.05, hue),
-          cloth2: lch(0.3, 0.07, hue),
-          bg: lch(0.93, 0.04, hue),
+          ink: lch(0.3, 0.07 * k, hue),
+          skin: fill(0.98, 0.012, hue),
+          hair: [lch(0.3, 0.07 * k, hue)],
+          cloth: fill(0.9, 0.05, hue),
+          cloth2: lch(0.3, 0.07 * k, hue),
+          bg: fill(0.93, 0.04, hue),
         }
       : LINE[scheme]
   if (!t) return nat

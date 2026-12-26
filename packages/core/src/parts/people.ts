@@ -1,7 +1,11 @@
+import type { Rng } from '../prng.ts'
 import { lch } from '../styles/paint.ts'
 import { circle, line } from './draw.ts'
 
-/** Skin and hair tones of the 1.5 people styles. Their own draws, never tied to anything else. */
+/**
+ * Skin and hair tones of the people styles. Skin is its own draw, never tied to anything else. 2.0
+ * appends tones 6 to 9, so `skin: 3` keeps its meaning; they sit between the first six in lightness.
+ */
 const SKIN = [
   [0.93, 0.035, 72],
   [0.85, 0.06, 64],
@@ -9,7 +13,33 @@ const SKIN = [
   [0.63, 0.095, 48],
   [0.51, 0.085, 42],
   [0.39, 0.065, 36],
+  [0.89, 0.045, 80],
+  [0.7, 0.075, 74],
+  [0.57, 0.09, 45],
+  [0.32, 0.055, 34],
 ] as const
+/** The `skin` option's name for each tone, by index. */
+export const SKIN_NAMES = [
+  'porcelain',
+  'cream',
+  'sand',
+  'almond',
+  'chestnut',
+  'cocoa',
+  'ivory',
+  'honey',
+  'caramel',
+  'mocha',
+] as const
+export type SkinName = (typeof SKIN_NAMES)[number]
+/** The skin names from lightest to darkest, as the option lists them. */
+export const SKIN_OPTION: readonly SkinName[] = [0, 6, 1, 2, 7, 3, 8, 4, 5, 9].map(
+  (i) => SKIN_NAMES[i]!,
+)
+/** Lightness, chroma and hue of each skin tone. */
+export const SKIN_LCH: readonly (readonly [number, number, number])[] = SKIN
+/** The seed's skin tone index, from its own fork. */
+export const drawSkin = (rng: Rng): number => rng.fork('skin').int(0, SKIN.length - 1)
 export type SkinTone = { b: string; s: string; d: string; hi: string; l: number }
 /** Base, shade, deep, highlight and lightness of skin tone `i` (0–5). */
 export function skinTone(i: number): SkinTone {
@@ -23,7 +53,10 @@ export function skinTone(i: number): SkinTone {
   }
 }
 
-/** 0 black, 1 dark brown, 2 brown, 3 auburn, 4 blond, 5 grey, 6 white. */
+/**
+ * 0 black, 1 dark brown, 2 brown, 3 auburn, 4 blond, 5 grey, 6 white, then (2.0) 7 copper, 8 light
+ * brown, 9 strawberry blond, 10 platinum, 11 blue-black.
+ */
 const HAIRC = [
   [0.2, 0.015, 60],
   [0.29, 0.045, 50],
@@ -32,7 +65,32 @@ const HAIRC = [
   [0.76, 0.09, 85],
   [0.66, 0.008, 250],
   [0.9, 0.006, 250],
+  [0.58, 0.13, 45],
+  [0.52, 0.065, 62],
+  [0.74, 0.1, 62],
+  [0.88, 0.035, 95],
+  [0.24, 0.03, 265],
 ] as const
+/** The `haircolor` option's name for each natural hair tone, by index. */
+export const HAIR_NAMES = [
+  'black',
+  'darkbrown',
+  'brown',
+  'auburn',
+  'blond',
+  'grey',
+  'white',
+  'copper',
+  'lightbrown',
+  'strawberry',
+  'platinum',
+  'blueblack',
+] as const
+export type HairName = (typeof HAIR_NAMES)[number]
+/** The seeded mix: dark tones most often, grey and white least. */
+export const HAIR_DRAW: readonly number[] = [0, 0, 1, 1, 1, 2, 2, 8, 3, 7, 4, 4, 9, 10, 11, 5, 6]
+/** Grey and white hair never come with a seeded beard. */
+export const isGrey = (i: number): boolean => i === 5 || i === 6
 export type HairTone = { b: string; s: string; hi: string; l: number; c: number; h: number }
 export function hairTone(i: number): HairTone {
   const [l, c, h] = HAIRC[i]!

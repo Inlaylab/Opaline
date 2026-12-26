@@ -1,59 +1,141 @@
 ---
+import '../../styles/pages.css'
+import '../../styles/style-pages.css'
+import { createAvatar } from '@inlaylab/opaline'
+import { STYLES } from '@inlaylab/opaline/all'
 import Base from '../../layouts/Base.astro'
-import { KINDS, RANGES, STYLE_INFO } from '../../data/styles'
-import StyleTile from '../../components/StyleTile.astro'
+import Wave from '../../components/Wave.astro'
+import { GROUPS, NEWEST, STYLE_INFO } from '../../data/catalog'
+import { COVER } from '../../scripts/styles'
 
-const SEED = 'Ada Lovelace'
-// Grouped as the filter tabs are, so "All" reads tab by tab.
-const ORDER = ['folk', 'moji', 'inkwell', 'doodle', 'faces', 'critters', 'plush', 'clay', 'isometric', 'automata', 'beasties', 'gradient', 'morph', 'pip', 'cosmos', 'aura', 'contour', 'initials', 'glass']
-const INFO = Object.fromEntries(STYLE_INFO.map((s) => [s.id, s]))
-const PLURAL: Record<string, string> = { family: 'families', body: 'bodies', accessory: 'accessories', hair: 'hairstyles', eyes: 'eyes' }
-// What the style is known for, counted from the data: "19 animals", "14 forms".
-const count = (id: string) => `${RANGES[id]!.values.length} ${PLURAL[RANGES[id]!.option] ?? `${RANGES[id]!.option}s`}`
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+// Each card draws its own name, so the wall shows many people; a typed name redraws them all.
+const seedOf = (id: string) => COVER[id] ?? 'Ada'
+const draw = (id: string) => {
+  const style = STYLES[id as keyof typeof STYLES]
+  return createAvatar(style, { seed: seedOf(id), size: 160, instance: `g${id}`, shape: 'square' } as never).svg
+}
+// Small alternating tilts, the same hand as the home page fan.
+const TILT = [-4, 3, -2, 4, -3, 2, -1, 3]
+const INLINE = ['postage', 'dinos', 'glass']
 ---
 
-<Base page="styles" title="Opaline styles: nineteen avatar looks from one seed" description="Every Opaline avatar style, drawn for the same name: Gradient, Morph, Aura, Pip, Cosmos, Faces, Contour, Clay, Plush, Critters, Isometric, Automata, Beasties, Folk, Doodle, Moji, Inkwell, Initials and Glass.">
-  <div class="field page-field">
-    <div class="wrap page-head st-head">
-      <div>
-        <h1>Nineteen styles, one seed.</h1>
-        <p>Every tile draws the same name. Type another and watch all nineteen change.</p>
-      </div>
-      <label class="pill-field">
-        <span>Name</span>
-        <input id="styles-seed" value={SEED} autocomplete="off" spellcheck="false" />
-      </label>
-    </div>
-  </div>
+<Base page="styles" title={`All ${STYLE_INFO.length} avatar styles | Opaline`} description={`Every Opaline avatar style, ${STYLE_INFO.length} in nine families: people, crafted people, animals, creatures, robots, shapes with faces, letters, patterns and scenes.`}>
+  <section class="wrap gal-hero" aria-labelledby="gal-title">
+    <h1 id="gal-title">
+      {STYLE_INFO.length} styles<span class="gal-fan" aria-hidden="true">
+        {INLINE.map((id) => <span set:html={createAvatar(STYLES[id as keyof typeof STYLES], { seed: 'Mira Okafor', size: 80, instance: `i${id}`, shape: 'square' } as never).svg} />)}
+      </span><br />one seed.
+    </h1>
+    <p>Every card shows a different person. Type a name to draw one person in all {STYLE_INFO.length}.</p>
+    <form class="sx-form" id="gal-form" role="search" aria-label="Draw a name">
+      <label class="sr-only" for="gal-seed">Your name</label>
+      <input id="gal-seed" value="" placeholder="Your name" autocomplete="off" spellcheck="false" maxlength="64" />
+      <button class="icon-btn" id="gal-shuffle" type="button" aria-label="Random name" title="Random name">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path></svg>
+      </button>
+    </form>
+  </section>
 
-  <div class="wrap st-body">
-    <fieldset class="skin" id="style-filter">
-      <legend class="sr-only">Show</legend>
-      {[['', 'All'], ...KINDS].map(([kind, name]) => (
-        <label>
-          <input type="radio" name="kind" value={kind} checked={!kind} autocomplete="off" />
-          <span>{name}</span>
-        </label>
-      ))}
-    </fieldset>
-    <div class="st-cards" id="style-wall">
-      {ORDER.map((id) => <StyleTile info={INFO[id]!} seed={SEED} instance={`i${id}`} count={count(id)} />)}
+  <Wave tone="lav" />
+  <div class="sx-band">
+    <div class="wrap gal">
+      <fieldset class="gal-filter" id="gal-filter">
+        <legend class="sr-only">Show</legend>
+        {[['', 'All'], ...GROUPS].map(([g, name]) => (
+          <label>
+            <input type="radio" name="group" value={g} checked={!g} autocomplete="off" />
+            <span>{name} <small>{g ? STYLE_INFO.filter((s) => s.group === g).length : STYLE_INFO.length}</small></span>
+          </label>
+        ))}
+      </fieldset>
+      <div class="gal-rooms">
+        {GROUPS.map(([g, name]) => {
+          const list = STYLE_INFO.filter((s) => s.group === g)
+          return (
+            <section class="gal-group" data-group={g} id={g} aria-labelledby={`${g}-title`}>
+              <h2 id={`${g}-title`}>{name} <small>{list.length} styles</small></h2>
+              <ul class="gal-cards">
+                {list.map((s, i) => (
+                  <li>
+                    <a class="gal-card" href={`${BASE}styles/${s.id}/`}>
+                      <span class="gal-text">
+                        <b>{s.name}</b>
+                        <small>{s.hint}</small>
+                        {s.since === NEWEST && <em>New in {NEWEST}</em>}
+                      </span>
+                      <span class="gal-face" style={`--r:${TILT[i % TILT.length]}deg`} data-face={s.id} data-group={s.group} data-seed={seedOf(s.id)} set:html={draw(s.id)} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        })}
+      </div>
     </div>
   </div>
+  <Wave tone="lav" flip />
 
   <script>
     import { createAvatar } from '@inlaylab/opaline'
-    import { STYLES, filterByKind, onTile } from '../../scripts/styles'
-    import { siteHue } from '../../scripts/hue'
+    import { gradient } from '@inlaylab/opaline/gradient'
+    import { load } from '../../scripts/looks'
+    import { randomName } from '../../scripts/names'
+    import { hueOf, paintHue, perFrame, swap } from '../../scripts/styles'
 
-    const input = document.getElementById('styles-seed') as HTMLInputElement
-    input.addEventListener('input', () => {
-      const seed = input.value
-      for (const el of document.querySelectorAll<HTMLElement>('[data-styles-face]'))
-        el.innerHTML = createAvatar(STYLES[el.dataset.stylesFace!]!, { seed, size: 120, instance: `i${el.dataset.stylesFace}`, ...onTile(el.dataset.stylesFace!) } as never).svg
-      document.documentElement.style.setProperty('--hue', String(siteHue(createAvatar(STYLES.gradient!, { seed }).toJSON().hue as number)))
+    const input = document.getElementById('gal-seed') as HTMLInputElement
+    const filter = document.getElementById('gal-filter')!
+    const groups = [...document.querySelectorAll<HTMLElement>('.gal-group')]
+    let turn = 0
+    // Only cards on screen redraw at once; the rest catch up when they scroll in.
+    const seen = new Set<HTMLElement>()
+    const drawn = new WeakMap<HTMLElement, string>()
+    const redraw = (el: HTMLElement) => {
+      // An empty field brings back each card's own name.
+      const seed = input.value || el.dataset.seed!
+      if (drawn.get(el) === seed) return
+      const mine = turn
+      load(el.dataset.face!).then((style) => {
+        if (mine !== turn) return
+        drawn.set(el, seed)
+        swap(el, createAvatar(style, { seed, size: 160, instance: `g${el.dataset.face}`, shape: 'square' } as never).svg)
+      })
+    }
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const el = e.target as HTMLElement
+        if (e.isIntersecting) seen.add(el), redraw(el)
+        else seen.delete(el)
+      }
+    })
+    const faces = [...document.querySelectorAll<HTMLElement>('.gal-card [data-face]')]
+    for (const el of faces) drawn.set(el, el.dataset.seed!), io.observe(el)
+    const named = perFrame(() => {
+      turn++
+      if (input.value) paintHue(hueOf(createAvatar(gradient, { seed: input.value }).toJSON(), input.value))
+      for (const el of seen) redraw(el)
+    })
+    input.addEventListener('input', named)
+    document.getElementById('gal-form')!.addEventListener('submit', (e) => e.preventDefault())
+    document.getElementById('gal-shuffle')!.addEventListener('click', () => {
+      input.value = randomName(input.value)
+      named()
     })
 
-    filterByKind(document.getElementById('style-filter')!, document.getElementById('style-wall')!)
+    // The filter and the address agree: /styles/#people opens on People.
+    const show = (g: string) => {
+      for (const s of groups) s.hidden = !!g && s.dataset.group !== g
+      const radio = filter.querySelector<HTMLInputElement>(`input[value="${g}"]`)
+      if (radio) radio.checked = true
+    }
+    filter.addEventListener('change', (e) => {
+      const g = (e.target as HTMLInputElement).value
+      show(g)
+      history.replaceState(null, '', g ? `#${g}` : location.pathname)
+    })
+    const fromHash = () => show(groups.some((s) => s.dataset.group === location.hash.slice(1)) ? location.hash.slice(1) : '')
+    addEventListener('hashchange', fromHash)
+    fromHash()
   </script>
 </Base>

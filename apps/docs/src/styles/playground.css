@@ -1,0 +1,836 @@
+/*
+ * The playground: a tool, not a page. A dark pill bar of controls with the one persimmon action, the
+ * stage on a lavender blob with a wavy edge, and the options beside it as rounded cards.
+ */
+body[data-page='playground'] {
+  --pg-h: calc(100dvh - 72px);
+  /* A quiet surface for tiles that sit on a card: a touch of ink, so it reads in both themes. */
+  --pg-tile: color-mix(in oklab, var(--foreground) 5%, var(--card));
+}
+.pg {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 16px 20px;
+  max-width: 1440px;
+  height: var(--pg-h);
+  margin-inline: auto;
+  /* Room above the bar, so a focus ring never slips under the sticky header. */
+  padding: 12px var(--pad) var(--gut);
+}
+
+/* The bar: one dark pill, like the hero's name field, with Download as its persimmon action. */
+.pg-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--r-field);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  /* Paper on ink: the focus ring stays clear of the dark pill in both themes. */
+  --ring: var(--primary-foreground);
+}
+.pg-name {
+  flex: 1 1 240px;
+  max-width: 520px;
+  margin-right: auto;
+}
+/* Every control in the bar is one height, so the row lines up. */
+.pg-bar .pill-field {
+  height: 44px;
+  padding: 0 3px 0 18px;
+  border: 0;
+  background: color-mix(in oklab, currentColor 9%, transparent);
+  color: inherit;
+}
+.pg-bar .pill-field > span {
+  color: color-mix(in oklab, currentColor 72%, transparent);
+}
+.pg-bar .pill-field input {
+  height: 100%;
+  font-size: 16px;
+  caret-color: var(--pop);
+}
+.pg-bar .pill-field .icon-btn {
+  width: 38px;
+  height: 38px;
+}
+:is(.pg-bar > .btn, .pg-bar > details > .btn) {
+  gap: 8px;
+  border-color: transparent;
+  background: color-mix(in oklab, currentColor 10%, transparent);
+}
+:is(.pg-bar > .btn, .pg-bar > details > .btn):hover {
+  background: color-mix(in oklab, currentColor 18%, transparent);
+}
+.pg-bar > details > .btn.primary {
+  background: var(--pop);
+  color: var(--ink);
+}
+.pg-bar > details > .btn.primary:hover {
+  background: color-mix(in oklab, var(--pop) 86%, white);
+}
+
+/* The bar's dropdowns: a summary that opens a panel below it. */
+.pg-menu {
+  position: relative;
+}
+.pg-menu > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+.pg-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.pg-trigger {
+  height: 44px;
+  padding: 0 16px 0 6px;
+  border-radius: 99px;
+  background: color-mix(in oklab, currentColor 14%, transparent);
+  font-weight: 650;
+}
+.pg-trigger:hover {
+  background: color-mix(in oklab, currentColor 22%, transparent);
+}
+.pg-trigger i {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.pg-trigger i svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#pg-style-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pg-style[open] .chev {
+  rotate: 180deg;
+}
+
+/* Popups: rounded paper panels. They sit inside the dark bar, so they set their own ink back. */
+.pg-pop {
+  --ring: var(--accent);
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  gap: 14px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 2 * var(--gut)));
+  padding: 20px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-field);
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: 0 24px 60px -16px color-mix(in oklab, black 30%, transparent);
+}
+/* Code and Download open as a popup in the middle of the screen; a click on the dim closes it. */
+#pg-code-menu .pg-pop,
+#pg-dl-menu .pg-pop {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 50;
+  max-height: calc(100dvh - 2 * var(--gut));
+  overflow: auto;
+  padding: 28px;
+  translate: -50% -50%;
+  box-shadow: 0 24px 80px color-mix(in oklab, black 40%, transparent);
+  animation: pop-in 0.18s ease-out;
+}
+#pg-code-menu[open]::before,
+#pg-dl-menu[open]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: color-mix(in oklab, black 55%, transparent);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.18s ease-out;
+}
+.pg-pop h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 640px) and (prefers-reduced-motion: no-preference) {
+  .pg-pick {
+    animation: sheet-up 0.24s var(--ease);
+  }
+}
+@keyframes sheet-up {
+  from {
+    translate: 0 40%;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pg-code-menu .pg-pop,
+  #pg-dl-menu .pg-pop,
+  #pg-code-menu[open]::before,
+  #pg-dl-menu[open]::before,
+  .pg-style[open]::before {
+    animation: none;
+  }
+}
+.pg-code {
+  width: min(640px, calc(100vw - 2 * var(--gut)));
+}
+.pg-code pre {
+  max-height: 50dvh;
+  margin: 0;
+  overflow: auto;
+  border-radius: 20px;
+  background: var(--pg-tile);
+  font-size: 13px;
+}
+.pg-pop .tabs {
+  flex-wrap: wrap;
+  justify-self: start;
+  /* Half a row's height: a pill on one row, a soft card when the tabs wrap on a phone. */
+  border-radius: 24px;
+}
+.pg-pop .tab {
+  border-radius: 999px;
+}
+.pg-code > .btn,
+.pg-export > .btn {
+  justify-self: start;
+}
+.pg-export {
+  width: min(420px, calc(100vw - 2 * var(--gut)));
+}
+.pg-dl {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pg-dl .btn {
+  height: 56px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--pg-tile);
+  font: 700 16px var(--mono);
+}
+.pg-dl .btn:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.pg-export p {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* The style picker: the search across the top, the families as pills on a rail to the left, the
+   faces as pebble cards on the right. A click on the rail scrolls its family into view; scrolling
+   lights its name. */
+.pg-pick {
+  display: grid;
+  grid-template:
+    'top top' auto
+    'rail list' minmax(0, 1fr)
+    / 208px minmax(0, 1fr);
+  gap: 0;
+  width: min(1000px, calc(100vw - 2 * var(--pad)));
+  max-width: none;
+  height: min(78dvh, 720px);
+  padding: 0;
+  overflow: hidden;
+}
+/* A light dim behind the open picker: a click on it lands on the <details> and closes it. */
+.pg-style[open]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: color-mix(in oklab, black 22%, transparent);
+  animation: fade-in 0.18s ease-out;
+}
+.pg-pick-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 14px 12px;
+}
+.pg-find {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+}
+.pg-rail {
+  grid-area: rail;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 14px 14px;
+  padding: 10px;
+  border-radius: 22px;
+  background: var(--pg-tile);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.pg-rail button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted-foreground);
+  font: 500 14.5px var(--sans);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pg-rail button small {
+  font: 500 12px var(--mono);
+  opacity: 0.8;
+}
+.pg-rail button:hover {
+  background: var(--card);
+  color: var(--foreground);
+}
+.pg-rail button[aria-current='true'] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 650;
+}
+.pg-list {
+  grid-area: list;
+  position: relative;
+  min-height: 0;
+  padding: 0 18px 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pg-pick fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0 0 14px;
+  border: 0;
+}
+.pg-pick legend {
+  margin: 0;
+  padding: 10px 4px 10px;
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.pg-none {
+  margin: 32px 6px;
+}
+.pg-pick label,
+.chips label {
+  position: relative;
+}
+.pg-pick input[type='radio'],
+.chips input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+/* Each style is a pebble: a soft rounded card, its face tilted like a card in the hero's hand. */
+.pg-pick span {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  height: 100%;
+  padding: 14px 8px 12px;
+  border-radius: 26px;
+  background: var(--pg-tile);
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+.pg-pick i {
+  width: 100%;
+  max-width: 72px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 24%;
+  rotate: -3deg;
+  box-shadow: 0 8px 16px -8px color-mix(in oklab, black 35%, transparent);
+}
+.pg-pick label:nth-of-type(even) i {
+  rotate: 3deg;
+}
+.pg-pick label:hover i {
+  rotate: 0deg;
+  translate: 0 -3px;
+}
+.pg-pick i svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pg-pick label:hover span {
+  background: color-mix(in oklab, var(--foreground) 9%, var(--card));
+}
+/* The current style: an ink ring round its face, the one way the site marks a face choice. */
+.pg-pick input:checked + span {
+  font-weight: 700;
+}
+.pg-pick input:checked + span i {
+  rotate: 0deg;
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 5.5px var(--foreground);
+}
+.pg-pick label:has(input:focus-visible) span,
+.chips label:has(input:focus-visible) span {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* The stage: a lavender blob with one oversized corner and a wavy edge toward the options. The
+   face sits in a tilted squircle with the name tag clipped on; the small sizes are pebbles. */
+/* Two classes: .field sets its own ground in both themes, and the stage's lavender must win. */
+.pg .pg-stage {
+  --field: var(--lav);
+  background: var(--lav);
+}
+.pg-stage {
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 400' preserveAspectRatio='none'%3E%3Cpath d='M0 0H22C40 70 40 130 24 200S6 330 22 400H0Z'/%3E%3C/svg%3E");
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 20px;
+  min-height: 0;
+  margin: 0;
+  padding: 28px clamp(36px, 4vw, 64px) 40px clamp(24px, 3vw, 48px);
+  border-radius: 48px 48px 48px 140px;
+  overflow: hidden;
+  mask:
+    linear-gradient(#000 0 0) left / calc(100% - 39px) 100% no-repeat,
+    var(--wave) right / 40px 100% no-repeat;
+}
+/* The big face holds the middle column; the small sizes sit to its right, so it stays centred. */
+.pg-sizes {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  align-self: center;
+  justify-self: stretch;
+  gap: 36px;
+}
+.pg-sizes > figure {
+  position: relative;
+  grid-column: 2;
+  isolation: isolate;
+}
+/* Two overlapping colour circles behind the frame, the site's bubbles. */
+.pg-sizes > figure::before,
+.pg-sizes > figure::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.pg-sizes > figure::before {
+  top: -10%;
+  left: -24%;
+  width: 72%;
+  aspect-ratio: 1;
+  background: var(--peach);
+}
+.pg-sizes > figure::after {
+  right: -20%;
+  bottom: 16%;
+  width: 48%;
+  aspect-ratio: 1;
+  background: var(--butter);
+}
+.pg-sizes figure {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin: 0;
+}
+.pg-sizes figcaption {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: color-mix(in oklab, var(--field-ink) 7%, transparent);
+  color: var(--field-muted);
+  font: 500 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+.pg-sizes [data-size] {
+  display: block;
+  background: var(--card);
+  box-shadow: 0 16px 30px -12px color-mix(in oklab, black 30%, transparent);
+}
+.pg-sizes [data-size] svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pg-sizes [data-size='256'] {
+  width: clamp(200px, 25vw, 330px);
+  aspect-ratio: 1;
+  padding: 7%;
+  border-radius: 24%;
+  rotate: -3deg;
+}
+.pg-small {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+}
+.pg-small [data-size] {
+  box-sizing: content-box;
+}
+.pg-sizes [data-size='64'] {
+  width: 64px;
+  height: 64px;
+  padding: 8px;
+  border-radius: 24px;
+  rotate: 4deg;
+}
+.pg-sizes [data-size='32'] {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  border-radius: 14px;
+  rotate: -5deg;
+}
+/* The name tag, the hero's persimmon pill, clipped to the top of the frame. */
+.pg-tag {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  z-index: 2;
+  max-width: 80%;
+  padding: 6px 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--pop);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  translate: -50% 0;
+  rotate: -3deg;
+}
+.pg-title {
+  text-align: center;
+}
+.pg-title h2 {
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 3.25rem);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.pg-title p {
+  max-width: 46ch;
+  margin: 10px auto 0;
+  color: var(--field-muted);
+  text-wrap: pretty;
+}
+
+/* Options: each option a rounded card, every value drawn as the avatar it makes. */
+.pg-side {
+  min-height: 0;
+  /* Room round the cards, so a focus ring is never clipped by the scroll box. */
+  padding: 4px 6px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.pg-opts,
+#pg-fields {
+  display: grid;
+  gap: 14px;
+}
+.pg-row {
+  min-width: 0;
+  margin: 0;
+  padding: 18px 20px 20px;
+  border: 0;
+  border-radius: 32px;
+  background: var(--card);
+}
+#pg-fields > .pg-row:nth-child(even) {
+  border-radius: 32px 72px 32px 32px;
+}
+/* The option's name: a small ink pill, floated so it sits inside the card like any heading. */
+.pg-row legend,
+.pg-text > span {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 500 13px var(--mono);
+}
+.pg-row legend {
+  float: left;
+  margin: 0 0 14px;
+}
+.pg-row .chips {
+  clear: both;
+}
+.pg-text {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.pg-text .input {
+  max-width: 220px;
+  padding: 0 18px;
+  border-radius: 999px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 99px;
+  background: var(--pg-tile);
+  color: var(--muted-foreground);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chips label:hover span {
+  color: var(--foreground);
+}
+.chips input:checked + span {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+}
+.chips .icon span {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-radius: 30%;
+}
+.chips .icon i {
+  display: block;
+  width: 46px;
+  height: 46px;
+}
+.chips .icon i svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.chips .icon:hover span {
+  background: color-mix(in oklab, var(--foreground) 10%, var(--card));
+  translate: 0 -2px;
+}
+/* The pick: an ink ring, tilted and lifted a little like a card pulled from the hand. */
+.chips .icon input:checked + span {
+  background: var(--card);
+  box-shadow:
+    0 0 0 3px var(--card),
+    0 0 0 5.5px var(--foreground);
+  rotate: -4deg;
+  translate: 0 -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chips span,
+  .pg-pick i {
+    transition:
+      rotate 0.2s var(--ease),
+      translate 0.2s var(--ease),
+      background 0.15s;
+  }
+}
+
+/* The tool fills the screen, so the site footer would only push it around. */
+@media (min-width: 1041px) {
+  body[data-page='playground'] > footer {
+    display: none;
+  }
+}
+@media (max-width: 1280px) and (min-width: 1041px) {
+  .pg {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}
+/* Narrow: one column, the page scrolls. */
+@media (max-width: 1040px) {
+  .pg {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    height: auto;
+  }
+  /* The preview rides along under the header, so every option tap shows its change. Its wave
+     turns to the bottom edge, toward the options below. */
+  .pg-stage {
+    --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 32' preserveAspectRatio='none'%3E%3Cpath d='M0 0V18C70 34 130 34 200 18S330 2 400 18V0Z'/%3E%3C/svg%3E");
+    position: sticky;
+    top: 72px;
+    z-index: 5;
+    padding: 26px 16px 34px;
+    border-radius: 32px 32px 0 0;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 23px) no-repeat,
+      var(--wave) bottom / 100% 24px no-repeat;
+  }
+  .pg-sizes {
+    gap: 24px;
+  }
+  .pg-sizes [data-size='256'] {
+    width: 150px;
+  }
+  .pg-tag {
+    top: -12px;
+    padding: 4px 11px;
+    font-size: 12.5px;
+  }
+  .pg-title {
+    display: none;
+  }
+  .pg-side {
+    padding: 0;
+    overflow: visible;
+  }
+  /* Holds the option rows' place until the style loads, so the page below does not jump. */
+  #pg-fields:empty {
+    min-height: 520px;
+  }
+}
+@media (max-width: 640px) {
+  .pg-name {
+    order: -1;
+    flex-basis: 100%;
+    max-width: none;
+    margin-right: 0;
+  }
+  /* The style takes what the row leaves; the three actions shrink to round icons. */
+  .pg-style {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .pg-trigger {
+    width: 100%;
+  }
+  .pg-pick fieldset {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+  }
+  .pg-row {
+    padding: 16px 14px 18px;
+    border-radius: 28px;
+  }
+  #pg-fields > .pg-row:nth-child(even) {
+    border-radius: 28px 56px 28px 28px;
+  }
+  /* Phones: the picker rises as a sheet from the bottom, the families a row of pills. */
+  .pg-style[open]::before {
+    z-index: 59;
+    background: color-mix(in oklab, black 45%, transparent);
+  }
+  .pg-pick {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 60;
+    grid-template:
+      'top' auto
+      'rail' auto
+      'list' minmax(0, 1fr)
+      / minmax(0, 1fr);
+    width: 100%;
+    height: 86dvh;
+    border-width: 1.5px 0 0;
+    border-radius: var(--r-field) var(--r-field) 0 0;
+  }
+  .pg-rail {
+    flex-direction: row;
+    gap: 6px;
+    margin: 0 14px 10px;
+    padding: 6px;
+    border-radius: 999px;
+    overflow-x: auto;
+  }
+  /* Touch targets: 44px tall on a phone. */
+  .pg-rail button,
+  .pg-pop .tab,
+  .pg-pop .btn {
+    min-height: 44px;
+  }
+  .pg-list {
+    padding-inline: 14px;
+  }
+  /* No room to keep the big face centred: it and the small sizes sit side by side. */
+  .pg-sizes {
+    grid-template-columns: auto auto;
+    justify-content: center;
+    gap: 20px;
+  }
+  .pg-sizes > figure {
+    grid-column: 1;
+  }
+  .pg-sizes [data-size='256'] {
+    width: 132px;
+  }
+  .pg-small {
+    gap: 12px;
+  }
+  /* Code, Download and Reset shrink to icons, so the bar keeps two rows. */
+  .pg-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :is(.pg-bar > .btn, .pg-bar > details > .btn) {
+    width: 44px;
+    padding: 0;
+  }
+}
+@media (pointer: coarse) {
+  .pg-bar .pill-field .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "@inlaylab/opaline-svelte",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "Seeded avatars for Svelte 5: an SSR-safe Avatar component.",
   "keywords": [
     "avatar",
@@ -16,7 +16,7 @@
     "sveltekit",
     "ssr"
   ],
-  "homepage": "https://inlaylab.github.io/Opaline/",
+  "homepage": "https://opaline.inlaylab.dev/",
   "bugs": {
     "url": "https://github.com/Inlaylab/Opaline/issues"
   },

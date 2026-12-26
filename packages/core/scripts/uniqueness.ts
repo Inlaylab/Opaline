@@ -3,40 +3,14 @@
 // faces per style), so expect about N² / 2³³ repeats: ~1 at 100,000, ~116 at 1,000,000. `pnpm --filter @inlaylab/opaline uniqueness [N]`.
 import { createHash } from 'node:crypto'
 import { createAvatar, type Style } from '../src/index.ts'
-import { aura } from '../src/styles/aura.ts'
-import { clay } from '../src/styles/clay.ts'
-import { gradient } from '../src/styles/gradient.ts'
-import { initials } from '../src/styles/initials.ts'
-import { morph } from '../src/styles/morph.ts'
-import { pip } from '../src/styles/pip.ts'
-import { plush } from '../src/styles/plush.ts'
-import { moji } from '../src/styles/moji.ts'
-import { inkwell } from '../src/styles/inkwell.ts'
-import { isometric } from '../src/styles/isometric.ts'
-import { contour } from '../src/styles/contour.ts'
-import { faces } from '../src/styles/faces.ts'
-import { automata } from '../src/styles/automata.ts'
-import { beasties } from '../src/styles/beasties.ts'
-import { glass } from '../src/styles/glass.ts'
+import { STYLES as ALL } from '../src/all.ts'
 
 const N = Number(process.argv[2] ?? 100_000)
-const STYLES: Style<any>[] = [
-  morph,
-  gradient,
-  aura,
-  clay,
-  plush,
-  pip,
-  initials,
-  moji,
-  inkwell,
-  isometric,
-  contour,
-  faces,
-  automata,
-  beasties,
-  glass,
-]
+// Initials shows the seed's letters on a hue: two people with the same letters and a close hue look
+// alike by design, so it is left out of the claim.
+const STYLES: Style<any>[] = Object.values(ALL).filter((s) => s.name !== 'initials')
+// The 32-bit hash gives about N² / 2³³ repeats by chance; allow three times that.
+const SLACK = Math.ceil(((N * N) / 2 ** 33) * 3)
 // Seeds shaped like real ones: emails, display names and opaque IDs.
 const seed = (i: number) =>
   i % 3 === 0
@@ -54,9 +28,9 @@ for (const style of STYLES) {
         .update(createAvatar(style, { seed: seed(i) }).svg)
         .digest('base64'),
     )
-  ok &&= seen.size === N
+  ok &&= N - seen.size <= SLACK
   console.log(
-    `${style.name.padEnd(9)} ${seen.size.toLocaleString('en')} distinct of ${N.toLocaleString('en')}`,
+    `${style.name.padEnd(10)} ${seen.size.toLocaleString('en')} distinct of ${N.toLocaleString('en')}`,
   )
 }
 process.exit(ok ? 0 : 1)

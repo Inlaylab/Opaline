@@ -18,6 +18,10 @@ export type Accessory =
   | 'party'
   | 'headphones'
   | 'crown'
+  | 'cherry'
+  | 'heart'
+  | 'antenna'
+  | 'propeller'
 
 export const ACCESSORIES: Record<Accessory, true> = {
   none: true,
@@ -30,25 +34,18 @@ export const ACCESSORIES: Record<Accessory, true> = {
   sprout: true,
   bow: true,
   star: true,
-  // 1.3, opt-in only through `accessory`.
   pumpkin: true,
   party: true,
   headphones: true,
   crown: true,
+  // 2.0
+  cherry: true,
+  heart: true,
+  antenna: true,
+  propeller: true,
 }
-/** The 1.2 set: the only ones a seed draws. */
-export const SEEDED_ACCESSORIES: readonly Accessory[] = [
-  'none',
-  'beret',
-  'cap',
-  'beanie',
-  'glasses',
-  'shades',
-  'flower',
-  'sprout',
-  'bow',
-  'star',
-]
+/** Every accessory is drawn from the seed (2.0). */
+export const SEEDED_ACCESSORIES = Object.keys(ACCESSORIES) as readonly Accessory[]
 /** Worn on the face, so they need one. */
 export const EYEWEAR: Partial<Record<Accessory, true>> = { glasses: true, shades: true }
 
@@ -164,19 +161,16 @@ export function accessory(kind: Accessory, f: Fit): string {
       }
       return petals + el('circle', { cx: sx, cy: sy, r: 2.6, fill: lch(0.84, 0.16, 85) })
     }
+    // A four-point sparkle with pinched sides, never a five-point star.
     case 'star': {
-      let d = ''
-      for (let i = 0; i < 10; i++) {
-        const a = -Math.PI / 2 + (i / 10) * Math.PI * 2
-        const r = i % 2 ? 2.6 : 6
-        d += `${i ? 'L' : 'M'}${num(sx + Math.cos(a) * r)} ${num(sy + Math.sin(a) * r)}`
-      }
+      const q = (x: number, y: number) => `${num(sx + x)} ${num(sy + y)}`
+      const d = `M${q(0, -7.6)}Q${q(1, -1)} ${q(7.6, 0)}Q${q(1, 1)} ${q(0, 7.6)}Q${q(-1, 1)} ${q(-7.6, 0)}Q${q(-1, -1)} ${q(0, -7.6)}`
       const gold = tone(0.86, 0.16, 92, f.hue)
       return el('path', {
         d: d + 'Z',
         fill: gold,
         stroke: gold,
-        'stroke-width': 1.6,
+        'stroke-width': 1,
         'stroke-linejoin': 'round',
         transform: rot(dir * 14, sx, sy),
       })
@@ -225,6 +219,68 @@ export function accessory(kind: Accessory, f: Fit): string {
           fill: leaf,
           transform: rot(24, x + 4.6, y - 10),
         })
+      )
+    }
+    case 'cherry': {
+      const red = tone(0.6, 0.2, 25, f.hue)
+      const stem = tone(0.5, 0.12, 135, f.hue)
+      return el(
+        'g',
+        { transform: rot(dir * 12, sx, sy) },
+        el('path', {
+          d: `M${num(sx - 3.4)} ${num(sy + 2)}Q${num(sx - 1)} ${num(sy - 6)} ${num(sx + 2)} ${num(sy - 8)}Q${num(sx + 2.6)} ${num(sy - 3)} ${num(sx + 3.6)} ${num(sy + 1.4)}`,
+          fill: 'none',
+          stroke: stem,
+          'stroke-width': 1.3,
+          'stroke-linecap': 'round',
+        }) +
+          el('circle', { cx: sx - 3.4, cy: sy + 4, r: 3.6, fill: red }) +
+          el('circle', { cx: sx + 3.6, cy: sy + 3.4, r: 3.6, fill: red }) +
+          el('circle', { cx: sx - 4.6, cy: sy + 2.8, r: 1, fill: '#fff', opacity: 0.6 }),
+      )
+    }
+    case 'heart': {
+      const pink = tone(0.7, 0.18, 0, f.hue)
+      const h = (k: number) => num(k)
+      return el('path', {
+        d: `M${h(sx)} ${h(sy + 5)}C${h(sx - 7)} ${h(sy)} ${h(sx - 5)} ${h(sy - 6)} ${h(sx)} ${h(sy - 2.6)}C${h(sx + 5)} ${h(sy - 6)} ${h(sx + 7)} ${h(sy)} ${h(sx)} ${h(sy + 5)}Z`,
+        fill: pink,
+        transform: rot(dir * 16, sx, sy),
+      })
+    }
+    case 'antenna': {
+      const y = top + 2
+      const tip = tone(0.78, 0.16, 85, f.hue)
+      return (
+        el('path', {
+          d: `M${num(x)} ${num(y)}Q${num(x + dir * 5)} ${num(y - 7)} ${num(x + dir * 2)} ${num(y - 13)}`,
+          fill: 'none',
+          stroke: lch(0.3, 0.02, f.hue),
+          'stroke-width': 1.6,
+          'stroke-linecap': 'round',
+        }) +
+        el('circle', { cx: x + dir * 2, cy: y - 14.5, r: 3.4, fill: tip }) +
+        el('circle', { cx: x + dir * 2 - 1.1, cy: y - 15.6, r: 1, fill: '#fff', opacity: 0.7 })
+      )
+    }
+    case 'propeller': {
+      const bw = Math.min(w, 20)
+      const y = top + 6
+      const a = tone(0.68, 0.16, 250, f.hue)
+      const b = tone(0.82, 0.16, 90, f.hue)
+      const c = tone(0.64, 0.19, 25, f.hue)
+      return el(
+        'g',
+        { transform: tilt },
+        el('path', { d: dome(x, y, bw, bw * 0.55), fill: a }) +
+          el('path', {
+            d: `M${num(x)} ${num(y - bw * 0.73)}V${num(y - bw * 0.73 - 5)}`,
+            stroke: lch(0.3, 0.02, f.hue),
+            'stroke-width': 1.4,
+          }) +
+          el('ellipse', { cx: x - 5.5, cy: y - bw * 0.73 - 5.5, rx: 5.5, ry: 1.8, fill: c }) +
+          el('ellipse', { cx: x + 5.5, cy: y - bw * 0.73 - 5.5, rx: 5.5, ry: 1.8, fill: b }) +
+          el('circle', { cx: x, cy: y - bw * 0.73 - 5.5, r: 1.6, fill: lch(0.3, 0.02, f.hue) }),
       )
     }
     // 1.3 hats, drawn as the gate sheet draws them on a head centred at x 50 with its crown at y 30,

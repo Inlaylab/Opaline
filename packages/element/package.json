@@ -1,6 +1,6 @@
 {
   "name": "@inlaylab/opaline-element",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "<opaline-avatar>: seeded avatars as a framework-free custom element.",
   "keywords": [
     "avatar",
@@ -14,7 +14,7 @@
     "web-component",
     "custom-element"
   ],
-  "homepage": "https://inlaylab.github.io/Opaline/",
+  "homepage": "https://opaline.inlaylab.dev/",
   "bugs": {
     "url": "https://github.com/Inlaylab/Opaline/issues"
   },
@@ -33,6 +33,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
     }
   },
   "files": [

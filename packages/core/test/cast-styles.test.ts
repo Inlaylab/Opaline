@@ -12,6 +12,7 @@ import {
 import { MOJI_HAIR, MOJI_OUTFITS, moji } from '../src/styles/moji.ts'
 import { morph } from '../src/styles/morph.ts'
 import { TERRAINS, contour } from '../src/styles/contour.ts'
+import { STYLES as ALL } from '../src/all.ts'
 
 const seeds = (n: number, p = 's') => Array.from({ length: n }, (_, i) => `${p}-${i}`)
 const strip = (svg: string) => svg.replace(/a[0-9a-z]{7}-/g, 'ID-')
@@ -29,7 +30,7 @@ const STYLES: {
     name: 'moji',
     style: moji,
     tables: { hair: MOJI_HAIR, outfit: MOJI_OUTFITS, expression: CAST },
-    counts: { hair: 23, outfit: 15, expression: 26 },
+    counts: { hair: 33, outfit: 24, expression: 39 },
   },
   {
     name: 'inkwell',
@@ -41,7 +42,7 @@ const STYLES: {
       prop: INK_PROPS,
       expression: CAST,
     },
-    counts: { hair: 27, glasses: 8, mouth: 25, prop: 17, expression: 26 },
+    counts: { hair: 41, glasses: 12, mouth: 23, prop: 26, expression: 39 },
   },
   {
     name: 'isometric',
@@ -53,13 +54,13 @@ const STYLES: {
       pattern: ISO_PATTERNS,
       expression: CAST,
     },
-    counts: { body: 12, topper: 14, prop: 11, pattern: 9, expression: 26 },
+    counts: { body: 18, topper: 21, prop: 17, pattern: 14, expression: 39 },
   },
   {
     name: 'contour',
     style: contour,
     tables: { terrain: TERRAINS },
-    counts: { terrain: 4 },
+    counts: { terrain: 7 },
   },
 ]
 
@@ -127,18 +128,31 @@ describe.each(STYLES)('$name', ({ style, tables, counts }) => {
   })
 })
 
+// Values describe the drawing, never a faith, a people or a place.
+const BANNED =
+  /scarf|hijab|turban|flag|cross\b|fez|feather|mohawk|nordic|viking|tribal|aztec|celtic|kimono|sari\b|bindi|halo|tartan|oriental|indian|african|asian|arab|mexican|scottish|dutch|swiss|french|persian|moroccan/i
+describe('every style', () => {
+  test.each(Object.values(ALL).map((s) => [s.name, s] as const))(
+    '%s names its values by the drawing',
+    (name, style) => {
+      expect(JSON.stringify([name, style.options ?? {}])).not.toMatch(BANNED)
+    },
+  )
+})
+
 describe('moji', () => {
   const all = seeds(6000).map((seed) => json(moji, { seed }))
   test('skin is spread evenly', () => {
-    for (let s = 0; s < 6; s++) expect(all.filter((j) => j.skin === s).length).toBeGreaterThan(800)
+    for (let s = 0; s < 10; s++) expect(all.filter((j) => j.skin === s).length).toBeGreaterThan(400)
   })
   test('no pale facial hair on dark skin', () => {
     for (const j of all)
-      if ((j.skin as number) >= 3 && j.facial !== 'none')
+      // almond, caramel, cocoa and umber: the tones darker than lightness .68
+      if ([3, 4, 5, 9].includes(j.skin as number) && j.beard !== 'none')
         expect(['blond', 'grey', 'pink']).not.toContain(j.tone)
   })
   test('the moustache is two thin strokes, never one shape that reads as a lip', () => {
-    const seed = seeds(2000).find((s) => json(moji, { seed: s }).facial === 'moustache')!
+    const seed = seeds(2000).find((s) => json(moji, { seed: s }).beard === 'moustache')!
     expect(svgOf(moji, { seed })).toContain('M51.4 58.4Q47 57 43.6 59.6M53.6 58.4Q58 57 61.4 59.6')
   })
   test('the circle is the default, and none has no ground', () => {
@@ -155,8 +169,8 @@ describe('inkwell', () => {
     let seen = 0
     for (const seed of seeds(800)) {
       const j = json(inkwell, { seed })
-      expect(j.mouth === undefined).toBe(j.facial === 'moustache')
-      if (j.facial !== 'moustache') continue
+      expect(j.mouth === undefined).toBe(j.beard === 'moustache')
+      if (j.beard !== 'moustache') continue
       seen++
       expect(strip(svgOf(inkwell, { seed, mouth: 'laugh' }))).toBe(strip(svgOf(inkwell, { seed })))
     }
@@ -200,8 +214,9 @@ describe('isometric and contour', () => {
           `${terrain} ${seed}`,
         ).toBeGreaterThanOrEqual(3)
   })
-  test('contour averages at most 6 KB', () => {
+  // Dunes draw each band twice (shadow and sand), like layers.
+  test('contour averages at most 7 KB', () => {
     const total = seeds(500).reduce((t, seed) => t + svgOf(contour, { seed }).length, 0)
-    expect(total / 500).toBeLessThanOrEqual(6144)
+    expect(total / 500).toBeLessThanOrEqual(7168)
   })
 })

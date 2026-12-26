@@ -41,8 +41,33 @@ export type InkHair =
   | 'bucket'
   | 'beanie'
   | 'bun'
+  | 'quiff'
+  | 'flattop'
+  | 'crest'
+  | 'tousled'
+  | 'curtains'
+  | 'sidepart'
+  | 'coils'
+  | 'locs'
+  | 'halfup'
+  | 'lob'
+  | 'chignon'
+  | 'highpony'
+  | 'wavy'
+  | 'bowl'
 export type InkGlasses =
-  'none' | 'round' | 'square' | 'cateye' | 'aviator' | 'half' | 'tiny' | 'shield'
+  | 'none'
+  | 'round'
+  | 'square'
+  | 'cateye'
+  | 'aviator'
+  | 'half'
+  | 'tiny'
+  | 'shield'
+  | 'oval'
+  | 'chunky'
+  | 'wire'
+  | 'hex'
 export type InkMouth =
   | 'smile'
   | 'dimple'
@@ -61,8 +86,6 @@ export type InkMouth =
   | 'gum'
   | 'smirk'
   | 'smirk2'
-  | 'cat'
-  | 'kitten'
   | 'tongue'
   | 'whistle'
   | 'side'
@@ -87,13 +110,27 @@ export type InkProp =
   | 'gamepad'
   | 'phones'
   | 'pencil'
+  | 'donut'
+  | 'icecream'
+  | 'cupcake'
+  | 'mic'
+  | 'trophy'
+  | 'plane'
+  | 'apple'
+  | 'dog'
+  | 'umbrella'
+export type InkBeard = 'none' | 'beard' | 'moustache' | 'stubble' | 'goatee' | 'handlebar'
 export type InkwellOptions = {
+  /** Hair over the ears or a hat drops a seeded headphones or pencil, and only short cuts grow a seeded beard. */
   hair?: InkHair
   /** Not worn over an expression's own shades. */
   glasses?: InkGlasses
   /** Unset: one of the expression's mouths. A moustache keeps its own. */
   mouth?: InkMouth
+  /** A set prop always draws, even over the ears or a hat. */
   prop?: InkProp
+  /** Seeded only with short hair; asking always draws it. A moustache keeps its own mouth. */
+  beard?: InkBeard
   expression?: CastExpression
   /** The tile. Default `square`; `none` draws the person alone, transparent. */
   shape?: PersonaShape
@@ -236,6 +273,78 @@ const HAIR: Record<InkHair, Hair> = {
     f: 'M35 47C29 26 41 11 58 12C71 12 78 21 75.5 33C70 28 66 25 62 24C60 32 50 34 46 36C43 40 43 43 42 47C39 43 37 43 35 47Z',
     s: 'M41 33C44 24 50 19 58 18',
   },
+  quiff: {
+    f: 'M35 47C29 25 38 12 50 9C56 2 70 1 78 8C82 14 80 22 75 33C70 27 63 27 56 30C50 33 45 33 43.5 40L41.5 47C39 43 37 43 35 47Z',
+    s: 'M52 10C60 5 70 5 76 10',
+  },
+  flattop: {
+    f: 'M36 47L35 16Q35 12 39 12H72Q76 12 76 16L75.5 33C70 27 63 27 56 30C50 33 45 33 43.5 40L41.5 47C39 43 37.5 43 36 47Z',
+  },
+  crest: { f: 'M47 24C46 14 52 4 62 2C66 8 70 14 70 24C64 21 54 21 47 24Z', side: 1 },
+  tousled: {
+    f: 'M35 47C29 28 34 14 44 11C46 5 56 4 60 8C66 4 76 8 76 16C82 20 80 28 75 33L71 30L68 34L64 29L59 33L55 28L50 34L46 31C44 36 43 40 41.5 47C39 43 37 43 35 47Z',
+  },
+  curtains: {
+    f: 'M35 47C29 25 42 10 58 11C71 11 78 20 76 36C73 30 70 28 66 28C64 24 62 20 60 18C57 24 52 30 46 32C44 36 43 40 41.5 47C39 43 37 43 35 47Z',
+    s: 'M60 18C62 15 66 14 70 15M58 19C54 17 49 18 46 21',
+  },
+  sidepart: {
+    f: 'M35 47C29 25 42 10 58 11C71 11 78 20 75 33C68 30 58 24 52 17C49 26 45 32 43.5 40L41.5 47C39 43 37 43 35 47Z',
+    s: 'M52 17C58 13 66 13 72 17',
+  },
+  coils: {
+    c: [
+      [48, 15, 5.2],
+      [56, 13, 5.2],
+      [64, 14, 5.2],
+      [42, 20, 5.2],
+      [50, 20, 5.2],
+      [58, 19, 5.2],
+      [66, 19, 5.2],
+      [72, 22, 5],
+      [38, 26, 5.2],
+      [46, 26, 5.2],
+      [54, 25, 5],
+      [62, 25, 5],
+      [70, 27, 4.6],
+      [37, 33, 5.2],
+      [43, 32, 4.6],
+      [37, 40, 4.6],
+      [38, 46, 3.6],
+    ],
+  },
+  locs: {
+    b: 'M38 22C24 26 20 40 22 56L22 86Q22 90 25.5 90Q29 90 29 86L30 60H33V92Q33 96 36.5 96Q40 96 40 92V60L44 52Z',
+    f: 'M35 47C29 25 42 10 58 11C71 11 78 20 75 33C70 27 63 27 56 30C50 33 45 33 43.5 40L41.5 47C39 43 37 43 35 47Z',
+    s: 'M25.5 62V84M36.5 64V90',
+  },
+  halfup: {
+    b: 'M50 -1C57 -1 61 4 60 9C59 14 54 16 49 15C43 15 39 11 40 6C41 1 45 -1 50 -1Z',
+    f: 'M28 92C22 62 22 9 58 9C76 9 83 24 78 44C76 36 70 29 62 25C57 35 48 39 46 47C44 62 52 78 47 92C41 97 33 97 28 92Z',
+    s: 'M34 86C30 62 32 36 44 22',
+  },
+  lob: {
+    f: 'M30 72C22 54 24 9 58 9C76 9 83 24 78 42C74 32 66 26 56 22C52 32 46 36 45 46C44 56 48 64 46 72C41 76 34 76 30 72Z',
+    s: 'M35 66C32 50 34 32 46 20',
+  },
+  chignon: {
+    b: 'M31 50C23 50 19 58 23 64C27 70 36 68 38 60Z',
+    f: 'M35 46C30 26 40 9 58 9C72 10 78 20 75.5 32C70 23 62 19 54 21C46 23 43 32 42 46C39 42 37 42 35 46Z',
+    s: 'M44 22C49 14 56 12 62 13',
+  },
+  highpony: {
+    b: 'M44 12C36 2 24 4 20 14C16 26 20 40 14 52C26 54 32 40 30 28C30 22 36 18 44 18Z',
+    f: 'M35 46C30 26 40 9 58 9C72 10 78 20 75.5 32C70 23 62 19 54 21C46 23 43 32 42 46C39 42 37 42 35 46Z',
+    s: 'M24 16C22 24 24 34 20 44',
+  },
+  wavy: {
+    f: 'M35 47C28 40 32 34 30 28C30 18 40 10 52 10C60 6 70 8 74 14C80 18 78 26 76 32C72 28 68 30 64 28C60 32 56 30 52 33C48 32 46 36 44 40L41.5 47C39 43 37 43 35 47Z',
+    s: 'M42 22C46 16 52 14 58 14',
+  },
+  bowl: {
+    f: 'M34 50C28 26 40 10 58 10C72 10 80 20 78 40L76 40C70 38 60 38 50 40L44 40L42 50C39 46 37 46 34 50Z',
+    s: 'M46 18C52 14 60 13 66 15',
+  },
 }
 
 const names = <K extends string>(keys: readonly K[]) =>
@@ -250,6 +359,10 @@ const GLASSES_NAMES: InkGlasses[] = [
   'half',
   'tiny',
   'shield',
+  'oval',
+  'chunky',
+  'wire',
+  'hex',
 ]
 const PROP_NAMES: InkProp[] = [
   'none',
@@ -269,6 +382,15 @@ const PROP_NAMES: InkProp[] = [
   'gamepad',
   'phones',
   'pencil',
+  'donut',
+  'icecream',
+  'cupcake',
+  'mic',
+  'trophy',
+  'plane',
+  'apple',
+  'dog',
+  'umbrella',
 ]
 export const INK_HAIR: Record<InkHair, true> = names(HAIR_NAMES)
 export const INK_GLASSES: Record<InkGlasses, true> = names(GLASSES_NAMES)
@@ -290,8 +412,6 @@ export const INK_MOUTHS: Record<InkMouth, true> = names<InkMouth>([
   'gum',
   'smirk',
   'smirk2',
-  'cat',
-  'kitten',
   'tongue',
   'whistle',
   'side',
@@ -300,7 +420,16 @@ export const INK_MOUTHS: Record<InkMouth, true> = names<InkMouth>([
   'teeth',
 ])
 export const INK_PROPS: Record<InkProp, true> = names(PROP_NAMES)
-const BEARDABLE: InkHair[] = [
+export const INK_BEARDS: readonly InkBeard[] = [
+  'none',
+  'beard',
+  'moustache',
+  'stubble',
+  'goatee',
+  'handlebar',
+]
+/** Cuts a seeded beard may come with. */
+export const INK_BEARDABLE: readonly InkHair[] = [
   'crop',
   'sweep',
   'curls',
@@ -313,6 +442,14 @@ const BEARDABLE: InkHair[] = [
   'mullet',
   'cap',
   'beanie',
+  'quiff',
+  'flattop',
+  'crest',
+  'tousled',
+  'curtains',
+  'sidepart',
+  'coils',
+  'wavy',
 ]
 const CLOTHES = [
   'tee',
@@ -323,9 +460,36 @@ const CLOTHES = [
   'jacket',
   'dots',
   'dungaree',
+  'vneck',
+  'polo',
+  'check',
+  'zip',
+  'tie',
+  'cable',
 ] as const
-const HAIR_OVER_EARS: InkHair[] = ['bob', 'fringe', 'long', 'waves', 'shag', 'flip']
-const NO_PHONES: InkHair[] = ['afro', 'topknot', 'curls', 'spiky', 'headband', 'puff', 'spacebuns']
+const HAIR_OVER_EARS: InkHair[] = [
+  'bob',
+  'fringe',
+  'long',
+  'waves',
+  'shag',
+  'flip',
+  'halfup',
+  'lob',
+]
+const NO_PHONES: InkHair[] = [
+  'afro',
+  'topknot',
+  'curls',
+  'spiky',
+  'headband',
+  'puff',
+  'spacebuns',
+  'crest',
+  'quiff',
+  'highpony',
+  'flattop',
+]
 /** Each expression's mouth can be drawn several ways. */
 const VARIANTS: Record<CastMouth, readonly InkMouth[]> = {
   smile: ['smile', 'dimple', 'wide'],
@@ -335,13 +499,12 @@ const VARIANTS: Record<CastMouth, readonly InkMouth[]> = {
   laugh: ['laugh', 'open', 'laughtongue'],
   o: ['o', 'gum'],
   smirk: ['smirk', 'smirk2'],
-  cat: ['cat', 'kitten'],
+  cat: ['dimple', 'wide'],
   tongue: ['tongue'],
   whistle: ['whistle'],
   side: ['side'],
   pout: ['pout'],
   yawn: ['yawn'],
-  teeth: ['teeth'],
 }
 const BODY = 'M8 102C9 86 20 79 41 73C45 80 55 81 61 73C77 77 88 85 90 102Z'
 const r1 = (v: number) => Math.round(v * 10) / 10
@@ -351,6 +514,15 @@ const r2 = (v: number) => Math.round(v * 100) / 100
 export const inkwell: Style<InkwellOptions> = {
   name: 'inkwell',
   defaults: { shape: 'square' },
+  options: {
+    hair: HAIR_NAMES,
+    glasses: GLASSES_NAMES,
+    mouth: Object.keys(INK_MOUTHS),
+    prop: PROP_NAMES,
+    beard: INK_BEARDS,
+    expression: Object.keys(CAST),
+    shape: [...Object.keys(SHAPES), 'none'],
+  },
   render(ctx, opts): Rendered {
     const { rng, id } = ctx
     // Every draw is always taken, in this order, so a set option never shifts the others.
@@ -374,12 +546,15 @@ export const inkwell: Style<InkwellOptions> = {
     const { eyes: eye, brow, mark } = spec
     const ears = !HAIR_OVER_EARS.includes(hair)
     const asked = known(INK_PROPS, opts.prop) ?? propDrawn
+    // A set prop always draws; the ear and hat checks only gate a seeded one.
     const fits =
-      asked === 'phones'
-        ? ears && !H.hat && !NO_PHONES.includes(hair)
-        : asked === 'pencil'
-          ? ears && !H.hat
-          : true
+      opts.prop === asked
+        ? true
+        : asked === 'phones'
+          ? ears && !H.hat && !NO_PHONES.includes(hair)
+          : asked === 'pencil'
+            ? ears && !H.hat
+            : true
     const prop = fits ? asked : 'none'
     // uneven brush line: an ink copy pushed down-right under a paper copy
     const brush = (d: string, fill = W, w = 1.7) =>
@@ -407,6 +582,27 @@ export const inkwell: Style<InkwellOptions> = {
         line('M36 76L41 92M66 76L64 90', W, 1.2)
     if (clothes === 'shirt')
       cl = line('M51 80L52 102', I, 1.4) + circle(54.5, 88, 1, I) + circle(55, 96, 1, I)
+    if (clothes === 'check')
+      cl =
+        line('M20 76V102M36 74V102M66 74V102M82 78V102', I, 1.6) +
+        line('M4 88H96M4 96H96', I, 1.6) +
+        line('M28 75V102M74 76V102M4 92H96', I, 0.7)
+    if (clothes === 'zip')
+      cl =
+        line('M51 80V102', I, 1.6) +
+        line('M49.4 84H52.6M49.4 88H52.6M49.4 92H52.6M49.4 96H52.6', I, 1) +
+        path('M4 96L5 92H96L97 96V102H4Z', I)
+    if (clothes === 'tie') cl = path('M49 80L53 80L54.6 95L51 99.4L47.4 95Z', I)
+    if (clothes === 'cable')
+      cl = [24, 51, 78]
+        .map((x) =>
+          line(
+            `M${x} 74Q${x - 3} 79 ${x} 84Q${x + 3} 89 ${x} 94Q${x - 3} 99 ${x} 104M${x} 74Q${x + 3} 79 ${x} 84Q${x - 3} 89 ${x} 94Q${x + 3} 99 ${x} 104`,
+            I,
+            1.2,
+          ),
+        )
+        .join('')
     if (clothes === 'hoodie') cl = line('M45 84C44 90 46 92 44 97M57 84C58 90 56 93 58 98', I, 1.7)
     b += `<g clip-path="url(#${id('body')})">${cl}</g>`
     b +=
@@ -420,7 +616,21 @@ export const inkwell: Style<InkwellOptions> = {
       b += brush('M41 72L50 81L44 88L36 75Z') + brush('M60 72L52 81L59 88L66 75Z')
     if (clothes === 'hoodie')
       b += brush('M36 74C34 66 42 66 43 70C46 78 56 78 59 70C61 66 69 67 66 75C60 86 43 86 36 74Z')
-    if (['tee', 'stripe', 'dots'].includes(clothes)) b += line('M41 73C45 81 56 81 61 73', I, 2.4)
+    if (['tee', 'stripe', 'dots', 'check', 'cable'].includes(clothes))
+      b += line('M41 73C45 81 56 81 61 73', I, clothes === 'cable' ? 3.4 : 2.4)
+    if (clothes === 'vneck') b += line('M41 73L51 87L61 73', I, 2.2)
+    if (clothes === 'polo')
+      b +=
+        brush('M41 72L50 80L45 85L37 75Z') +
+        brush('M61 72L52 80L57 85L65 75Z') +
+        circle(51, 86, 1, I) +
+        circle(51, 91, 1, I)
+    if (clothes === 'zip') b += brush('M40 68C46 74 56 74 61.5 68L62.5 77C56 83 46 83 39.5 77Z')
+    if (clothes === 'tie')
+      b +=
+        brush('M41 72L50 80L45 84L37 75Z') +
+        brush('M61 72L52 80L57 84L65 75Z') +
+        path('M48.6 79.4H53.4L52.6 82.4H49.4Z', I)
     b += brush(
       'M36 40C35 25 45 16.5 57 17C69 18 74.5 27 73.5 38C73.5 41 75 43 74.6 46C75.5 53 73 60 69 64C65.5 68 60 69.5 55 67C48 64.5 43 60 40 54C37 51 36 46 36 40Z',
     )
@@ -472,9 +682,7 @@ export const inkwell: Style<InkwellOptions> = {
     else
       b +=
         eye === 'wink' ? eyeAt('dot', 55.5) + eyeAt('arc', 69) : eyeAt(eye, 55.5) + eyeAt(eye, 69)
-    if (brow === 'angry')
-      b += line('M51.5 36.6Q56 37.4 59.8 39.4M66 39.4Q69 37.4 72.2 36.8', I, 2.1)
-    else if (brow === 'worry') b += line('M51.5 39.2Q55 38 59 35.8M66 36Q69 37.4 72.4 39.2', I, 2.1)
+    if (brow === 'worry') b += line('M51.5 39.2Q55 38 59 35.8M66 36Q69 37.4 72.4 39.2', I, 2.1)
     else if (eye !== 'shades') {
       const br = { flat: [0, 0], up: [-0.6, 0], raise: [-2.4, 0.4], high: [-2.4, -2] }[brow] as [
         number,
@@ -527,17 +735,29 @@ export const inkwell: Style<InkwellOptions> = {
       I,
       1.6,
     )
-    const facial =
-      BEARDABLE.includes(hair) && facialRoll < 0.28
-        ? facialRoll < 0.15
+    // Asking always draws one; seeded only with short hair.
+    const facial: InkBeard = INK_BEARDS.includes(opts.beard!)
+      ? opts.beard!
+      : INK_BEARDABLE.includes(hair) && facialRoll < 0.28
+        ? facialRoll < 0.09
           ? 'beard'
-          : 'moustache'
+          : facialRoll < 0.14
+            ? 'stubble'
+            : facialRoll < 0.21
+              ? 'moustache'
+              : facialRoll < 0.25
+                ? 'goatee'
+                : 'handlebar'
         : 'none'
-    if (facial === 'beard')
-      b += path(
-        'M40 50C44 50 45 56 50 56.5C54 57 58 54 62 55.5C66 54.5 70 55 74.6 52C75 61 71 72 60 73C49 73 42 64 40 50Z',
-        I,
-      )
+    const BEARD =
+      'M40 50C44 50 45 56 50 56.5C54 57 58 54 62 55.5C66 54.5 70 55 74.6 52C75 61 71 72 60 73C49 73 42 64 40 50Z'
+    if (facial === 'beard') b += path(BEARD, I)
+    if (facial === 'stubble') {
+      let d = ''
+      for (let y = 51, k = 0; y < 74; y += 2.2, k++)
+        for (let x = 40 + (k % 2) * 1.2; x < 76; x += 2.4) d += circle(r1(x), r1(y), 0.55, I)
+      b += `<g clip-path="url(#${id('beard')})">${d}</g>`
+    }
     const mc = facial === 'beard' ? W : I,
       variants = VARIANTS[spec.mouth] as readonly InkMouth[],
       mouth =
@@ -552,12 +772,11 @@ export const inkwell: Style<InkwellOptions> = {
       small: () => line('M62.4 60C63.6 61 65.4 61 66.6 59.8', mc, 1.9),
       bubble: () => line('M61 60.4C63 61.6 66 61.4 67.4 60M63 63.4H66', mc, 1.5),
       wiggle: () => line('M59.6 60.4Q61.4 58.4 63.2 60.2Q65 62 66.8 60Q68 58.8 69 59.4', mc, 1.8),
+      // An open grin with the top teeth only, never a clenched row.
       bigteeth: () =>
-        path(
-          'M56.6 57.4L71 56.8C71 63 68 65.6 64 65.4C60 65.2 57 62.4 56.6 57.4Z',
-          W,
-          `stroke="${I}" stroke-width="1.5" stroke-linejoin="round"`,
-        ) + line('M57.4 61C62 62.2 67 62 70.6 60.6M61.4 58L61.6 64M66 57.8L66 64.8', I, 0.9),
+        path('M56.6 57.4L71 56.8C71 63 68 65.6 64 65.4C60 65.2 57 62.4 56.6 57.4Z', mc) +
+        path('M57.4 57.8L70.2 57.3L69.9 60.2C66 61.4 61.6 61.4 57.9 60.4Z', W) +
+        line('M63.8 57.6V60.8', I, 0.9),
       open: () =>
         path(
           'M57 57.6C62 58.8 67 58.6 70.8 57C70.8 63.4 67.6 66 64 65.8C60.4 65.6 57.4 62.4 57 57.6Z',
@@ -572,13 +791,6 @@ export const inkwell: Style<InkwellOptions> = {
         circle(68, 61, 4.6, W, `stroke="${I}" stroke-width="1.5"`) +
         line('M66 59.4Q66.4 58 67.8 57.8', I, 1),
       smirk2: () => line('M60 60.4C63.4 61.6 67.4 60 69.4 57M69.8 56.2L70.6 58.2', mc, 1.8),
-      kitten: () =>
-        line(
-          'M60 59C61.2 61.6 63.4 61.4 64.6 59.4C65.6 61.4 67.8 61.2 68.8 58.8M64.6 59.4V57.6',
-          mc,
-          1.6,
-        ),
-      cat: () => line('M58.5 59C60 62.4 63 62.4 64.4 59.6C65.6 62 68.4 61.8 69.6 58.6', mc, 1.8),
       tongue: () =>
         line('M57 58.6C60 61.8 67 62 70 58', mc, 1.8) +
         path(
@@ -591,11 +803,8 @@ export const inkwell: Style<InkwellOptions> = {
       pout: () => line('M59.6 61.6C62 59 66.4 58.8 68.4 60.8', mc, 1.9),
       yawn: () => ellipse(64.6, 61, 3.1, 4.1, mc),
       teeth: () =>
-        path(
-          'M58 57.8L70.4 57.4C71 61 70 62.6 64.4 62.8C59.4 63 57.8 61.4 58 57.8Z',
-          W,
-          `stroke="${I}" stroke-width="1.5" stroke-linejoin="round"`,
-        ) + line('M62 58.4L62 62.4M66.4 58.2L66.4 62.2', I, 1),
+        path('M58 57.8L70.4 57.4C70.6 61.6 68 63.4 64.2 63.4C60.4 63.4 58 61.4 58 57.8Z', mc) +
+        path('M58.6 58.1L69.8 57.8L69.6 59.6C66 60.4 62 60.4 58.9 59.8Z', W),
       smile: () => line('M57 58.6C60 62.4 67 62.6 70 58', mc, 1.9),
       soft: () => line('M60 60C62 61.8 65.6 61.8 67.6 59.8', mc, 1.9),
       flat: () => line('M60 60.4L67.5 59.6', mc, 1.9),
@@ -620,6 +829,19 @@ export const inkwell: Style<InkwellOptions> = {
     b += mouth ? MOUTHS[mouth]() : line('M60.6 60.8C62.6 63.4 66.6 63.4 68.6 60.6', I, 1.6)
     if (facial === 'moustache')
       b += line('M64 56.6C61.6 55.8 59.6 57.4 56.8 57M66 56.6C68 55.8 69.6 57.2 71.6 56.6', I, 2.3)
+    // A chin patch over the mouth's lower edge, ringed in paper so an open mouth stays apart from it.
+    if (facial === 'goatee')
+      b += path(
+        'M57.4 64.8C61 66.2 65.8 66 69.2 63.8C70 68.6 66.8 74 62.6 75.6C59 73 57 69.2 57.4 64.8Z',
+        I,
+        `stroke="${W}" stroke-width="1.2"`,
+      )
+    if (facial === 'handlebar')
+      b += line(
+        'M64 56.4C61 55.4 58.6 57.4 56.4 56.8Q54.6 56 55.4 54.4M66 56.4C67.8 55.6 69.2 56.6 70.6 56Q72 55.2 71.4 53.6',
+        I,
+        2,
+      )
     if (H.f) b += path(H.f, I) + (hair === 'afro' ? line('M66 18C73 22 77 30 77 38', I, 5) : '')
     if (H.c)
       b +=
@@ -683,11 +905,7 @@ export const inkwell: Style<InkwellOptions> = {
         line('M44 34.5L45 41M55 35L55.5 42M66 34L66.5 40.5', W, 1.1) +
         line('M43 28C43 22 46 17 49 14M55 29C55 22 56 18 57 14M68 28C68 22 66 18 63 15', I, 1.3) +
         '</g>'
-    const worn =
-        eye === 'shades'
-          ? 'none'
-          : (known(INK_GLASSES, opts.glasses) ??
-            (['dot', 'arc', 'lid', 'wink', 'half'].includes(eye) ? glassesDrawn : 'none')),
+    const worn = eye === 'shades' ? 'none' : (known(INK_GLASSES, opts.glasses) ?? glassesDrawn),
       rim = `stroke="${I}" stroke-width="1.7" stroke-linejoin="round"`,
       ga = `fill="none" ${rim}`,
       arm = line(`M61.4 42.6Q63 41.4 64.8 42.6M49.6 42.6L${ears ? 41 : 46} 43.6`, I, 1.6)
@@ -716,6 +934,20 @@ export const inkwell: Style<InkwellOptions> = {
             `stroke="${I}" stroke-width=".9"`,
           ),
         tiny: `<ellipse cx="55.6" cy="46" rx="4.4" ry="3" ${ga}/><ellipse cx="69.6" cy="46" rx="3.6" ry="3" ${ga}/>`,
+        oval:
+          `<ellipse cx="55.5" cy="${by + 0.6}" rx="6" ry="4.4" ${ga}/>` +
+          `<ellipse cx="69.6" cy="${by + 0.6}" rx="4.8" ry="4.4" ${ga}/>`,
+        chunky:
+          circle(55.5, by + 0.3, 5.6, 'none', `stroke="${I}" stroke-width="2.8"`) +
+          `<ellipse cx="69.6" cy="${by + 0.3}" rx="4.4" ry="5.6" fill="none" stroke="${I}" stroke-width="2.8"/>`,
+        wire:
+          circle(55.5, by + 0.3, 5.2, 'none', `stroke="${I}" stroke-width="1"`) +
+          `<ellipse cx="69.6" cy="${by + 0.3}" rx="4" ry="5.2" fill="none" stroke="${I}" stroke-width="1"/>`,
+        hex: path(
+          'M61.5 43.8L58.5 49H52.5L49.5 43.8L52.5 38.6H58.5ZM74.4 43.8L72 49H67.2L64.8 43.8L67.2 38.6H72Z',
+          'none',
+          rim,
+        ),
         shield:
           path('M48.6 38.6H75.6L74.6 47.6C70 50 66.4 49 63.6 46C60 49.4 53 50 49.6 47.6Z', I) +
           line('M52.4 46L55.6 41M67 46L69.6 41.6', W, 1.2),
@@ -844,8 +1076,80 @@ export const inkwell: Style<InkwellOptions> = {
           'M76 84C64 80 64 70 66 67C74 69 77 76 76 84ZM76 84C78 72 86 68 91 69C91 78 84 84 76 84ZM76 82C70 72 74 62 78 60C82 66 81 76 76 82Z',
           I,
         ) + brush('M66 83L86 83L83 102L69 102Z')
+    if (prop === 'donut')
+      b +=
+        brush('M76 74A13 13 0 1 1 76 100A13 13 0 1 1 76 74Z') +
+        path(
+          'M65 84C66 77 72 75 76 75C82 75 87 78 87.6 84C85 86 84 83 82 85C80 88 78 84 76 86C74 89 71 85 69 87C67 89 65 87 65 84Z',
+          I,
+        ) +
+        line('M70 80L72 79M80 79L82 80.4M75 78.4L76.6 77.8', W, 1) +
+        circle(76, 87, 4, W, `stroke="${I}" stroke-width="1.4"`)
+    if (prop === 'icecream')
+      b +=
+        brush('M70 82L82 82L76 102Z') +
+        line('M72 86L79 92M80 86L73 92', I, 1) +
+        brush('M68 82C66 74 70 68 76 68C82 68 86 74 84 82Z', I) +
+        line('M71 76C71 73 73 71 75 70.6', W, 1.3)
+    if (prop === 'cupcake')
+      b +=
+        brush('M67 86L85 86L82 102L70 102Z') +
+        line('M71 88L72 100M76 88V101M81 88L80 100', I, 1.2) +
+        brush(
+          'M65 86C64 80 68 78 70 78C70 74 74 72 76 72C78 72 82 74 82 78C84 78 88 80 87 86Z',
+          I,
+        ) +
+        circle(76, 70, 2.4, I)
+    if (prop === 'mic')
+      b +=
+        line('M76 102L79 82', I, 4) +
+        brush('M73 72A8 8 0 1 0 89 72A8 8 0 1 0 73 72Z', I) +
+        line('M75 69H87M74 73H88M76 77H86', W, 0.9) +
+        brush('M68 92C66 86 72 84 76 86L80 88C82 94 78 102 72 102L68 102Z')
+    if (prop === 'trophy')
+      b +=
+        brush('M68 70H86V76C86 84 82 88 77 88C72 88 68 84 68 76Z') +
+        line('M68 73C62 73 62 81 69 81M86 73C92 73 92 81 85 81', I, 1.8) +
+        path('M75 88H79V94H75Z', I) +
+        brush('M69 94H85V100H69Z', I) +
+        spark(77, 78, 0.6, I)
+    if (prop === 'plane')
+      b +=
+        brush('M60 86L92 70L80 96L74 86Z') +
+        line('M74 86L92 70', I, 1.2) +
+        path('M74 86L76 94L80 90Z', I)
+    if (prop === 'apple')
+      b +=
+        brush(
+          'M76 78C70 72 62 76 62 86C62 96 70 102 76 99C82 102 90 96 90 86C90 76 82 72 76 78Z',
+          I,
+        ) +
+        line('M76 78C76 74 77 71 79 69', I, 1.8) +
+        path('M78 72C80 67 86 66 88 68C86 72 82 73 78 72Z', I) +
+        line('M68 82C67 85 67 88 68 90', W, 1.3)
+    if (prop === 'dog')
+      b +=
+        brush('M64 102C63 90 66 84 76 82C86 84 89 90 88 102Z') +
+        brush('M66 76C66 68 70 64 76 64C82 64 86 68 86 76C86 82 82 86 76 86C70 86 66 82 66 76Z') +
+        path(
+          'M67 68C62 68 60 76 63 82C66 80 68 76 68 72ZM85 68C90 68 92 76 89 82C86 80 84 76 84 72Z',
+          I,
+        ) +
+        circle(72.4, 74, 1.4, I) +
+        circle(79.6, 74, 1.4, I) +
+        ellipse(76, 79, 2, 1.4, I) +
+        line('M74 82Q76 83.6 78 82', I, 1.1)
+    if (prop === 'umbrella')
+      b +=
+        line('M80 64V96Q80 100 76.6 100Q73.4 100 73.4 97', I, 1.8) +
+        brush(
+          'M62 66C64 53 96 53 98 66C95 63 92 63 89 66C86 63 83 63 80 66C77 63 74 63 71 66C68 63 65 63 62 66Z',
+          I,
+        )
     const shape = opts.shape === 'none' ? 'none' : (known(SHAPES, opts.shape) ?? 'square')
     const defs = [`<clipPath id="${id('body')}"><path d="${BODY}"/></clipPath>`]
+    if (facial === 'stubble')
+      defs.push(`<clipPath id="${id('beard')}"><path d="${BEARD}"/></clipPath>`)
     const body = tiled(
       `<rect width="100" height="100" fill="#f3f0e8"/>`,
       `<g transform="translate(3 6) scale(.94) rotate(${lean} 50 100)">${flip ? mirror(b) : b}</g>`,
@@ -860,7 +1164,7 @@ export const inkwell: Style<InkwellOptions> = {
       glasses: worn,
       prop,
       expression,
-      facial,
+      beard: facial,
       facing: flip ? 'left' : 'right',
     }
     if (mouth) picks.mouth = mouth

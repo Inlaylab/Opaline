@@ -1,28 +1,17 @@
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'tsdown'
+
+// One entry per style, read from src/all.ts so a new style needs one line there and nowhere else here.
+const styles = [
+  ...readFileSync('src/all.ts', 'utf8').matchAll(/from '\.\/styles\/([\w-]+)\.ts'/g),
+].map((m) => m[1]!)
 
 export default defineConfig({
   entry: {
     index: 'src/index.ts',
-    morph: 'src/styles/morph.ts',
-    gradient: 'src/styles/gradient.ts',
-    aura: 'src/styles/aura.ts',
-    clay: 'src/styles/clay.ts',
-    initials: 'src/styles/initials.ts',
-    plush: 'src/styles/plush.ts',
-    pip: 'src/styles/pip.ts',
-    critters: 'src/styles/critters.ts',
-    cosmos: 'src/styles/cosmos.ts',
-    folk: 'src/styles/folk.ts',
-    doodle: 'src/styles/doodle.ts',
-    moji: 'src/styles/moji.ts',
-    inkwell: 'src/styles/inkwell.ts',
-    isometric: 'src/styles/isometric.ts',
-    contour: 'src/styles/contour.ts',
-    faces: 'src/styles/faces.ts',
-    automata: 'src/styles/automata.ts',
-    beasties: 'src/styles/beasties.ts',
-    glass: 'src/styles/glass.ts',
-    png: 'src/png.ts',
+    all: 'src/all.ts',
+    raster: 'src/raster.ts',
+    ...Object.fromEntries(styles.map((s) => [s, `src/styles/${s}.ts`])),
   },
   format: 'esm',
   platform: 'neutral',

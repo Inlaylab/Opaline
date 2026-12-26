@@ -1,0 +1,20 @@
+---
+// One soft wave between the paper and a band. `flip` closes the band; `tone` is a site colour token.
+interface Props {
+  flip?: boolean
+  tone?: 'lav' | 'peach' | 'mint' | 'butter'
+}
+const { flip = false, tone = 'lav' } = Astro.props
+---
+
+<svg
+  class:list={['wave', { flip }]}
+  style={`color: var(--${tone})`}
+  viewBox="0 0 1440 96"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+  ><path
+    d="M0 96V58C180 18 340 6 520 30S860 92 1040 70 1320 8 1440 34V96Z"
+    fill="currentColor"></path></svg
+>

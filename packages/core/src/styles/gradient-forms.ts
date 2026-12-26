@@ -3,7 +3,7 @@ import { smoothPath, type Point } from '../parts/shape.ts'
 import type { Rng } from '../prng.ts'
 
 export type GradientForm =
-  'pebble' | 'bean' | 'cloud' | 'leaf' | 'shell' | 'wave' | 'bun' | 'kite' | 'cushion'
+  'pebble' | 'bean' | 'cloud' | 'heart' | 'shell' | 'wave' | 'egg' | 'kite' | 'cushion'
 
 const TAU = Math.PI * 2
 type At = (t: number) => Point
@@ -24,9 +24,13 @@ const FORMS: Record<GradientForm, { at: At; turn?: number }> = {
   cloud: {
     at: stretch((t) => 1 + 0.075 * Math.cos(5 * t) * (Math.sin(t) < 0.25 ? 1 : 0.25), 1.12, 0.9),
   },
-  leaf: {
-    at: (t) => [Math.cos(t), 0.62 * Math.sign(Math.sin(t)) * Math.abs(Math.sin(t)) ** 2],
-    turn: -0.62,
+  // A soft heart: the classic curve, its cleft and point eased.
+  heart: {
+    at: (t) => [
+      Math.sin(t) ** 3,
+      -(13 * Math.cos(t) - 4 * Math.cos(2 * t) - 1.6 * Math.cos(3 * t) - 0.6 * Math.cos(4 * t)) /
+        16,
+    ],
   },
   shell: {
     at: stretch(
@@ -36,13 +40,8 @@ const FORMS: Record<GradientForm, { at: At; turn?: number }> = {
     ),
   },
   wave: { at: stretch((t) => 1 + 0.045 * Math.cos(6 * t), 1, 1) },
-  bun: {
-    at: (t) => {
-      if (Math.sin(t) < 0) return [1.25 * Math.cos(t), 0.82 * Math.sin(t)]
-      const k = superR(4)(t)
-      return [1.25 * Math.cos(t) * k, 0.5 * Math.sin(t) * k]
-    },
-  },
+  // An egg standing up, broad at the bottom.
+  egg: { at: (t) => [0.78 * Math.cos(t) * (1 + 0.16 * Math.sin(t)), Math.sin(t)] },
   kite: {
     at: (t) => {
       const k = superR(1.45)(t)

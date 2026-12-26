@@ -6,6 +6,7 @@ import {
   provideZonelessChangeDetection,
 } from '@angular/core'
 import { createApplication } from '@angular/platform-browser'
+import { OPTION_NAMES } from '@inlaylab/opaline'
 import {
   runContract,
   runGroupContract,
@@ -20,49 +21,7 @@ import { OpalineAvatarGroup } from './group'
 let app: ApplicationRef
 const refs = new Map<HTMLElement, ComponentRef<OpalineAvatar>>()
 
-const INPUTS = [
-  'finish',
-  'material',
-  'body',
-  'ears',
-  'seed',
-  'size',
-  'src',
-  'alt',
-  'palette',
-  'family',
-  'face',
-  'mood',
-  'expression',
-  'backdrop',
-  'shape',
-  'text',
-  'accessory',
-  'form',
-  'animal',
-  'coat',
-  'object',
-  'tone',
-  'scheme',
-  'hair',
-  'outfit',
-  'glasses',
-  'mouth',
-  'prop',
-  'topper',
-  'pattern',
-  'terrain',
-  'eyes',
-  'brows',
-  'moustache',
-  'extra',
-  'head',
-  'antenna',
-  'state',
-  'top',
-  'limbs',
-  'status',
-] as const
+const INPUTS = ['seed', 'size', 'src', 'alt', 'status', ...OPTION_NAMES] as const
 
 async function apply(ref: ComponentRef<OpalineAvatar>, { look = 'morph', ...props }: Props) {
   ref.setInput('look', STYLES[look])

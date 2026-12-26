@@ -1,6 +1,6 @@
 {
   "name": "@inlaylab/opaline",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "Seeded, deterministic SVG avatars. Zero dependencies.",
   "keywords": [
     "avatar",
@@ -14,9 +14,10 @@
     "generator",
     "oklch",
     "zero-dependency",
-    "png"
+    "png",
+    "jpeg"
   ],
-  "homepage": "https://inlaylab.github.io/Opaline/",
+  "homepage": "https://opaline.inlaylab.dev/",
   "bugs": {
     "url": "https://github.com/Inlaylab/Opaline/issues"
   },
@@ -35,6 +36,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./all": {
+      "types": "./dist/all.d.ts",
+      "import": "./dist/all.js"
     },
     "./morph": {
       "types": "./dist/morph.d.ts",
@@ -112,9 +117,181 @@
       "types": "./dist/glass.d.ts",
       "import": "./dist/glass.js"
     },
+    "./pixel": {
+      "types": "./dist/pixel.d.ts",
+      "import": "./dist/pixel.js"
+    },
+    "./halftone": {
+      "types": "./dist/halftone.d.ts",
+      "import": "./dist/halftone.js"
+    },
+    "./studio": {
+      "types": "./dist/studio.d.ts",
+      "import": "./dist/studio.js"
+    },
+    "./monoline": {
+      "types": "./dist/monoline.d.ts",
+      "import": "./dist/monoline.js"
+    },
+    "./vapor": {
+      "types": "./dist/vapor.d.ts",
+      "import": "./dist/vapor.js"
+    },
+    "./offset": {
+      "types": "./dist/offset.d.ts",
+      "import": "./dist/offset.js"
+    },
+    "./lids": {
+      "types": "./dist/lids.d.ts",
+      "import": "./dist/lids.js"
+    },
+    "./chibi": {
+      "types": "./dist/chibi.d.ts",
+      "import": "./dist/chibi.js"
+    },
+    "./sketch": {
+      "types": "./dist/sketch.d.ts",
+      "import": "./dist/sketch.js"
+    },
+    "./crew": {
+      "types": "./dist/crew.d.ts",
+      "import": "./dist/crew.js"
+    },
+    "./origami": {
+      "types": "./dist/origami.d.ts",
+      "import": "./dist/origami.js"
+    },
+    "./botanical": {
+      "types": "./dist/botanical.d.ts",
+      "import": "./dist/botanical.js"
+    },
+    "./pals": {
+      "types": "./dist/pals.d.ts",
+      "import": "./dist/pals.js"
+    },
+    "./shapelings": {
+      "types": "./dist/shapelings.d.ts",
+      "import": "./dist/shapelings.js"
+    },
+    "./blocks": {
+      "types": "./dist/blocks.d.ts",
+      "import": "./dist/blocks.js"
+    },
+    "./snacks": {
+      "types": "./dist/snacks.d.ts",
+      "import": "./dist/snacks.js"
+    },
+    "./mascots": {
+      "types": "./dist/mascots.d.ts",
+      "import": "./dist/mascots.js"
+    },
+    "./peekers": {
+      "types": "./dist/peekers.d.ts",
+      "import": "./dist/peekers.js"
+    },
+    "./grain": {
+      "types": "./dist/grain.d.ts",
+      "import": "./dist/grain.js"
+    },
+    "./reel": {
+      "types": "./dist/reel.d.ts",
+      "import": "./dist/reel.js"
+    },
+    "./visor": {
+      "types": "./dist/visor.d.ts",
+      "import": "./dist/visor.js"
+    },
+    "./rovers": {
+      "types": "./dist/rovers.d.ts",
+      "import": "./dist/rovers.js"
+    },
+    "./beam": {
+      "types": "./dist/beam.d.ts",
+      "import": "./dist/beam.js"
+    },
+    "./mood": {
+      "types": "./dist/mood.d.ts",
+      "import": "./dist/mood.js"
+    },
+    "./blueprint": {
+      "types": "./dist/blueprint.d.ts",
+      "import": "./dist/blueprint.js"
+    },
+    "./tiles": {
+      "types": "./dist/tiles.d.ts",
+      "import": "./dist/tiles.js"
+    },
+    "./massing": {
+      "types": "./dist/massing.d.ts",
+      "import": "./dist/massing.js"
+    },
+    "./guild": {
+      "types": "./dist/guild.d.ts",
+      "import": "./dist/guild.js"
+    },
+    "./patches": {
+      "types": "./dist/patches.d.ts",
+      "import": "./dist/patches.js"
+    },
+    "./postage": {
+      "types": "./dist/postage.d.ts",
+      "import": "./dist/postage.js"
+    },
+    "./millefiori": {
+      "types": "./dist/millefiori.d.ts",
+      "import": "./dist/millefiori.js"
+    },
+    "./paws": {
+      "types": "./dist/paws.d.ts",
+      "import": "./dist/paws.js"
+    },
+    "./beaks": {
+      "types": "./dist/beaks.d.ts",
+      "import": "./dist/beaks.js"
+    },
+    "./socks": {
+      "types": "./dist/socks.d.ts",
+      "import": "./dist/socks.js"
+    },
+    "./mugs": {
+      "types": "./dist/mugs.d.ts",
+      "import": "./dist/mugs.js"
+    },
+    "./sleeves": {
+      "types": "./dist/sleeves.d.ts",
+      "import": "./dist/sleeves.js"
+    },
+    "./patio": {
+      "types": "./dist/patio.d.ts",
+      "import": "./dist/patio.js"
+    },
+    "./impasto": {
+      "types": "./dist/impasto.d.ts",
+      "import": "./dist/impasto.js"
+    },
+    "./dinos": {
+      "types": "./dist/dinos.d.ts",
+      "import": "./dist/dinos.js"
+    },
+    "./reef": {
+      "types": "./dist/reef.d.ts",
+      "import": "./dist/reef.js"
+    },
+    "./wings": {
+      "types": "./dist/wings.d.ts",
+      "import": "./dist/wings.js"
+    },
+    "./rides": {
+      "types": "./dist/rides.d.ts",
+      "import": "./dist/rides.js"
+    },
+    "./raster": {
+      "types": "./dist/raster.d.ts",
+      "import": "./dist/raster.js"
+    },
     "./png": {
-      "types": "./dist/png.d.ts",
-      "import": "./dist/png.js"
+      "types": "./dist/raster.d.ts",
+      "import": "./dist/raster.js"
     }
   },
   "files": [

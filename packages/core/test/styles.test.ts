@@ -25,8 +25,7 @@ test('aura never has a face', () => {
   expect(a.svg).not.toContain('scale(')
 })
 
-test('gradient and aura carry the opaline sheen, morph has no gradients', () => {
-  expect(createAvatar(gradient, { seed: 'a' }).svg).toContain('stop-opacity="0.42"')
+test('aura carries the opaline sheen, morph has no gradients', () => {
   expect(createAvatar(aura, { seed: 'a' }).svg).toContain('stop-opacity="0.42"')
   expect(createAvatar(morph, { seed: 'a' }).svg).not.toContain('radialGradient')
 })

@@ -1,0 +1,17 @@
+Opaline
+Copyright (c) 2026 Inlaylab. Released under the MIT license; see LICENSE.
+
+All avatar art in Opaline is original. No shape was traced or copied from another avatar set,
+icon library or font.
+
+Opaline builds on these published methods:
+
+- OKLab and OKLCH colour space, by Björn Ottosson.
+  https://bottosson.github.io/posts/oklab/
+  The conversion matrices in packages/core/src/color.ts come from that post.
+
+- The xmur3 string hash and the sfc32 random number generator, as published in bryc's
+  "Pseudorandom number generators" collection (public domain).
+  https://github.com/bryc/code/blob/master/jshash/PRNGs.md
+  sfc32 is Chris Doty-Humphrey's Small Fast Counting generator from the PractRand suite.
+  Both live in packages/core/src/prng.ts.

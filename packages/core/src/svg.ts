@@ -2,14 +2,16 @@ export type Attrs = Record<string, string | number | undefined>
 
 /** Up to 2 decimals, no trailing zeros, never `-0` or exponent form, so output is stable and small. */
 export function num(n: number): string {
-  const r = Math.round(n * 100) / 100
-  if (r === 0) return '0'
-  if (Math.abs(r) >= 1e21) return BigInt(r).toString()
-  // Same as r.toFixed(2) with trailing zeros (and a bare dot) removed, without a regex.
-  const f = r.toFixed(2)
-  if (f.charCodeAt(f.length - 1) !== 48) return f
-  if (f.charCodeAt(f.length - 2) !== 48) return f.slice(0, -1)
-  return f.slice(0, -3)
+  const i = Math.round(n * 100)
+  const a = Math.abs(i)
+  // Built from whole hundredths: this runs thousands of times per avatar, and toFixed is slow.
+  if (a < 1e9) {
+    const f = a % 100
+    return (
+      (i < 0 ? '-' : '') + (a - f) / 100 + (f ? (f < 10 ? '.0' : '.') + (f % 10 ? f : f / 10) : '')
+    )
+  }
+  return a >= 1e23 ? BigInt(i / 100).toString() : '' + i / 100
 }
 
 const ENTITIES: Record<string, string> = {

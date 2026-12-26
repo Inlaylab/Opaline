@@ -27,6 +27,7 @@ import { ALL_FAMILIES, genome, type Family, type Point } from '../parts/shape.ts
 import { backdrop, SHAPES } from '../parts/tile.ts'
 import { el, num } from '../svg.ts'
 import type { BlobOptions } from './blob.ts'
+import { BLOB_NATIVE, BLOB_OPTIONS } from './morph.ts'
 import { colorVars, lch } from './paint.ts'
 
 export type PlushOptions = Omit<BlobOptions, 'finish'> & {
@@ -42,12 +43,14 @@ export type PlushOptions = Omit<BlobOptions, 'finish'> & {
   accessory?: Accessory
 }
 
-const FAMILIES: Family[] = ['egg', 'cushion', 'duo', 'tri']
+// Shapes that still read when squashed and dripped; the spiky ones (star, bloom) and drop are left out.
+const FAMILIES: Family[] = ['egg', 'cushion', 'duo', 'tri', 'clover', 'petal', 'bud', 'tall']
 const ANY_FAMILY = Object.fromEntries(ALL_FAMILIES.map((f) => [f, true])) as Record<Family, true>
-// The seeded draw keeps the 1.2 list; the 1.3 hats come only through `accessory`.
 const ACCESSORY_NAMES = SEEDED_ACCESSORIES
 // `none` twice: about one critter in six is bare.
 const ACCESSORY_DRAW: Accessory[] = ['none', ...ACCESSORY_NAMES]
+/** The top of each tall sheet hat, in its own frame (pom, stem, crown points). */
+const TIP: Partial<Record<Accessory, number>> = { party: 0, pumpkin: 1.5, crown: 7.4 }
 /** Squashed wider and lower, as if the jelly settled under its own weight. */
 const SX = 0.94
 const SY = 0.8
@@ -122,6 +125,17 @@ function sag(pts: Point[], g: Rng, box: Box): Point[] {
 export const plush: Style<PlushOptions> = {
   name: 'plush',
   defaults: { palette: 'vivid', face: true, backdrop: 'none', material: 'gummy' },
+  options: {
+    accessory: SEEDED_ACCESSORIES,
+    material: Object.keys(PLUSH_FINISHES),
+    family: ALL_FAMILIES,
+    face: BLOB_OPTIONS.face,
+    expression: BLOB_OPTIONS.expression,
+    backdrop: BLOB_OPTIONS.backdrop,
+    palette: BLOB_OPTIONS.palette,
+    shape: BLOB_OPTIONS.shape,
+  },
+  native: BLOB_NATIVE,
   render(ctx, opts): Rendered {
     const { rng, id } = ctx
     const palette = known(PALETTES, opts.palette) ?? 'vivid'
@@ -179,15 +193,24 @@ export const plush: Style<PlushOptions> = {
         ? p
         : best,
     )
-    out += wearOver(wears, {
+    // A hat sits a little lower on a tall head, so its crown stays in the frame.
+    const hatAt = Math.max(top, 19)
+    let hat = wearOver(wears, {
       x,
-      // A hat sits a little lower on a tall head, so its crown stays in the frame.
-      top: Math.max(top, 19),
+      top: hatAt,
       width: box.w,
       side: [side[0] - dir * 2.5, side[1] + 2.5],
       dir,
       hue: b.h,
     })
+    // The tall sheet hats peak `TIP` below their y-0 line (drawn at hatAt - 26), brim at hatAt + 4:
+    // one that would still poke out the top shrinks about its brim.
+    const tip = TIP[wears]
+    if (tip !== undefined && hatAt - 26 + tip < 1) {
+      const k = num((hatAt + 3) / (30 - tip))
+      hat = `<g transform="translate(${num(x)} ${num(hatAt + 4)}) scale(${k}) translate(${num(-x)} ${num(-hatAt - 4)})">${hat}</g>`
+    }
+    out += hat
 
     const picks: Record<string, unknown> = {
       palette,
@@ -203,6 +226,8 @@ export const plush: Style<PlushOptions> = {
         { x, y, r, hue: b.h },
         opts,
         EYEWEAR[wears] ? (spread, ink) => eyewear(wears, spread, ink) : undefined,
+        // Its own expression pick; big glossy eyes.
+        { salt: 'plush-face', look: 'gloss' },
       )
       out += f.svg
       picks.expression = f.expression

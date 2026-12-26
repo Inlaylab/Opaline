@@ -3,7 +3,19 @@ import { num } from '../svg.ts'
 import { known } from './known.ts'
 
 export type Family =
-  'egg' | 'duo' | 'tri' | 'cushion' | 'clover' | 'petal' | 'star' | 'drop' | 'bloom'
+  | 'egg'
+  | 'duo'
+  | 'tri'
+  | 'cushion'
+  | 'clover'
+  | 'petal'
+  | 'star'
+  | 'drop'
+  | 'bloom'
+  // 2.0
+  | 'tall'
+  | 'bud'
+  | 'gem'
 export type Point = [number, number]
 export type Genome = { family: Family; lobes: number; poly: Point[]; d: string }
 
@@ -15,16 +27,18 @@ const SPEC: Record<Family, [number, number, number, number?]> = {
   tri: [3, 0.08, 0.12, -Math.PI / 2],
   cushion: [4, 0.035, 0.06, Math.PI / 4],
   clover: [4, 0.15, 0.2],
-  petal: [5, 0.13, 0.17],
-  // 1.3, opt-in only through `family`: the seeded pick keeps the six 1.2 families.
+  petal: [5, 0.15, 0.19],
   star: [7, 0.09, 0.12],
   drop: [1, 0.2, 0.26, Math.PI / 2],
   bloom: [8, 0.05, 0.07],
+  // 2.0: an upright oval, a tri pointing down, a rounded diamond.
+  tall: [2, 0.15, 0.19, Math.PI / 2],
+  bud: [3, 0.1, 0.13, Math.PI / 2],
+  gem: [4, 0.07, 0.1, 0],
 }
-/** The seeded pool (the 1.2 six). */
-export const FAMILIES: readonly Family[] = ['egg', 'duo', 'tri', 'cushion', 'clover', 'petal']
-/** Every family a `family` option accepts. */
+/** Every family: the seeded pool and what a `family` option accepts (2.0: all twelve are seeded). */
 export const ALL_FAMILIES = Object.keys(SPEC) as readonly Family[]
+export const FAMILIES = ALL_FAMILIES
 
 /** Seeded blob: a radial lobe wave plus low wobble, fit into 8..92. */
 export function genome(rng: Rng, requested?: Family): Genome {
@@ -43,7 +57,12 @@ export function genome(rng: Rng, requested?: Family): Genome {
   const raw: Point[] = []
   for (let i = 0; i < 72; i++) {
     const t = (i / 72) * TAU
-    let r = 1 + amp * Math.cos(lobes * (t - phase))
+    // Petal: |cos| gives round petals with soft notches between, a flower rather than a star.
+    const w =
+      fam === 'petal'
+        ? 2 * Math.abs(Math.cos((lobes / 2) * (t - phase))) - 1
+        : Math.cos(lobes * (t - phase))
+    let r = 1 + amp * w
     for (const [k, a, p] of wobble) if (k !== lobes) r += a * Math.cos(k * t + p)
     raw.push([Math.cos(t) * r * sx, (Math.sin(t) * r) / sx])
   }

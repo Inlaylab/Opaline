@@ -3,7 +3,7 @@ export const known = <T extends object>(table: T, key: unknown): keyof T | undef
   typeof key === 'string' && Object.hasOwn(table, key) ? (key as keyof T) : undefined
 
 /** Draws from `list` always, so a set option never shifts later draws; `asked` wins when the list has it. */
-export function drawOr<T extends string>(
+export function drawOr<T extends string | number | boolean>(
   g: { pick<U>(items: readonly U[]): U },
   asked: unknown,
   list: readonly T[],

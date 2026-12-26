@@ -81,8 +81,8 @@ describe('critters', () => {
       strip(createAvatar(critters, { seed: 'x' }).svg),
     )
   })
-  test('natural coats ignore palette; palette coats follow it', () => {
-    expect(strip(createAvatar(critters, { seed: 'p', palette: 'pastel' }).svg)).toBe(
+  test('a preset recolours a natural coat; palette coats follow it', () => {
+    expect(strip(createAvatar(critters, { seed: 'p', palette: 'pastel' }).svg)).not.toBe(
       strip(createAvatar(critters, { seed: 'p' }).svg),
     )
     expect(json(critters, { seed: 'p', coat: 'palette', palette: 'pastel' }).hue).toBe(
@@ -92,8 +92,8 @@ describe('critters', () => {
 })
 
 describe('cosmos', () => {
-  test('15 objects, no earth or ringed planet; every theme renders and differs', () => {
-    expect(Object.keys(COSMOS)).toHaveLength(15)
+  test('24 objects, no earth or ringed planet; every theme renders and differs', () => {
+    expect(Object.keys(COSMOS)).toHaveLength(24)
     expect(COSMOS).not.toHaveProperty('earth')
     expect(COSMOS).not.toHaveProperty('ringed planet')
     const all = new Set<string>()
@@ -176,7 +176,7 @@ describe('folk and doodle', () => {
   test('folk: beards only with short hair, never with earrings or a headscarf; no tongue under a headscarf', () => {
     for (const seed of seeds(600, 'folk')) {
       const p = json(folk, { seed })
-      if (p.facial !== 'none') {
+      if (p.beard !== 'none') {
         expect(BEARDABLE).toContain(p.hair)
         expect(p.earrings).toBe(false)
       }
@@ -213,8 +213,8 @@ describe('folk and doodle', () => {
       createAvatar(folk, { seed: 'h', palette: 'warm' }).svg,
     )
   })
-  test('gradient keeps the 1.2 outline unless a form is set', () => {
-    for (const seed of seeds(20)) expect(json(gradient, { seed }).form).toBeUndefined()
+  test('gradient draws its own forms by default', () => {
+    for (const seed of seeds(20)) expect(json(gradient, { seed }).form).toBeDefined()
   })
 })
 
@@ -231,12 +231,12 @@ describe('1.3 opt-in options on the 1.2 styles', () => {
         expect(rest).toEqual(flat)
       }
   })
-  test('clay ghost body, fox and mouse ears; plush flat, soft and 1.3 hats; pip 1.3 forms', () => {
+  test('clay mochi body, fox and mouse ears; plush flat, soft and 1.3 hats; pip 1.3 forms', () => {
     for (const o of [
-      { body: 'ghost' },
+      { body: 'mochi' },
       { body: 'hood', ears: 'fox' },
       { body: 'hood', ears: 'mouse' },
-      { body: 'ghost', finish: 'gummy' },
+      { body: 'mochi', finish: 'gummy' },
     ])
       clean(createAvatar(clay, { seed: 'c', ...o } as never).svg)
     for (const o of [
@@ -255,7 +255,7 @@ describe('1.3 opt-in options on the 1.2 styles', () => {
         expect(strip(createAvatar(plush, { seed, finish } as never).svg)).toBe(
           strip(createAvatar(plush, { seed }).svg),
         )
-    for (const form of ['star', 'clover', 'shield', 'octagon', 'ghost']) {
+    for (const form of ['star', 'shield', 'octagon', 'ghost']) {
       const a = createAvatar(pip, { seed: 'q', form } as never)
       clean(a.svg)
       expect(a.toJSON().form).toBe(form)
@@ -343,7 +343,7 @@ describe('respect: nothing given at random marks a faith or community', () => {
     }
   })
   test('the folk moustache stays above the mouth', () => {
-    const seed = seeds(500).find((s) => json(folk, { seed: s }).facial === 'moustache')!
+    const seed = seeds(500).find((s) => json(folk, { seed: s }).beard === 'moustache')!
     const { svg } = createAvatar(folk, { seed, scheme: 'natural' })
     // Two open strokes, never one filled shape that reads as a lip.
     expect(svg).toContain('M48.8 55.4Q45.4 54.2 42 56.6M51.2 55.4Q54.6 54.2 58 56.6')
@@ -352,7 +352,7 @@ describe('respect: nothing given at random marks a faith or community', () => {
   test('a folk beard or moustache on dark skin is never pale', () => {
     let seen = 0
     for (const seed of seeds(3000)) {
-      if (json(folk, { seed }).facial === 'none') continue
+      if (json(folk, { seed }).beard === 'none') continue
       const { svg } = createAvatar(folk, { seed, scheme: 'natural' })
       // Darker skin is drawn in the near-black ink.
       if (!svg.includes('#0b080c')) continue

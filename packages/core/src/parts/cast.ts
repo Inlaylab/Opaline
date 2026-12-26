@@ -33,6 +33,19 @@ export type CastExpression =
   | 'curious'
   | 'wow'
   | 'oops'
+  | 'chuffed'
+  | 'gleeful'
+  | 'smitten'
+  | 'thrilled'
+  | 'silly'
+  | 'goofy'
+  | 'humming'
+  | 'sly'
+  | 'sassy'
+  | 'chill'
+  | 'sulky'
+  | 'bored'
+  | 'awkward'
 export type CastEye =
   | 'dot'
   | 'arc'
@@ -46,7 +59,7 @@ export type CastEye =
   | 'star'
   | 'shades'
   | 'wink'
-export type CastBrow = 'flat' | 'up' | 'raise' | 'high' | 'angry' | 'worry'
+export type CastBrow = 'flat' | 'up' | 'raise' | 'high' | 'worry'
 export type CastMouth =
   | 'soft'
   | 'smile'
@@ -61,7 +74,6 @@ export type CastMouth =
   | 'pout'
   | 'o'
   | 'yawn'
-  | 'teeth'
 export type CastSpec = {
   eyes: CastEye
   brow: CastBrow
@@ -85,7 +97,8 @@ export const CAST: Record<CastExpression, CastSpec> = {
   whistle: { eyes: 'side', brow: 'raise', mouth: 'whistle', mark: 'note' },
   smug: { eyes: 'half', brow: 'raise', mouth: 'smirk' },
   cool: { eyes: 'shades', brow: 'flat', mouth: 'smirk' },
-  boss: { eyes: 'dot', brow: 'angry', mouth: 'smirk' },
+  // Cocky, not cross: one raised brow. No brow ever slopes in and down.
+  boss: { eyes: 'dot', brow: 'raise', mouth: 'smirk' },
   meh: { eyes: 'up', brow: 'flat', mouth: 'side' },
   moody: { eyes: 'half', brow: 'worry', mouth: 'pout' },
   dreamy: { eyes: 'lid', brow: 'up', mouth: 'soft', mark: 'blush' },
@@ -95,7 +108,22 @@ export const CAST: Record<CastExpression, CastSpec> = {
   thinking: { eyes: 'side', brow: 'raise', mouth: 'side' },
   curious: { eyes: 'wide', brow: 'raise', mouth: 'o' },
   wow: { eyes: 'wide', brow: 'high', mouth: 'yawn' },
-  oops: { eyes: 'wide', brow: 'worry', mouth: 'teeth', mark: 'sweat' },
+  // Sheepish, not scared: a small sideways mouth and a sweat drop, never clenched teeth.
+  oops: { eyes: 'wide', brow: 'worry', mouth: 'side', mark: 'sweat' },
+  // 2.0: new pairings of the same parts, so every style that draws the parts draws these too.
+  chuffed: { eyes: 'squint', brow: 'up', mouth: 'grin', mark: 'blush' },
+  gleeful: { eyes: 'arc', brow: 'high', mouth: 'laugh' },
+  smitten: { eyes: 'heart', brow: 'up', mouth: 'soft', mark: 'blush' },
+  thrilled: { eyes: 'star', brow: 'high', mouth: 'laugh' },
+  silly: { eyes: 'squint', brow: 'high', mouth: 'tongue' },
+  goofy: { eyes: 'up', brow: 'high', mouth: 'tongue' },
+  humming: { eyes: 'lid', brow: 'up', mouth: 'whistle', mark: 'note' },
+  sly: { eyes: 'side', brow: 'raise', mouth: 'smirk' },
+  sassy: { eyes: 'wink', brow: 'raise', mouth: 'smirk' },
+  chill: { eyes: 'shades', brow: 'up', mouth: 'smile' },
+  sulky: { eyes: 'up', brow: 'worry', mouth: 'pout' },
+  bored: { eyes: 'half', brow: 'flat', mouth: 'flat' },
+  awkward: { eyes: 'side', brow: 'worry', mouth: 'side', mark: 'sweat' },
 }
 const NAMES = Object.keys(CAST) as CastExpression[]
 

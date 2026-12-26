@@ -22,11 +22,13 @@ export function inscribed(poly: Point[]): [x: number, y: number, r: number] {
   }
   // Squared distance to the boundary when inside (even-odd rule) and deeper than `floor`, else -1.
   // Stopping once the distance falls to `floor` cannot change the result: such a point never wins.
+  // Each check starts at the edge that stopped the last one: a neighbour point mostly stops there too.
+  let near = 0
   const depth = (x: number, y: number, floor: number) => {
     if (x < minX || x > maxX || y < minY || y > maxY) return -1
     let inside = false
     let m = Infinity
-    for (let k = 0; k < n * 7; k += 7) {
+    for (let c = 0, k = near; c < n; c++, k = (k + 7) % E.length) {
       const ax = E[k]!
       const ay = E[k + 1]!
       const bx = E[k + 2]!
@@ -41,7 +43,10 @@ export function inscribed(poly: Point[]): [x: number, y: number, r: number] {
       const e = ex * ex + ey * ey
       if (e < m) {
         m = e
-        if (m <= floor) return -1
+        if (m <= floor) {
+          near = k
+          return -1
+        }
       }
     }
     return inside ? m : -1

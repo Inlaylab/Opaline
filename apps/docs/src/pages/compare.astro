@@ -1,30 +1,35 @@
 ---
+import '../styles/pages.css'
 import { Code } from 'astro:components'
 import Base from '../layouts/Base.astro'
 import PageHead from '../components/PageHead.astro'
+import Wave from '../components/Wave.astro'
 import { SHIKI } from '../data/docs'
+import { CATALOG, GROUPS } from '../data/catalog'
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 // Each cell: [text, tone]. Tone 'yes' or 'no' colors the cell; facts only, no scores.
 type Cell = string | [string, 'yes' | 'no']
+const FAMILIES = GROUPS.map(([, n]) => n.toLowerCase())
+const COLS = ['Opaline', 'DiceBear', 'Boring Avatars']
 const ROWS: [string, Cell, Cell, Cell][] = [
-  ['Look', 'Nineteen styles: soft characters, gummy critters, block characters, bots, little monsters, people, full-bleed faces, doodles, space objects, contour maps, glowing orbs, initials and glass monograms', '63 styles, from pixel art to illustrated people', 'Six abstract variants: marble, beam, pixel, sunset, ring, bauhaus'],
+  ['Look', `${CATALOG.length} styles in ${GROUPS.length} families: ${FAMILIES.slice(0, -1).join(', ')} and ${FAMILIES.at(-1)}`, '69 styles, from pixel art to illustrated people', 'Six abstract variants: marble, beam, pixel, sunset, ring, bauhaus'],
   ['Framework components', ['React, Vue, Svelte, Angular and a Web Component', 'yes'], 'Libraries in seven languages and framework guides; you place its SVG yourself', 'React'],
   ['Runtime dependencies', ['0', 'yes'], '0 in @dicebear/core; each style is its own package', '0 (React as a peer)'],
-  ['Output', 'SVG string; PNG in the browser with toPng', 'SVG; PNG and JPEG with @dicebear/converter or the HTTP API', 'SVG as a React element'],
-  ['Hosted HTTP API', ['No', 'no'], ['Yes, free', 'yes'], 'A separate paid service'],
+  ['Output', 'SVG string; PNG and JPEG in the browser with toPng and toJpeg', 'SVG; PNG and JPEG with @dicebear/converter or the HTTP API', 'SVG as a React element'],
+  ['Hosted HTTP API', ['No', 'no'], 'Yes, free for non-commercial use; commercial projects host it themselves or use a library', 'A separate paid service'],
   ['Photo with fallback', ['Built in: src shows once it loads', 'yes'], ['No', 'no'], ['No', 'no']],
   ['Avatar group', ['Built in, with a +N chip', 'yes'], ['No', 'no'], ['No', 'no']],
   ['Initials', ['Yes, with letters that clear WCAG AA', 'yes'], ['Yes, an initials style', 'yes'], ['No', 'no']],
   ['Theming', 'CSS variables, so dark mode needs no re-render', 'Options per style, such as backgroundColor', 'A colors prop with your palette'],
-  ['Same seed, same image', 'Byte-identical SVG for all of 1.x, checked by checksums in CI', 'Seeded and deterministic', 'Deterministic from the name'],
-  ['License', ['MIT for code and art', 'yes'], 'Code MIT; art licensed per style, some need attribution', 'MIT'],
+  ['Same seed, same image', 'Byte-identical SVG for all of 2.x, checked by checksums in CI', 'Seeded and deterministic', 'Deterministic from the name'],
+  ['License', ['MIT for code and art', 'yes'], 'Code MIT; art licensed per style: 50 of 69 are CC0, 14 are CC BY 4.0 and need attribution, 5 have other terms', 'MIT'],
 ]
 const cell = (c: Cell) => (typeof c === 'string' ? { text: c, tone: '' } : { text: c[0], tone: c[1] })
 ---
 
-<Base page="compare" title="Opaline vs DiceBear vs Boring Avatars" description="How Opaline compares with DiceBear and Boring Avatars: styles, frameworks, output formats, licensing and stability.">
-  <PageHead title="Opaline, DiceBear and Boring Avatars" faces={[['pip', 'Ada'], ['critters', 'Olu'], ['folk', 'Priya']]}>
+<Base page="compare" title="Opaline vs DiceBear vs Boring Avatars: avatar libraries compared | Opaline" description="Opaline, DiceBear and Boring Avatars side by side: styles, framework components, output formats, photos, groups, licensing and seed stability.">
+  <PageHead title="Opaline, DiceBear and Boring Avatars" tone="mint" tag="@olu" faces={[['pip', 'Ada'], ['critters', 'Olu'], ['folk', 'Priya']]}>
     All three turn a string into an avatar. They differ in what the avatars look like, where they run and what they promise. Pick the right one, even when it is not us.
   </PageHead>
 
@@ -32,29 +37,35 @@ const cell = (c: Cell) => (typeof c === 'string' ? { text: c, tone: '' } : { tex
     <div class="wrap docs-stack">
       <div class="card table-wrap">
         <table class="compare-table">
-          <thead><tr><th scope="col"></th><th scope="col">Opaline</th><th scope="col">DiceBear</th><th scope="col">Boring Avatars</th></tr></thead>
+          <caption class="sr-only">Opaline, DiceBear and Boring Avatars, feature by feature</caption>
+          <thead><tr><th scope="col"><span class="sr-only">Feature</span></th>{COLS.map((c) => <th scope="col">{c}</th>)}</tr></thead>
           <tbody>
             {ROWS.map(([label, ...cells]) => (
               <tr>
                 <th scope="row">{label}</th>
-                {cells.map((c) => {
+                {cells.map((c, i) => {
                   const { text, tone } = cell(c)
-                  return <td class={tone || undefined}>{tone && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={tone === 'yes' ? 'M4 12.5l5.5 5.5L20 6.5' : 'M6 6l12 12M18 6L6 18'} /></svg>}{text}</td>
+                  return <td class={tone || undefined} data-label={COLS[i]}>{tone && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={tone === 'yes' ? 'M4 12.5l5.5 5.5L20 6.5' : 'M6 6l12 12M18 6L6 18'} /></svg>}{text}</td>
                 })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+    </div>
+  </section>
 
-      <div>
-        <div class="sec-head"><h2>Which one fits</h2></div>
+  <section class="fit-band" aria-labelledby="fit-title">
+    <Wave tone="lav" />
+    <div class="fit-in">
+      <div class="wrap">
+        <div class="sec-head"><h2 id="fit-title">Which one fits</h2></div>
         <div class="grid2 pick-grid">
           <div class="card pick">
             <h3>Pick DiceBear</h3>
             <ul>
               <li>You want lots of art styles to choose from.</li>
-              <li>You want an image URL from an HTTP API, with no code at all.</li>
+              <li>You want an image URL from an HTTP API, for a non-commercial project or on your own server.</li>
               <li>You need PNG or JPEG files made on the server.</li>
             </ul>
           </div>
@@ -77,7 +88,12 @@ const cell = (c: Cell) => (typeof c === 'string' ? { text: c, tone: '' } : { tex
           </div>
         </div>
       </div>
+    </div>
+    <Wave tone="lav" flip />
+  </section>
 
+  <section class="page-body">
+    <div class="wrap docs-stack">
       <div>
         <div class="sec-head">
           <h2>Switching over</h2>
@@ -111,7 +127,7 @@ import { aura } from '@inlaylab/opaline/aura'
       </div>
 
       <p class="fine-print">
-        Checked on 27 November 2026 against each project's website, npm packages and README. Both are good open-source projects; this page shows none of their art. If something here is out of date, <a href="https://github.com/Inlaylab/Opaline/issues">open an issue</a> and we will fix it. <a href={`${BASE}playground/`}>Try Opaline in the playground</a>
+        Checked on 27 November 2026 against each project's website, npm packages and README; DiceBear's style count, hosted API and licenses rechecked on 26 December 2026. Both are good open-source projects; this page shows none of their art. If something here is out of date, <a href="https://github.com/Inlaylab/Opaline/issues">open an issue</a> and we will fix it. <a href={`${BASE}playground/`}>Try Opaline in the playground</a>
       </p>
     </div>
   </section>

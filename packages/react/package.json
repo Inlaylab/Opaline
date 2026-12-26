@@ -1,6 +1,6 @@
 {
   "name": "@inlaylab/opaline-react",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "Seeded avatars for React: an RSC-safe Avatar component.",
   "keywords": [
     "avatar",
@@ -15,7 +15,7 @@
     "react-component",
     "rsc"
   ],
-  "homepage": "https://inlaylab.github.io/Opaline/",
+  "homepage": "https://opaline.inlaylab.dev/",
   "bugs": {
     "url": "https://github.com/Inlaylab/Opaline/issues"
   },

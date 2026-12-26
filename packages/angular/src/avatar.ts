@@ -17,7 +17,6 @@ import {
   createAvatar,
   statusLabel,
   type Accessory,
-  type BlobOptions,
   type LookOptions,
   type Family,
   type PaletteName,
@@ -90,6 +89,50 @@ export const toneAttribute = (v: unknown): LookOptions['tone'] =>
     '[attr.state]': 'null',
     '[attr.top]': 'null',
     '[attr.limbs]': 'null',
+    '[attr.variant]': 'null',
+    '[attr.beard]': 'null',
+    '[attr.texture]': 'null',
+    '[attr.weight]': 'null',
+    '[attr.jewel]': 'null',
+    '[attr.haircolor]': 'null',
+    '[attr.skin]': 'null',
+    '[attr.count]': 'null',
+    '[attr.hero]': 'null',
+    '[attr.rank]': 'null',
+    '[attr.site]': 'null',
+    '[attr.motif]': 'null',
+    '[attr.subject]': 'null',
+    '[attr.mark]': 'null',
+    '[attr.value]': 'null',
+    '[attr.scale]': 'null',
+    '[attr.species]': 'null',
+    '[attr.fur]': 'null',
+    '[attr.wear]': 'null',
+    '[attr.plumage]': 'null',
+    '[attr.crest]': 'null',
+    '[attr.setting]': 'null',
+    '[attr.knit]': 'null',
+    '[attr.glaze]': 'null',
+    '[attr.drink]': 'null',
+    '[attr.art]': 'null',
+    '[attr.vinyl]': 'null',
+    '[attr.view]': 'null',
+    '[attr.plant]': 'null',
+    '[attr.paint]': 'null',
+    '[attr.ride]': 'null',
+    '[attr.card]': 'null',
+    '[attr.hind]': 'null',
+    '[attr.wing]': 'null',
+    '[attr.insect]': 'null',
+    '[attr.creature]': 'null',
+    '[attr.markings]': 'null',
+    '[attr.kind]': 'null',
+    '[attr.motion]': 'null',
+    '[attr.color]': 'null',
+    '[attr.print]': 'null',
+    '[attr.pot]': 'null',
+    '[attr.nose]': 'null',
+    '[attr.move]': 'null',
     '[attr.status]': 'null',
   },
   template: `<span style="display:contents" [innerHTML]="svg()"></span>
@@ -118,10 +161,10 @@ export class OpalineAvatar {
   readonly alt = input<string>()
   readonly palette = input<PaletteName>()
   readonly family = input<Family>()
-  readonly face = input<boolean>()
+  readonly face = input<LookOptions['face']>()
   readonly mood = input<LookOptions['mood']>()
   readonly expression = input<LookOptions['expression']>()
-  readonly backdrop = input<BlobOptions['backdrop']>()
+  readonly backdrop = input<LookOptions['backdrop']>()
   /** Tile outline; Folk, Doodle, Moji, Inkwell and Isometric also take `none`. */
   readonly shape = input<LookOptions['shape']>()
   readonly finish = input<LookOptions['finish']>()
@@ -173,6 +216,51 @@ export class OpalineAvatar {
   /** Beasties only. */
   readonly top = input<LookOptions['top']>()
   readonly limbs = input<LookOptions['limbs']>()
+  // 2.0
+  readonly variant = input<LookOptions['variant']>()
+  readonly beard = input<LookOptions['beard']>()
+  readonly texture = input<LookOptions['texture']>()
+  readonly weight = input<LookOptions['weight']>()
+  readonly jewel = input<LookOptions['jewel']>()
+  readonly haircolor = input<LookOptions['haircolor']>()
+  readonly skin = input<LookOptions['skin']>()
+  readonly count = input<LookOptions['count']>()
+  readonly hero = input<LookOptions['hero']>()
+  readonly rank = input<LookOptions['rank']>()
+  readonly site = input<LookOptions['site']>()
+  readonly motif = input<LookOptions['motif']>()
+  readonly subject = input<LookOptions['subject']>()
+  readonly mark = input<LookOptions['mark']>()
+  readonly value = input<LookOptions['value']>()
+  readonly scale = input<LookOptions['scale']>()
+  readonly species = input<LookOptions['species']>()
+  readonly fur = input<LookOptions['fur']>()
+  readonly wear = input<LookOptions['wear']>()
+  readonly plumage = input<LookOptions['plumage']>()
+  readonly crest = input<LookOptions['crest']>()
+  readonly setting = input<LookOptions['setting']>()
+  readonly knit = input<LookOptions['knit']>()
+  readonly glaze = input<LookOptions['glaze']>()
+  readonly drink = input<LookOptions['drink']>()
+  readonly art = input<LookOptions['art']>()
+  readonly vinyl = input<LookOptions['vinyl']>()
+  readonly view = input<LookOptions['view']>()
+  readonly plant = input<LookOptions['plant']>()
+  readonly paint = input<LookOptions['paint']>()
+  readonly ride = input<LookOptions['ride']>()
+  readonly card = input<LookOptions['card']>()
+  readonly hind = input<LookOptions['hind']>()
+  readonly wing = input<LookOptions['wing']>()
+  readonly insect = input<LookOptions['insect']>()
+  readonly creature = input<LookOptions['creature']>()
+  readonly markings = input<LookOptions['markings']>()
+  readonly kind = input<LookOptions['kind']>()
+  readonly motion = input<LookOptions['motion']>()
+  readonly color = input<LookOptions['color']>()
+  readonly print = input<LookOptions['print']>()
+  readonly pot = input<LookOptions['pot']>()
+  readonly nose = input<LookOptions['nose']>()
+  readonly move = input<LookOptions['move']>()
   /** A presence badge; with `alt` it is read out too, e.g. `Ada (away)`. */
   readonly status = input<LookOptions['status']>()
 
@@ -224,6 +312,50 @@ export class OpalineAvatar {
       state: this.state(),
       top: this.top(),
       limbs: this.limbs(),
+      variant: this.variant(),
+      beard: this.beard(),
+      texture: this.texture(),
+      weight: this.weight(),
+      jewel: this.jewel(),
+      haircolor: this.haircolor(),
+      skin: this.skin(),
+      count: this.count(),
+      hero: this.hero(),
+      rank: this.rank(),
+      site: this.site(),
+      motif: this.motif(),
+      subject: this.subject(),
+      mark: this.mark(),
+      value: this.value(),
+      scale: this.scale(),
+      species: this.species(),
+      fur: this.fur(),
+      wear: this.wear(),
+      plumage: this.plumage(),
+      crest: this.crest(),
+      setting: this.setting(),
+      knit: this.knit(),
+      glaze: this.glaze(),
+      drink: this.drink(),
+      art: this.art(),
+      vinyl: this.vinyl(),
+      view: this.view(),
+      plant: this.plant(),
+      paint: this.paint(),
+      ride: this.ride(),
+      card: this.card(),
+      hind: this.hind(),
+      wing: this.wing(),
+      insect: this.insect(),
+      creature: this.creature(),
+      markings: this.markings(),
+      kind: this.kind(),
+      motion: this.motion(),
+      color: this.color(),
+      print: this.print(),
+      pot: this.pot(),
+      nose: this.nose(),
+      move: this.move(),
       status: this.status(),
     } as never).svg
     // Safe: the core escapes every input that reaches the SVG, and the default sanitizer strips SVG.

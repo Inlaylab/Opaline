@@ -1,21 +1,99 @@
 ---
 import { createAvatar } from '@inlaylab/opaline'
-import { STYLES, inCrowd } from '../scripts/styles'
+import { STYLES } from '@inlaylab/opaline/all'
+import { inCrowd } from '../scripts/styles'
+import Wave from './Wave.astro'
 
-/** The colour field that opens an inner page: title, intro, optional actions and a few faces. */
-type Props = { title: string; faces: [look: string, seed: string][] }
-const { title, faces } = Astro.props
+/**
+ * The head of an inner page, on a soft band that flows in and out on one wave: title, intro,
+ * optional actions, and a small hand of framed faces, the home page's fan in miniature, with an
+ * optional persimmon name tag clipped to the middle card. `compact` keeps a reference page's first
+ * content above the fold.
+ */
+type Tone = 'lav' | 'peach' | 'mint' | 'butter'
+type Props = { title: string; faces: [look: string, seed: string][]; compact?: boolean; tone?: Tone; tag?: string }
+const { title, faces, compact = false, tone = 'lav', tag } = Astro.props
+const mid = (faces.length - 1) / 2
 ---
 
-<div class="field page-field">
-  <div class="wrap page-head">
-    <div>
-      <h1>{title}</h1>
-      <p><slot /></p>
-      <slot name="actions" />
-    </div>
-    <div class="page-faces" aria-hidden="true">
-      {faces.map(([look, seed], i) => <span set:html={createAvatar(STYLES[look]!, { seed, size: 160, instance: `h${i}`, ...inCrowd(look) } as never).svg} />)}
+<div class:list={['ph', { compact }]}>
+  <Wave tone={tone} />
+  <div class="ph-band" style={`background: var(--${tone})`}>
+    <div class:list={['wrap page-head', { compact }]}>
+      <div>
+        <h1>{title}</h1>
+        <p><slot /></p>
+        <slot name="actions" />
+      </div>
+      <div class="ph-hand" aria-hidden="true">
+        {tag && <span class="ph-tag">{tag}</span>}
+        <ul class="page-faces">
+          {faces.map(([look, seed], i) => {
+            const k = i - mid
+            const style = STYLES[look as keyof typeof STYLES]
+            return (
+              <li
+                style={`--k:${k};--y:${Math.abs(k) * 10}px;--i:${i}`}
+                set:html={createAvatar(style, { seed, size: 160, instance: `h${i}`, ...inCrowd(style), shape: 'square' } as never).svg}
+              />
+            )
+          })}
+        </ul>
+      </div>
     </div>
   </div>
+  <Wave tone={tone} flip />
 </div>
+
+<style>
+  /* The band is short at the top, so the heading sits close under the header. */
+  .ph > :global(.wave:first-child) {
+    height: clamp(24px, 3.4vw, 56px);
+  }
+  .ph .page-head {
+    padding-block: clamp(8px, 2vw, 32px) clamp(8px, 1.5vw, 24px);
+  }
+  .ph .page-head h1 {
+    font-weight: 800;
+    letter-spacing: -0.05em;
+  }
+  .ph-hand {
+    position: relative;
+    flex: none;
+    padding-top: 18px;
+  }
+  /* The name tag clips onto the middle card, as on the home page's hand. */
+  .ph-tag {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 3;
+    max-width: 16ch;
+    padding: 6px 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--pop);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ph .page-faces li {
+    position: relative;
+    border: 4px solid var(--card);
+  }
+  .ph .page-faces li:nth-child(2) {
+    z-index: 2;
+  }
+  @media (max-width: 860px) {
+    .ph-hand {
+      order: -1;
+      align-self: flex-start;
+    }
+    .ph.compact .ph-hand {
+      display: none;
+    }
+  }
+</style>

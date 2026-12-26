@@ -1,4 +1,5 @@
 ---
+import '../../styles/pages.css'
 import { getCollection, render } from 'astro:content'
 import Base from '../../layouts/Base.astro'
 import DocsNav from '../../components/DocsNav.astro'
@@ -20,10 +21,11 @@ const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 const EDIT = `https://github.com/Inlaylab/Opaline/blob/main/docs/guides/${guide.id}.md`
 ---
 
-<Base page="docs" title={`${title}, Opaline docs`} description={`Add Opaline avatars to ${name}: install, first avatar, styles, photo fallback, groups, theming, server rendering and PNG export.`}>
+<Base page="docs" type="article" title={`${name} avatars with Opaline: setup guide | Opaline`} description={`Add Opaline avatars to ${name}: install, first avatar, styles, photo fallback, groups, theming, server rendering and PNG export.`}>
   <div class="wrap docs-layout guide-layout">
     <DocsNav current={guide.id} onPage={onPage} />
     <article class="prose" aria-label={title}>
+      <p class="guide-tag">{name} guide</p>
       <Content />
       <nav class="guide-foot" aria-label="More guides">
         <a href={EDIT} target="_blank" rel="noreferrer">Edit this page on GitHub</a>

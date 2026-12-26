@@ -56,6 +56,50 @@ import { OpalineAvatar, toneAttribute } from './avatar'
     '[attr.state]': 'null',
     '[attr.top]': 'null',
     '[attr.limbs]': 'null',
+    '[attr.variant]': 'null',
+    '[attr.beard]': 'null',
+    '[attr.texture]': 'null',
+    '[attr.weight]': 'null',
+    '[attr.jewel]': 'null',
+    '[attr.haircolor]': 'null',
+    '[attr.skin]': 'null',
+    '[attr.count]': 'null',
+    '[attr.hero]': 'null',
+    '[attr.rank]': 'null',
+    '[attr.site]': 'null',
+    '[attr.motif]': 'null',
+    '[attr.subject]': 'null',
+    '[attr.mark]': 'null',
+    '[attr.value]': 'null',
+    '[attr.scale]': 'null',
+    '[attr.species]': 'null',
+    '[attr.fur]': 'null',
+    '[attr.wear]': 'null',
+    '[attr.plumage]': 'null',
+    '[attr.crest]': 'null',
+    '[attr.setting]': 'null',
+    '[attr.knit]': 'null',
+    '[attr.glaze]': 'null',
+    '[attr.drink]': 'null',
+    '[attr.art]': 'null',
+    '[attr.vinyl]': 'null',
+    '[attr.view]': 'null',
+    '[attr.plant]': 'null',
+    '[attr.paint]': 'null',
+    '[attr.ride]': 'null',
+    '[attr.card]': 'null',
+    '[attr.hind]': 'null',
+    '[attr.wing]': 'null',
+    '[attr.insect]': 'null',
+    '[attr.creature]': 'null',
+    '[attr.markings]': 'null',
+    '[attr.kind]': 'null',
+    '[attr.motion]': 'null',
+    '[attr.color]': 'null',
+    '[attr.print]': 'null',
+    '[attr.pot]': 'null',
+    '[attr.nose]': 'null',
+    '[attr.move]': 'null',
   },
   template: `@for (m of g().shown; track $index) {
       <span data-opaline-member [style]="$index ? g().css.member : g().css.first">
@@ -102,6 +146,50 @@ import { OpalineAvatar, toneAttribute } from './avatar'
           [state]="state()"
           [top]="top()"
           [limbs]="limbs()"
+          [variant]="variant()"
+          [beard]="beard()"
+          [texture]="texture()"
+          [weight]="weight()"
+          [jewel]="jewel()"
+          [haircolor]="haircolor()"
+          [skin]="skin()"
+          [count]="count()"
+          [hero]="hero()"
+          [rank]="rank()"
+          [site]="site()"
+          [motif]="motif()"
+          [subject]="subject()"
+          [mark]="mark()"
+          [value]="value()"
+          [scale]="scale()"
+          [species]="species()"
+          [fur]="fur()"
+          [wear]="wear()"
+          [plumage]="plumage()"
+          [crest]="crest()"
+          [setting]="setting()"
+          [knit]="knit()"
+          [glaze]="glaze()"
+          [drink]="drink()"
+          [art]="art()"
+          [vinyl]="vinyl()"
+          [view]="view()"
+          [plant]="plant()"
+          [paint]="paint()"
+          [ride]="ride()"
+          [card]="card()"
+          [hind]="hind()"
+          [wing]="wing()"
+          [insect]="insect()"
+          [creature]="creature()"
+          [markings]="markings()"
+          [kind]="kind()"
+          [motion]="motion()"
+          [color]="color()"
+          [print]="print()"
+          [pot]="pot()"
+          [nose]="nose()"
+          [move]="move()"
         />
       </span>
     }
@@ -166,6 +254,51 @@ export class OpalineAvatarGroup {
   readonly state = input<LookOptions['state']>()
   readonly top = input<LookOptions['top']>()
   readonly limbs = input<LookOptions['limbs']>()
+  // 2.0
+  readonly variant = input<LookOptions['variant']>()
+  readonly beard = input<LookOptions['beard']>()
+  readonly texture = input<LookOptions['texture']>()
+  readonly weight = input<LookOptions['weight']>()
+  readonly jewel = input<LookOptions['jewel']>()
+  readonly haircolor = input<LookOptions['haircolor']>()
+  readonly skin = input<LookOptions['skin']>()
+  readonly count = input<LookOptions['count']>()
+  readonly hero = input<LookOptions['hero']>()
+  readonly rank = input<LookOptions['rank']>()
+  readonly site = input<LookOptions['site']>()
+  readonly motif = input<LookOptions['motif']>()
+  readonly subject = input<LookOptions['subject']>()
+  readonly mark = input<LookOptions['mark']>()
+  readonly value = input<LookOptions['value']>()
+  readonly scale = input<LookOptions['scale']>()
+  readonly species = input<LookOptions['species']>()
+  readonly fur = input<LookOptions['fur']>()
+  readonly wear = input<LookOptions['wear']>()
+  readonly plumage = input<LookOptions['plumage']>()
+  readonly crest = input<LookOptions['crest']>()
+  readonly setting = input<LookOptions['setting']>()
+  readonly knit = input<LookOptions['knit']>()
+  readonly glaze = input<LookOptions['glaze']>()
+  readonly drink = input<LookOptions['drink']>()
+  readonly art = input<LookOptions['art']>()
+  readonly vinyl = input<LookOptions['vinyl']>()
+  readonly view = input<LookOptions['view']>()
+  readonly plant = input<LookOptions['plant']>()
+  readonly paint = input<LookOptions['paint']>()
+  readonly ride = input<LookOptions['ride']>()
+  readonly card = input<LookOptions['card']>()
+  readonly hind = input<LookOptions['hind']>()
+  readonly wing = input<LookOptions['wing']>()
+  readonly insect = input<LookOptions['insect']>()
+  readonly creature = input<LookOptions['creature']>()
+  readonly markings = input<LookOptions['markings']>()
+  readonly kind = input<LookOptions['kind']>()
+  readonly motion = input<LookOptions['motion']>()
+  readonly color = input<LookOptions['color']>()
+  readonly print = input<LookOptions['print']>()
+  readonly pot = input<LookOptions['pot']>()
+  readonly nose = input<LookOptions['nose']>()
+  readonly move = input<LookOptions['move']>()
 
   protected readonly g = computed(() =>
     avatarGroup(this.members(), { max: this.max(), size: this.size(), shape: this.shape() }),

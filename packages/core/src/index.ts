@@ -18,7 +18,9 @@ export {
 export { avatarGroup, type GroupLayout, type GroupMember } from './group.ts'
 export { createIds } from './ids.ts'
 export { createRng, hash, type Rng } from './prng.ts'
+export type { StyleName } from './all.ts'
 export { normalizeSeed } from './seed.ts'
+export { OPTION_NAMES, type OptionName } from './options.ts'
 export { el, escapeXml, num, type Attrs } from './svg.ts'
 export type { BlobOptions } from './styles/blob.ts'
 export type { AuraOptions } from './styles/aura.ts'
@@ -31,8 +33,22 @@ export type { Critter, CrittersOptions } from './styles/critters.ts'
 export type { CosmosObject, CosmosOptions } from './styles/cosmos.ts'
 export type { FolkOptions } from './styles/folk.ts'
 export type { DoodleOptions } from './styles/doodle.ts'
-export type { MojiHair, MojiOptions, MojiOutfit } from './styles/moji.ts'
-export type { InkGlasses, InkHair, InkMouth, InkProp, InkwellOptions } from './styles/inkwell.ts'
+export type {
+  MojiBeard,
+  MojiHair,
+  MojiHaircolor,
+  MojiOptions,
+  MojiOutfit,
+  MojiSkin,
+} from './styles/moji.ts'
+export type {
+  InkBeard,
+  InkGlasses,
+  InkHair,
+  InkMouth,
+  InkProp,
+  InkwellOptions,
+} from './styles/inkwell.ts'
 export type {
   IsoBody,
   IsometricOptions,
@@ -63,13 +79,10 @@ export type {
   AutomataTone,
 } from './styles/automata.ts'
 export type {
-  BeastiesBody,
   BeastiesEyes,
-  BeastiesLimbs,
   BeastiesMouth,
   BeastiesOptions,
   BeastiesPattern,
-  BeastiesTop,
 } from './styles/beasties.ts'
 export type { GlassForm, GlassOptions } from './styles/glass.ts'
 export type { CastExpression } from './parts/cast.ts'
@@ -77,80 +90,328 @@ export type { PersonaExpression, PersonaMood, PersonaShape, Scheme } from './par
 export { statusLabel, type Status } from './parts/status.ts'
 export type { Accessory } from './parts/accessory.ts'
 export type { Expression, Mood } from './parts/face.ts'
+export type { Motion } from './parts/motion.ts'
+export type { PxVariant } from './parts/sprite.ts'
 export type { Family } from './parts/shape.ts'
 export type { Shape } from './parts/tile.ts'
 export type { Finish } from './parts/finish.ts'
-export type { PaletteName } from './parts/palette.ts'
+export {
+  BODY_COLOR_NAMES,
+  PALETTE_NAMES,
+  type BodyColor,
+  type PaletteName,
+} from './parts/palette.ts'
+export type { HairName, SkinName } from './parts/people.ts'
 
-import type { AuraOptions as _Aura } from './styles/aura.ts'
-import type { ClayOptions as _Clay } from './styles/clay.ts'
-import type { InitialsOptions as _Initials } from './styles/initials.ts'
-import type { PlushOptions as _Plush } from './styles/plush.ts'
-import type { PipForm as _PipForm, PipOptions as _Pip } from './styles/pip.ts'
-import type {
-  GradientForm as _GradientForm,
-  GradientOptions as _Gradient,
-} from './styles/gradient.ts'
-import type { CrittersOptions as _Critters } from './styles/critters.ts'
-import type { CosmosOptions as _Cosmos } from './styles/cosmos.ts'
-import type { FolkOptions as _Folk } from './styles/folk.ts'
-import type { DoodleOptions as _Doodle } from './styles/doodle.ts'
-import type { MojiOptions as _Moji } from './styles/moji.ts'
-import type { InkwellOptions as _Inkwell } from './styles/inkwell.ts'
-import type { IsometricOptions as _Isometric } from './styles/isometric.ts'
-import type { ContourOptions as _Contour } from './styles/contour.ts'
-import type { FacesOptions as _Faces } from './styles/faces.ts'
-import type { AutomataOptions as _Automata } from './styles/automata.ts'
-import type { BeastiesOptions as _Beasties } from './styles/beasties.ts'
-import type { GlassOptions as _Glass } from './styles/glass.ts'
-import type { CastExpression as _CE } from './parts/cast.ts'
-import type { Finish as _Finish } from './parts/finish.ts'
-import type { Expression as _Expression, Mood as _Mood } from './parts/face.ts'
-import type {
-  PersonaExpression as _PE,
-  PersonaMood as _PM,
-  PersonaShape as _PS,
-} from './parts/persona.ts'
+import type { STYLES } from './all.ts'
+import type { Style as _Style } from './create.ts'
 import type { Status as _Status } from './parts/status.ts'
 
-/** Options several styles share with different value sets, widened to every value any style takes. */
-type Shared = {
-  finish?: _Finish
-  mood?: _Mood | _PM
-  expression?: _Expression | _PE | _CE
-  shape?: _PS
-  form?: _PipForm | _GradientForm | _Glass['form']
-  body?: _Clay['body'] | _Isometric['body'] | _Automata['body'] | _Beasties['body']
-  hair?: _Moji['hair'] | _Inkwell['hair'] | _Faces['hair']
-  prop?: _Inkwell['prop'] | _Isometric['prop']
-  eyes?: _Faces['eyes'] | _Automata['eyes'] | _Beasties['eyes']
-  mouth?: _Inkwell['mouth'] | _Faces['mouth'] | _Automata['mouth'] | _Beasties['mouth']
-  ears?: _Clay['ears'] | _Automata['ears']
-  material?: _Plush['material'] | _Automata['material']
-  pattern?: _Isometric['pattern'] | _Beasties['pattern']
-  /** Cosmos takes a theme number; Automata `friendly` or `pro`. */
-  tone?: _Cosmos['tone'] | _Automata['tone']
-}
-type AllOptions = _Clay &
-  _Aura &
-  _Initials &
-  _Plush &
-  _Pip &
-  _Gradient &
-  _Critters &
-  _Cosmos &
-  _Folk &
-  _Doodle &
-  _Moji &
-  _Inkwell &
-  _Isometric &
-  _Contour &
-  _Faces &
-  _Automata &
-  _Beasties &
-  _Glass
+type OptionsOf<S> = S extends _Style<infer O> ? O : never
+type Each = OptionsOf<(typeof STYLES)[keyof typeof STYLES]>
+type KeysOf<T> = T extends unknown ? keyof T : never
+type ValuesOf<T, K extends PropertyKey> = T extends unknown
+  ? K extends keyof T
+    ? T[K]
+    : never
+  : never
+export type { PixelOptions } from './styles/pixel.ts'
+export type {
+  HalftoneBackdrop,
+  HalftoneHair,
+  HalftoneOptions,
+  HalftoneScheme,
+  HalftoneOutfit,
+  HalftoneMouth,
+  HalftoneBeard,
+} from './styles/halftone.ts'
+export type {
+  StudioBackdrop,
+  StudioExtra,
+  StudioHair,
+  StudioJewel,
+  StudioOptions,
+  StudioPattern,
+} from './styles/studio.ts'
+export type {
+  MonolineBeard,
+  MonolineExtra,
+  MonolineEyes,
+  MonolineHair,
+  MonolineMenHair,
+  MonolineMouth,
+  MonolineOptions,
+  MonolineOutfit,
+  MonolineScheme,
+  MonolineWomenHair,
+} from './styles/monoline.ts'
+export type {
+  VaporBeard,
+  VaporGlasses,
+  VaporHair,
+  VaporHaircolor,
+  VaporJewel,
+  VaporMenHair,
+  VaporMouth,
+  VaporOptions,
+  VaporOutfit,
+  VaporPattern,
+  VaporScheme,
+  VaporVariant,
+  VaporWomenHair,
+} from './styles/vapor.ts'
+export type {
+  OffsetBeard,
+  OffsetEyes,
+  OffsetHair,
+  OffsetHaircolor,
+  OffsetBright,
+  OffsetMenHair,
+  OffsetMouth,
+  OffsetOptions,
+  OffsetWomenHair,
+} from './styles/offset.ts'
+export type {
+  LidsColor,
+  LidsExtra,
+  LidsEyes,
+  LidsHair,
+  LidsMouth,
+  LidsOptions,
+} from './styles/lids.ts'
+export type {
+  ChibiExtra,
+  ChibiEyes,
+  ChibiHair,
+  ChibiMouth,
+  ChibiOptions,
+  ChibiOutfit,
+} from './styles/chibi.ts'
+export type {
+  SketchBeard,
+  SketchExtra,
+  SketchHair,
+  SketchMouth,
+  SketchOptions,
+  SketchOutfit,
+} from './styles/sketch.ts'
+export type {
+  CrewBackdrop,
+  CrewBeard,
+  CrewEyes,
+  CrewGlasses,
+  CrewHair,
+  CrewMouth,
+  CrewOptions,
+  CrewOutfit,
+  CrewOffice,
+  CrewCasual,
+  CrewDye,
+} from './styles/crew.ts'
+export type {
+  OrigamiAnimal,
+  OrigamiEyes,
+  OrigamiMouth,
+  OrigamiOptions,
+  OrigamiPattern,
+  OrigamiScheme,
+} from './styles/origami.ts'
+export type {
+  BotanicalBackdrop,
+  BotanicalEyes,
+  BotanicalMouth,
+  BotanicalObject,
+  BotanicalOptions,
+  BotanicalPot,
+} from './styles/botanical.ts'
+export type {
+  PalsAnimal,
+  PalsEyes,
+  PalsMouth,
+  PalsOptions,
+  PalsOutfit,
+  PalsProp,
+  PalsSetting,
+} from './styles/pals.ts'
+export type {
+  ShapelingsBody,
+  ShapelingsEyes,
+  ShapelingsLimbs,
+  ShapelingsMouth,
+  ShapelingsOptions,
+  ShapelingsScheme,
+  ShapelingsTexture,
+} from './styles/shapelings.ts'
+export type { BlocksBackdrop, BlocksColor, BlocksEyes, BlocksOptions } from './styles/blocks.ts'
+export type { SnacksFinish, SnacksObject, SnacksOptions } from './styles/snacks.ts'
+export type { MascotsAnimal, MascotsOptions, MascotsProp } from './styles/mascots.ts'
+export type {
+  PeekersBody,
+  PeekersMouth,
+  PeekersOptions,
+  PeekersPattern,
+  PeekersTop,
+  PeekersView,
+} from './styles/peekers.ts'
+export type {
+  GrainBackdrop,
+  GrainBody,
+  GrainEyes,
+  GrainMouth,
+  GrainOptions,
+  GrainScheme,
+  GrainTexture,
+} from './styles/grain.ts'
+export type {
+  ReelBackdrop,
+  ReelBrows,
+  ReelExtra,
+  ReelEyes,
+  ReelMouth,
+  ReelNose,
+  ReelOptions,
+} from './styles/reel.ts'
+export type {
+  VisorEyes,
+  VisorHead,
+  VisorMouth,
+  VisorOptions,
+  VisorScheme,
+  VisorTop,
+} from './styles/visor.ts'
+export type {
+  RoversBackdrop,
+  RoversBody,
+  RoversEyes,
+  RoversHead,
+  RoversLimbs,
+  RoversMouth,
+  RoversMove,
+  RoversOptions,
+  RoversTop,
+} from './styles/rovers.ts'
+export type {
+  BeamBody,
+  BeamExtra,
+  BeamEyes,
+  BeamMouth,
+  BeamOptions,
+  BeamScheme,
+} from './styles/beam.ts'
+export type { MoodExpression, MoodOptions, MoodScheme, MoodVariant } from './styles/mood.ts'
+export type { BlueprintBackdrop, BlueprintObject, BlueprintOptions } from './styles/blueprint.ts'
+export type {
+  TilesCount,
+  TilesOptions,
+  TilesPattern,
+  TilesScheme,
+  TilesWeight,
+} from './styles/tiles.ts'
+export type {
+  MassingBackdrop,
+  MassingForm,
+  MassingOptions,
+  MassingScheme,
+  MassingSite,
+} from './styles/massing.ts'
+export type {
+  GuildEyes,
+  GuildHero,
+  GuildMouth,
+  GuildOptions,
+  GuildRank,
+  GuildScheme,
+} from './styles/guild.ts'
+export type { PatchesForm, PatchesMotif, PatchesOptions, PatchesScheme } from './styles/patches.ts'
+export type {
+  PostageMark,
+  PostageOptions,
+  PostageScheme,
+  PostageSubject,
+} from './styles/postage.ts'
+export type { MillefioriOptions, MillefioriScale, MillefioriScheme } from './styles/millefiori.ts'
+export type {
+  DinosEyes,
+  DinosKind,
+  DinosMarkings,
+  DinosOptions,
+  DinosScheme,
+  DinosSetting,
+  DinosWear,
+} from './styles/dinos.ts'
+export type {
+  ReefCreature,
+  ReefMarkings,
+  ReefOptions,
+  ReefScheme,
+  ReefSetting,
+} from './styles/reef.ts'
+export type {
+  WingsCard,
+  WingsHind,
+  WingsInsect,
+  WingsOptions,
+  WingsPattern,
+  WingsScheme,
+  WingsWing,
+} from './styles/wings.ts'
+export type {
+  RidesOptions,
+  RidesPaint,
+  RidesRide,
+  RidesScheme,
+  RidesSetting,
+} from './styles/rides.ts'
+export type {
+  HLC,
+  PawsCoat,
+  PawsEars,
+  PawsFur,
+  PawsOptions,
+  PawsSpecies,
+  PawsWear,
+} from './styles/paws.ts'
+export type {
+  BeaksCrest,
+  BeaksOptions,
+  BeaksPlumage,
+  BeaksSetting,
+  BeaksSpecies,
+  BeaksWear,
+} from './styles/beaks.ts'
+export type {
+  SocksEyes,
+  SocksKnit,
+  SocksMouth,
+  SocksNose,
+  SocksOptions,
+  SocksScheme,
+  SocksTop,
+  SocksWear,
+} from './styles/socks.ts'
+export type {
+  MugsDrink,
+  MugsFace,
+  MugsForm,
+  MugsGlaze,
+  MugsOptions,
+  MugsScheme,
+} from './styles/mugs.ts'
+export type {
+  SleevesArt,
+  SleevesOptions,
+  SleevesScheme,
+  SleevesView,
+  SleevesVinyl,
+} from './styles/sleeves.ts'
+export type { PatioOptions, PatioPlant, PatioScheme, PatioView } from './styles/patio.ts'
+export type { ImpastoOptions, ImpastoScheme, ImpastoSubject } from './styles/impasto.ts'
+
 /**
- * Every option of every style, for wrappers that take any style. A style ignores what it does not
- * use, and unknown values fall back to the style's default.
+ * Every option of every style, for wrappers that take any style: each option takes the union of its
+ * values across all styles. A style ignores what it does not use, and unknown values fall back to
+ * the style's default.
  */
-export type LookOptions = Omit<AllOptions, keyof Shared> & Shared & { status?: _Status }
+export type LookOptions = { [K in KeysOf<Each>]?: Exclude<ValuesOf<Each, K>, undefined> } & {
+  status?: _Status
+}

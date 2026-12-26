@@ -1,10 +1,62 @@
 # Changelog
 
-All six packages share one version number. Within 1.x, the same seed and options draw the same SVG, byte for byte; the one exception is listed under 1.1.1.
+All six packages share one version number. Within a major version, the same seed and options draw the same SVG, byte for byte. 2.0.0 reset that promise once; within 1.x the one exception is listed under 1.1.1.
 
 Changesets writes the per-package notes in `packages/*/CHANGELOG.md`. The docs site's changelog page reads `packages/core/CHANGELOG.md` and the short summaries in `apps/docs/src/data/releases.ts`.
 
 Versions 0.1.0 to 0.4.0 were never published to npm; their dates come from the git history.
+
+## 2.0.0 (unreleased)
+
+42 new styles, for 61 in all, and twelve colour presets. Existing seeds draw new avatars: read [Migrating to 2.0](docs/guides/migrating-to-2.md), or stay on 1.5 to keep the old ones.
+
+Packages: `@inlaylab/opaline`, `-react`, `-vue`, `-svelte`, `-angular` and `-element` 2.0.0. Within 2.x, `frozen-2.json` locks every style's output.
+
+### New
+
+- People: `studio` (editorial busts), `vapor` (violet and mint duotone), `lids` (big lidded eyes), `chibi` (big-headed kids) and `crew` (glossy office cartoons).
+- Crafted people: `pixel` (16×16 sprites, with an 8-bit variant), `monoline` (one-ink portraits), `halftone`, `offset` and `sketch`.
+- Animals, creatures and robots: `origami`, `pals`, `mascots`, `peekers`, `botanical`, `snacks`, `visor` and `rovers`.
+- Shapes with faces: `shapelings`, `blocks`, `beam`, `mood`, `grain` and `reel`.
+- Patterns and line art: `tiles`, `blueprint` and `millefiori` (slices of glass cane).
+- Buildings and heroes: `massing` (futuristic buildings as fine 3D models) and `guild` (friendly fantasy heroes with an optional rank frame).
+- Pets and puppets: `paws` (cats, dogs and rabbits with real coats), `beaks` (pet birds) and `socks` (sock puppets).
+- Mugs, records and paintings: `mugs` (smiling mugs), `sleeves` (record covers), `patio` (sunlit architecture) and `impasto` (tiny paintings in thick strokes).
+- Dinosaurs, sea life, insects and vehicles: `dinos` (friendly dinosaur busts), `reef` (sea creatures in lit water), `wings` (butterflies and beetles on a card) and `rides` (small vans, trams and boats).
+- Stamps and patches: `postage` (perforated stamps with a picture and a postmark) and `patches` (embroidered patches, with your own letters as one motif).
+- Twelve colour presets for `palette`: the seven 1.x palettes plus `gray`, `bold`, `inverted`, `earth` and `duo`. A preset recolours the finished drawing. People styles keep skin and natural hair, except under `gray` and `duo`. Each style offers the presets that suit it and draws the default for any other.
+- `style.options` lists every option value a style takes, and `@inlaylab/opaline/all` exports `STYLES`, `StyleName` and `NEW_IN_2`.
+- `toJpeg` renders a JPEG on a solid background. `@inlaylab/opaline/raster` is the new name for the raster helpers; `/png` stays as an alias.
+- New option names, in every wrapper, among them `variant`, `beard`, `texture`, `weight`, `jewel`, `haircolor`, `skin`, `count`, `nose`, `move`, `site`, `hero`, `rank` and `motion`.
+- `skin` (ten tones) and `haircolor` (twelve natural colours) in Crew, Studio, Vapor, Sketch, Chibi and Offset (Halftone and Monoline take `skin` only); Moji takes its own six skins and seven hair colours. Vapor and Offset keep their own `haircolor` values too, and Crew adds five dyes: `teal`, `violet`, `coral`, `rose` and `navy`. Unset, the seed picks both.
+- Faces and Pixel take `skin` and `haircolor`.
+- `color` names the body colour in Morph, Gradient, Pip and Clay (ten hues, the palette keeps its lightness), in Blocks (its eight colours) and in Lids (ten candy colours).
+- A set option reaches every animal and body: any Paws coat on any pet, any Beaks plumage on any bird (with a small crest tuft on birds that have none), Wings `wing` and `hind` on every insect, and Clay `ears` on every body. Offset names its six bright hair inks (`lemon`, `green`, `coral`, `violet`, `sky`, `pink`). Beards in Crew, Offset and Pixel take a set hair colour.
+- `motion: 'idle'` adds a gentle loop to Automata, Visor and Socks. It respects `prefers-reduced-motion`, and raster output stays still.
+- `@inlaylab/opaline-element/core` registers no style: pass the ones you use to `register` for a smaller bundle.
+
+### Changed
+
+- The 19 existing styles seed from wider pools: Morph 12 families, Pip 15 forms, Clay 3 bodies and 6 ears, Plush 18 accessories, Critters 28 animals, Cosmos 24 objects, and more hair, outfits, glasses, props and expressions in Folk, Moji, Inkwell, Faces, Doodle and Isometric. Aura, Initials, Glass and Contour seed new compositions.
+- Gradient draws its own nine forms when `form` is unset.
+- Glass sets its mark on a glass texture that fills the tile. `form` takes `crystal`, `facets`, `stained`, `hammered`, `waves` or `liquid`; the 1.x glass pieces (`panel`, `disc`, `drop`, `full` and the rest) are gone.
+- Removed after an art review: Moji hair `mohawk` and `sidebun`, Faces eyes `squint`, Inkwell mouths `cat` and `kitten`, Beasties eyes `tiny` and `happy` and mouths `tiny`, `zigzag` and `buck`, and Pip form `clover`. Gradient forms `leaf` and `bun` are replaced by `heart` and `egg`. A removed value falls back to the seeded one.
+- Studio, Sketch, Chibi and Crew take `hair` and no `variant`; the seed still picks the cut. Every people style seeds as many women's cuts as men's, and no seeded beard lands on a woman. Studio, Sketch, Halftone and Crew share no cut. Botanical gains seven eyes and six mouths.
+- Folk, Moji and Inkwell take a `beard` option, and `toJSON()` names that pick `beard` instead of `facial`. No seeded beard lands on feminine-reading hair or with grey or white hair.
+- Faces and the new people styles draw from ten skin tones; tones 0 to 5 keep their 1.x meaning.
+- Beasties draws a face on skin that fills the tile, like Faces: `body`, `top` and `limbs` are gone. Its tops moved to Peekers, which now takes 16 of them. Beasties gains `specs`, `brows` and `hearts` eyes, `blep`, `laugh`, `gaptooth` and `wavy` mouths, and `dots`, `zigzag`, `scales` and `sprinkles` patterns. Its `fangs` are now two round milk teeth, `roar` has no teeth, `grin` shows one rounded tooth and `grumpy` has heavy, level lids.
+- Moji, Faces, Automata, Beasties and Glass now take `palette` presets. Inkwell still ignores `palette`.
+- A set `haircolor` keeps the seed's beard, and beards, moustaches and brows are a shade of the hair in Studio, Crew, Sketch, Vapor, Offset, Pixel and Faces.
+- Faces presets other than `vivid` and `gray` dye seeded hair. Mugs has no `inverted` preset. `electric` keeps faces readable in Grain, Visor and Pals.
+- Paws `coat` and `ears` no longer change the seeded animal.
+- Automata `state` changes only the colour of the face and lamp; the bot keeps its eyes and mouth.
+- Clay always has a face: it no longer takes `face`. `expression` sets which one.
+- The core is 3.0 KB gzipped, up from 1.6 KB, because `createAvatar` carries the preset pass and OKLab colour maths.
+
+### Maintenance
+
+- `next` in the private `apps/ssr-next` sample moves to 16.4.5 or later, clearing the 16.4.4 advisories.
+- A `NOTICE` file credits OKLab and the PRNG sources.
 
 ## 1.5.0 (2026-12-14)
 
@@ -23,7 +75,7 @@ Packages: `@inlaylab/opaline`, `-react`, `-vue`, `-svelte`, `-angular` and `-ele
 ### Improvements
 
 - The element and Angular wrappers read `tone` as a number for Cosmos or a word for Automata.
-- The Angular package's size budget rises from 4 to 4.6 KB for the nine new inputs.
+- The Angular package's size budget rises from 4 to 4.6 KB for the ten new inputs.
 - The docs site shows all nineteen styles, grouped by kind on the home page, the styles page and the playground. The product demos add a meeting screen and an agents screen.
 
 ## 1.4.0 (2026-12-03)
@@ -63,7 +115,7 @@ Packages: `@inlaylab/opaline`, `-react`, `-vue`, `-svelte`, `-angular` and `-ele
 - `status: 'online' | 'away' | 'busy' | 'offline'` draws a presence badge on every style. With `title` or `alt`, the label reads `Ada (away)`.
 - `finish: 'gummy'` gives Morph, Gradient, Pip, Clay and Critters the jelly look Plush has had since 1.2.
 - Plush takes `material`: `gummy` (the default and the 1.2 look), `flat` or `soft`.
-- These values can be set by name and are never drawn by a seed: eight expressions (`starry`, `love`, `laugh`, `cool`, `nice`, `smug`, `yawn`, `wow`), nine Gradient `form` outlines, Morph families `star`, `drop` and `bloom`, Pip forms `star`, `clover`, `shield`, `octagon` and `ghost`, Clay `body: 'ghost'` and `ears: 'fox' | 'mouse'`, and the Plush hats `pumpkin`, `party`, `headphones` and `crown`.
+- These values can be set by name and are never drawn by a seed: eight expressions (`starry`, `love`, `laugh`, `cool`, `nice`, `smug`, `yawn`, `wow`), nine Gradient `form` outlines, Morph families `star`, `drop` and `bloom`, Pip forms `star`, `shield`, `octagon` and `ghost`, Clay `body: 'ghost'` and `ears: 'fox' | 'mouse'`, and the Plush hats `pumpkin`, `party`, `headphones` and `crown`.
 - `LookOptions` in the core is one props type with every option of every style, for wrappers and your own components.
 
 ### Improvements

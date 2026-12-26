@@ -3,7 +3,7 @@
     "name": "core",
     "path": "packages/core/dist/index.js",
     "import": "{ createAvatar }",
-    "limit": "1.6 KB",
+    "limit": "3.1 KB",
     "gzip": true
   },
   {
@@ -13,7 +13,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/morph.js": "{ morph }"
     },
-    "limit": "6.6 KB",
+    "limit": "9.0 KB",
     "gzip": true
   },
   {
@@ -23,7 +23,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/gradient.js": "{ gradient }"
     },
-    "limit": "7.4 KB",
+    "limit": "10.0 KB",
     "gzip": true
   },
   {
@@ -33,7 +33,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/aura.js": "{ aura }"
     },
-    "limit": "2.8 KB",
+    "limit": "4.8 KB",
     "gzip": true
   },
   {
@@ -43,7 +43,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/clay.js": "{ clay }"
     },
-    "limit": "7.6 KB",
+    "limit": "11.7 KB",
     "gzip": true
   },
   {
@@ -53,7 +53,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/initials.js": "{ initials }"
     },
-    "limit": "3.2 KB",
+    "limit": "4.7 KB",
     "gzip": true
   },
   {
@@ -63,7 +63,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/plush.js": "{ plush }"
     },
-    "limit": "8.9 KB",
+    "limit": "12.3 KB",
     "gzip": true
   },
   {
@@ -73,7 +73,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/pip.js": "{ pip }"
     },
-    "limit": "5.4 KB",
+    "limit": "6.8 KB",
     "gzip": true
   },
   {
@@ -83,7 +83,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/critters.js": "{ critters }"
     },
-    "limit": "8.9 KB",
+    "limit": "12.8 KB",
     "gzip": true
   },
   {
@@ -93,7 +93,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/cosmos.js": "{ cosmos }"
     },
-    "limit": "8 KB",
+    "limit": "11.7 KB",
     "gzip": true
   },
   {
@@ -103,7 +103,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/folk.js": "{ folk }"
     },
-    "limit": "7.4 KB",
+    "limit": "11.0 KB",
     "gzip": true
   },
   {
@@ -113,7 +113,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/doodle.js": "{ doodle }"
     },
-    "limit": "5.9 KB",
+    "limit": "8.5 KB",
     "gzip": true
   },
   {
@@ -123,7 +123,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/moji.js": "{ moji }"
     },
-    "limit": "9.2 KB",
+    "limit": "13.0 KB",
     "gzip": true
   },
   {
@@ -133,7 +133,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/inkwell.js": "{ inkwell }"
     },
-    "limit": "10.7 KB",
+    "limit": "15.0 KB",
     "gzip": true
   },
   {
@@ -143,7 +143,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/isometric.js": "{ isometric }"
     },
-    "limit": "8.3 KB",
+    "limit": "11.7 KB",
     "gzip": true
   },
   {
@@ -153,7 +153,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/contour.js": "{ contour }"
     },
-    "limit": "4.2 KB",
+    "limit": "5.8 KB",
     "gzip": true
   },
   {
@@ -163,7 +163,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/faces.js": "{ faces }"
     },
-    "limit": "6 KB",
+    "limit": "9.1 KB",
     "gzip": true
   },
   {
@@ -173,7 +173,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/automata.js": "{ automata }"
     },
-    "limit": "7.5 KB",
+    "limit": "10.0 KB",
     "gzip": true
   },
   {
@@ -183,7 +183,7 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/beasties.js": "{ beasties }"
     },
-    "limit": "7.6 KB",
+    "limit": "9.6 KB",
     "gzip": true
   },
   {
@@ -193,14 +193,394 @@
       "packages/core/dist/index.js": "{ createAvatar }",
       "packages/core/dist/glass.js": "{ glass }"
     },
-    "limit": "4.2 KB",
+    "limit": "6.2 KB",
     "gzip": true
   },
   {
-    "name": "png (toPng)",
-    "path": "packages/core/dist/png.js",
-    "import": "{ toPng }",
-    "limit": "0.7 KB",
+    "name": "core + pixel",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/pixel.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/pixel.js": "{ pixel }"
+    },
+    "limit": "8.3 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + halftone",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/halftone.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/halftone.js": "{ halftone }"
+    },
+    "limit": "13.9 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + studio",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/studio.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/studio.js": "{ studio }"
+    },
+    "limit": "16.1 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + monoline",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/monoline.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/monoline.js": "{ monoline }"
+    },
+    "limit": "9.8 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + vapor",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/vapor.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/vapor.js": "{ vapor }"
+    },
+    "limit": "10.3 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + offset",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/offset.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/offset.js": "{ offset }"
+    },
+    "limit": "8.2 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + lids",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/lids.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/lids.js": "{ lids }"
+    },
+    "limit": "8.4 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + chibi",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/chibi.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/chibi.js": "{ chibi }"
+    },
+    "limit": "8.3 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + sketch",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/sketch.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/sketch.js": "{ sketch }"
+    },
+    "limit": "15.5 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + crew",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/crew.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/crew.js": "{ crew }"
+    },
+    "limit": "15.8 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + origami",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/origami.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/origami.js": "{ origami }"
+    },
+    "limit": "7.4 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + botanical",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/botanical.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/botanical.js": "{ botanical }"
+    },
+    "limit": "8.3 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + pals",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/pals.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/pals.js": "{ pals }"
+    },
+    "limit": "9.6 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + shapelings",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/shapelings.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/shapelings.js": "{ shapelings }"
+    },
+    "limit": "7.0 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + blocks",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/blocks.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/blocks.js": "{ blocks }"
+    },
+    "limit": "4.7 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + snacks",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/snacks.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/snacks.js": "{ snacks }"
+    },
+    "limit": "10.6 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + mascots",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/mascots.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/mascots.js": "{ mascots }"
+    },
+    "limit": "10.7 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + peekers",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/peekers.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/peekers.js": "{ peekers }"
+    },
+    "limit": "8.8 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + grain",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/grain.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/grain.js": "{ grain }"
+    },
+    "limit": "6.3 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + reel",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/reel.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/reel.js": "{ reel }"
+    },
+    "limit": "5.7 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + visor",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/visor.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/visor.js": "{ visor }"
+    },
+    "limit": "7.0 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + rovers",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/rovers.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/rovers.js": "{ rovers }"
+    },
+    "limit": "6.0 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + beam",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/beam.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/beam.js": "{ beam }"
+    },
+    "limit": "6.9 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + mood",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/mood.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/mood.js": "{ mood }"
+    },
+    "limit": "6.9 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + blueprint",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/blueprint.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/blueprint.js": "{ blueprint }"
+    },
+    "limit": "8.1 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + tiles",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/tiles.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/tiles.js": "{ tiles }"
+    },
+    "limit": "4.8 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + massing",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/massing.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/massing.js": "{ massing }"
+    },
+    "limit": "9.4 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + guild",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/guild.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/guild.js": "{ guild }"
+    },
+    "limit": "14 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + patches",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/patches.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/patches.js": "{ patches }"
+    },
+    "limit": "8.8 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + postage",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/postage.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/postage.js": "{ postage }"
+    },
+    "limit": "8.9 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + millefiori",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/millefiori.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/millefiori.js": "{ millefiori }"
+    },
+    "limit": "6 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + paws",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/paws.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/paws.js": "{ paws }"
+    },
+    "limit": "9.9 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + beaks",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/beaks.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/beaks.js": "{ beaks }"
+    },
+    "limit": "9.1 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + socks",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/socks.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/socks.js": "{ socks }"
+    },
+    "limit": "9.1 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + mugs",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/mugs.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/mugs.js": "{ mugs }"
+    },
+    "limit": "6.9 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + sleeves",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/sleeves.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/sleeves.js": "{ sleeves }"
+    },
+    "limit": "7.2 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + patio",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/patio.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/patio.js": "{ patio }"
+    },
+    "limit": "8.2 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + impasto",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/impasto.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/impasto.js": "{ impasto }"
+    },
+    "limit": "9.4 KB",
+    "gzip": true
+  },
+  {
+    "name": "raster (toPng, toJpeg)",
+    "path": "packages/core/dist/raster.js",
+    "import": "{ toPng, toJpeg }",
+    "limit": "0.9 KB",
     "gzip": true
   },
   {
@@ -213,50 +593,76 @@
   {
     "name": "element (own code, avatar + group)",
     "path": "packages/element/dist/index.js",
-    "ignore": [
-      "@inlaylab/opaline",
-      "@inlaylab/opaline/morph",
-      "@inlaylab/opaline/gradient",
-      "@inlaylab/opaline/aura",
-      "@inlaylab/opaline/clay",
-      "@inlaylab/opaline/initials",
-      "@inlaylab/opaline/plush",
-      "@inlaylab/opaline/pip",
-      "@inlaylab/opaline/critters",
-      "@inlaylab/opaline/cosmos",
-      "@inlaylab/opaline/folk",
-      "@inlaylab/opaline/doodle",
-      "@inlaylab/opaline/moji",
-      "@inlaylab/opaline/inkwell",
-      "@inlaylab/opaline/isometric",
-      "@inlaylab/opaline/contour",
-      "@inlaylab/opaline/faces",
-      "@inlaylab/opaline/automata",
-      "@inlaylab/opaline/beasties",
-      "@inlaylab/opaline/glass"
-    ],
-    "limit": "2.2 KB",
+    "ignore": ["@inlaylab/opaline", "@inlaylab/opaline/all"],
+    "limit": "1.6 KB",
+    "gzip": true
+  },
+  {
+    "name": "element/core (slim register, own code)",
+    "path": "packages/element/dist/core.js",
+    "ignore": ["@inlaylab/opaline"],
+    "limit": "1.6 KB",
     "gzip": true
   },
   {
     "name": "react (own code, avatar + group)",
     "path": "packages/react/dist/index.js",
     "ignore": ["react", "react/jsx-runtime", "@inlaylab/opaline"],
-    "limit": "0.9 KB",
+    "limit": "1.0 KB",
     "gzip": true
   },
   {
     "name": "vue (own code, avatar + group)",
     "path": "packages/vue/dist/index.js",
     "ignore": ["vue", "@inlaylab/opaline"],
-    "limit": "0.9 KB",
+    "limit": "1.0 KB",
     "gzip": true
   },
   {
     "name": "angular (own code, avatar + group, partial-compiled FESM)",
     "path": "packages/angular/dist/fesm2022/inlaylab-opaline-angular.mjs",
     "ignore": ["@angular/core", "@angular/platform-browser", "@inlaylab/opaline"],
-    "limit": "4.6 KB",
+    "limit": "7.4 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + dinos",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/dinos.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/dinos.js": "{ dinos }"
+    },
+    "limit": "10.5 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + reef",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/reef.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/reef.js": "{ reef }"
+    },
+    "limit": "11.5 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + wings",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/wings.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/wings.js": "{ wings }"
+    },
+    "limit": "10.7 KB",
+    "gzip": true
+  },
+  {
+    "name": "core + rides",
+    "path": ["packages/core/dist/index.js", "packages/core/dist/rides.js"],
+    "import": {
+      "packages/core/dist/index.js": "{ createAvatar }",
+      "packages/core/dist/rides.js": "{ rides }"
+    },
+    "limit": "11.2 KB",
     "gzip": true
   }
 ]

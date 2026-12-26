@@ -13,13 +13,13 @@ export const REFERENCE: [string, string][] = [
   ['photos', 'Photos and names'],
   ['initials', 'Initials and shapes'],
   ['groups', 'Avatar groups'],
-  ['png', 'PNG export'],
+  ['png', 'PNG and JPEG export'],
   ['theming', 'Theming'],
   ['ssr', 'Server rendering'],
   ['stability', 'Same seed, same avatar'],
 ]
 /** Code colours for Astro's <Code>, the same pair the guides use (astro.config.mjs). */
 export const SHIKI = {
-  themes: { light: 'github-light-default', dark: 'github-dark-default' },
+  themes: { light: 'github-light-high-contrast', dark: 'github-dark-default' },
   defaultColor: false,
 } as const

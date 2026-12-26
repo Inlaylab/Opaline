@@ -1,6 +1,8 @@
 import { createIds } from './ids.ts'
 import { createRng, hash, type Rng } from './prng.ts'
+import type { PaletteName } from './parts/palette.ts'
 import { badge, statusLabel, type Status } from './parts/status.ts'
+import { recolor } from './recolor.ts'
 import { normalizeSeed } from './seed.ts'
 import { el, escapeXml } from './svg.ts'
 
@@ -14,11 +16,24 @@ export type BaseOptions = {
   status?: Status
 }
 export type RenderContext = { rng: Rng; id: (name: string) => string; seed: string }
-export type Rendered = { defs?: string; body: string; picks: Record<string, unknown> }
+export type Rendered = {
+  defs?: string
+  body: string
+  picks: Record<string, unknown>
+  /** Skin and natural hair colours: colour presets leave them as drawn, except `gray` and `duo`. */
+  keep?: readonly string[]
+}
 export type Style<O extends object = {}> = {
   name: string
   /** Option values that mean "unset": they are left out of the ID scope, so setting one changes nothing. */
   defaults?: Partial<O>
+  /**
+   * Every option a person can set and its values, for docs, playgrounds and tests. `palette` lists
+   * the colour presets the style supports; any other preset draws the default.
+   */
+  options?: Readonly<Record<string, readonly (string | number | boolean)[]>>
+  /** Presets the style draws itself (for these options). Every other supported preset is a pass over the drawing. */
+  native?: readonly PaletteName[] | ((options: O) => readonly PaletteName[])
   render(ctx: RenderContext, options: O): Rendered
 }
 export type Avatar = {
@@ -55,7 +70,21 @@ export function createAvatar<O extends object>(style: Style<O>, options: BaseOpt
     hash(seed + '\u0000' + style.name + '\u0000' + stableStringify(rest)),
     instance,
   )
-  const { defs, body, picks } = style.render({ rng: createRng(seed), id, seed }, options)
+  let { defs = '', body, picks, keep } = style.render({ rng: createRng(seed), id, seed }, options)
+  const preset = (rest as { palette?: unknown }).palette as PaletteName
+  if (
+    preset !== 'vivid' &&
+    style.options?.palette?.includes(preset) &&
+    !(typeof style.native === 'function' ? style.native(options) : style.native)?.includes(preset)
+  ) {
+    ;[defs, body] = recolor(
+      defs + '\u0000' + body,
+      preset,
+      createRng(seed).fork('duo'),
+      keep,
+    ).split('\u0000') as [string, string]
+    picks = { ...picks, palette: preset }
+  }
   const label = title ? escapeXml(title) : undefined
   const svg = el(
     'svg',

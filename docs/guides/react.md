@@ -1,6 +1,6 @@
 # Opaline for React: seeded avatars from end to end
 
-<img src="../assets/cover.png" alt="Give every user a face: one person drawn in all nineteen Opaline styles" width="100%">
+<img src="../assets/cover.png" alt="One name, 61 ways to draw it: seven avatars drawn from the same name" width="100%">
 
 Most users never upload a photo. This guide shows how to give each of them their own avatar in a React app, with no hydration warnings and no extra state.
 
@@ -12,7 +12,7 @@ You will learn how to install Opaline, render your first avatar, pick a style, a
 
 <img src="../assets/why.png" alt="An activity feed with grey silhouettes, then the same feed with Opaline avatars" width="100%">
 
-The left side is what most apps ship. The right side is one prop: `seed`.
+Most apps ship the same grey silhouette for everyone. One prop, `seed`, gives each user a face instead.
 
 - **Initials** collide. Two people are both "JS".
 - **Random colors** change on every render unless you store them.
@@ -39,24 +39,24 @@ export function UserAvatar({ user }: { user: { email: string; name: string } }) 
 }
 ```
 
-<img src="../assets/code.png" alt="createAvatar code next to the avatar it generates" width="100%">
+<img src="../assets/code.png" alt="The install command and createAvatar code, next to the avatar they draw" width="100%">
 
 Props:
 
-| Prop        | What it does                                                                                                                                                                                                                                                                                       |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `seed`      | The string that decides the avatar. Use a stable ID or email.                                                                                                                                                                                                                                      |
-| `look`      | The style object: `aura`, `morph`, `gradient`, `clay`, `plush`, `pip`, `initials`, `critters`, `cosmos`, `folk`, `doodle`, `moji`, `inkwell`, `isometric`, `contour`, `faces`, `automata`, `beasties` or `glass`.                                                                                  |
-| `size`      | Width and height in pixels.                                                                                                                                                                                                                                                                        |
-| `src`       | A photo URL. See [photo fallback](#6-photo-fallback).                                                                                                                                                                                                                                              |
-| `alt`       | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech.                                                                                                                                                                                  |
-| other props | Every core option: `palette`, `shape`, `finish`, `expression`, `body`, `ears`, `text`, `accessory`, `form`, and from 1.3 `status`, `animal`, `coat`, `object`, `tone`, `scheme`, from 1.4 `hair`, `outfit`, `glasses`, `mouth`, `prop`, `topper`, `pattern`, `terrain`, Plush `material` and more. |
+| Prop        | What it does                                                                                                       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------ |
+| `seed`      | The string that decides the avatar. Use a stable ID or email.                                                      |
+| `look`      | The style object, imported from `@inlaylab/opaline/<style>`: any of the 61 in the [style list](#4-choose-a-style). |
+| `size`      | Width and height in pixels.                                                                                        |
+| `src`       | A photo URL. See [photo fallback](#6-photo-fallback).                                                              |
+| `alt`       | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech.  |
+| other props | `palette`, `shape`, `status`, `finish`, `expression` and every other core option. The type is `LookOptions`.       |
 
 Use the user ID rather than an email if people can change their email. Changing the seed changes the face.
 
 ## 4. Choose a style
 
-<img src="../assets/styles.png" alt="All nineteen styles on colour tiles" width="100%">
+<img src="../assets/styles.png" alt="All 61 styles in nine families, each with its name" width="100%">
 
 ```tsx
 import { aura } from '@inlaylab/opaline/aura'
@@ -69,27 +69,17 @@ import { initials } from '@inlaylab/opaline/initials'
 <Avatar seed={id} look={initials} />
 ```
 
-| Style     | Looks like                                 |
-| --------- | ------------------------------------------ |
-| Aura      | A glowing orb of blended color             |
-| Morph     | An organic blob with a face                |
-| Gradient  | Smooth shapes with expressive faces        |
-| Clay      | Small characters with jelly or hood bodies |
-| Plush     | Gummy critters with a seeded accessory     |
-| Pip       | Geometric shapes with two pill eyes        |
-| Initials  | Letters from the seed on a seeded tile     |
-| Critters  | Soft vinyl-toy animals, nineteen of them   |
-| Cosmos    | Glowing pastel space objects               |
-| Folk      | Human-like people with personality faces   |
-| Doodle    | Face-only line drawings                    |
-| Moji      | Bright cartoon people                      |
-| Inkwell   | Ink-line people with props                 |
-| Isometric | Little block characters                    |
-| Contour   | Contour-map tiles                          |
-| Faces     | Human faces that fill the tile             |
-| Automata  | Bots for AI agents, with a state           |
-| Beasties  | Little monsters                            |
-| Glass     | Glass monograms for teams                  |
+| Group               | Styles                                                                                                                                                                                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| People              | [Folk](../styles/folk.md), [Moji](../styles/moji.md), [Faces](../styles/faces.md), [Lids](../styles/lids.md), [Chibi](../styles/chibi.md), [Crew](../styles/crew.md), [Studio](../styles/studio.md), [Vapor](../styles/vapor.md)                                                                                                      |
+| Crafted people      | [Pixel](../styles/pixel.md), [Monoline](../styles/monoline.md), [Inkwell](../styles/inkwell.md), [Halftone](../styles/halftone.md), [Offset](../styles/offset.md), [Sketch](../styles/sketch.md)                                                                                                                                      |
+| Animals             | [Critters](../styles/critters.md), [Plush](../styles/plush.md), [Origami](../styles/origami.md), [Pals](../styles/pals.md), [Mascots](../styles/mascots.md), [Paws](../styles/paws.md), [Beaks](../styles/beaks.md), [Dinos](../styles/dinos.md), [Reef](../styles/reef.md), [Wings](../styles/wings.md)                              |
+| Creatures           | [Beasties](../styles/beasties.md), [Peekers](../styles/peekers.md), [Botanical](../styles/botanical.md), [Snacks](../styles/snacks.md), [Clay](../styles/clay.md), [Guild](../styles/guild.md), [Socks](../styles/socks.md)                                                                                                           |
+| Robots              | [Automata](../styles/automata.md), [Visor](../styles/visor.md), [Rovers](../styles/rovers.md), [Isometric](../styles/isometric.md)                                                                                                                                                                                                    |
+| Shapes with faces   | [Morph](../styles/morph.md), [Gradient](../styles/gradient.md), [Pip](../styles/pip.md), [Shapelings](../styles/shapelings.md), [Blocks](../styles/blocks.md), [Beam](../styles/beam.md), [Mood](../styles/mood.md), [Doodle](../styles/doodle.md), [Grain](../styles/grain.md), [Reel](../styles/reel.md), [Mugs](../styles/mugs.md) |
+| Letters & marks     | [Initials](../styles/initials.md), [Glass](../styles/glass.md), [Patches](../styles/patches.md)                                                                                                                                                                                                                                       |
+| Patterns & line art | [Aura](../styles/aura.md), [Tiles](../styles/tiles.md), [Blueprint](../styles/blueprint.md), [Millefiori](../styles/millefiori.md), [Sleeves](../styles/sleeves.md)                                                                                                                                                                   |
+| Scenes              | [Cosmos](../styles/cosmos.md), [Contour](../styles/contour.md), [Massing](../styles/massing.md), [Postage](../styles/postage.md), [Patio](../styles/patio.md), [Impasto](../styles/impasto.md), [Rides](../styles/rides.md)                                                                                                           |
 
 ## 5. Customize Clay and Initials
 
@@ -101,15 +91,16 @@ import { initials } from '@inlaylab/opaline/initials'
 <Avatar seed={id} look={clay} body="hood" ears="bunny" finish="gloss" />
 ```
 
-- `body`: `jelly`, `hood` or `ghost`
-- `ears`: `cat`, `bear`, `bunny`, `fox` or `mouse` (hood only)
+- `body`: `jelly`, `hood` or `mochi`
+- `ears`: `cat`, `bear`, `bunny`, `fox`, `mouse` or `horn`. Seeds put ears on the hood only; set `ears` and any body wears them
 - `finish`: `flat`, `soft`, `gloss` or `gummy`
+- `expression`: 32 faces, such as `beam`, `wink` or `sleepy`. Clay always has a face
 
 Any option you set fixes that part. The seed fills in everything else.
 
 ### Initials and shapes
 
-<img src="../assets/new-in-1-1.png" alt="Initials, avatar groups and PNG export" width="100%">
+<img src="../assets/new-in-1-1.png" alt="Initials, avatar groups, and PNG and JPEG export" width="100%">
 
 ```tsx
 <Avatar seed="ada.lovelace@inlay.dev" look={initials} shape="squircle" /> {/* AL */}
@@ -118,17 +109,11 @@ Any option you set fixes that part. The seed fills in everything else.
 
 Letters come from the seed: `Zoë Nguyễn` gives ZN. Set `text` for your own, up to 3 characters. Every script works, and the letters clear WCAG AA (4.5:1) contrast.
 
-Every style accepts `shape`: `circle`, `squircle` or `square`. Folk, Doodle, Moji, Inkwell, Isometric, Faces, Automata, Beasties and Glass also take `none`, which drops their tile.
+Every style accepts `shape`: `circle`, `squircle` or `square`. Styles with a tile of their own, such as Folk, Moji and Glass, also take `none`, which drops it.
 
-### New in 1.5: Faces, Automata, Beasties and Glass
+### Options in other styles
 
-Faces takes `eyes`, `brows`, `mouth`, `moustache`, `extra` and `hair`, and fills its tile with the face. Automata takes `head`, `antenna`, `ears`, `body`, `tone` (`friendly` or `pro`) and `material`; `state` (`idle`, `thinking`, `working`, `done`, `alert` or `offline`) changes only the face, so an AI agent keeps its look while it works. Beasties takes `body`, `top`, `eyes`, `mouth`, `pattern` and `limbs`. Glass takes `text`, a team or company name, and shows its first and last initials on liquid glass; `form` sets the glass piece. Faces, Automata and Glass default to `squircle`, Beasties to `circle`.
-
-### New in 1.4: Moji, Inkwell, Isometric and Contour
-
-Moji takes `hair`, `outfit` and `expression`; Inkwell takes `hair`, `glasses`, `mouth`, `prop` and `expression`; Isometric takes `body`, `topper`, `prop`, `pattern`, `expression` and `palette`; Contour takes `terrain` and `palette`. Moji, Inkwell and Isometric share 26 expressions.
-
-### New in 1.3: Critters, Cosmos, Folk, Doodle and status
+Each style has its own options, listed with every value on its page in the [style list](#4-choose-a-style). A few examples:
 
 ```tsx
 import { critters } from '@inlaylab/opaline/critters'
@@ -141,13 +126,14 @@ import { folk } from '@inlaylab/opaline/folk'
 <Avatar seed={id} look={clay} finish="gummy" status="online" alt="Ada" /> {/* reads "Ada (online)" */}
 ```
 
-- **Critters**: `animal` (19) and `coat` (`natural` or `palette`).
-- **Cosmos**: `object` (15) and `tone`. With `shape`, it sits on a night sky.
-- **Folk** and **Doodle**: their own `expression` (18), `mood` and `scheme` (11 colour looks).
+- **Moji**: `hair`, `beard`, `skin`, `haircolor`, `outfit` and `expression`. Most people styles take a similar set. Folk has no `skin`; its `scheme` picks one of 11 colour looks.
+- **Automata**: `head`, `antenna`, `ears`, `body`, `tone` (`friendly` or `pro`) and `material`. `state` (`idle`, `thinking`, `working`, `done`, `alert` or `offline`) changes only the colour of the face and lamp, so an AI agent keeps its look while it works. `motion: 'idle'` adds a gentle loop, here and in Visor and Socks.
+- **Critters**: `animal` (28) and `coat` (`natural` or `palette`).
+- **Cosmos**: `object` (24) and `tone`. A `shape` or `backdrop: 'night'` adds a night sky.
+- **Glass**: `text`, a team or company name, shown as its first and last initials. `form` picks the glass texture.
 - **Plush**: `material` (`gummy`, `flat` or `soft`). Plush ignores `finish`.
-- **Every style**: `status` (`online`, `away`, `busy` or `offline`). With `alt`, it is read out, e.g. `Ada (online)`. The badge is not drawn below 20px.
 
-Existing avatars do not change: a seed you use in 1.2 draws the same bytes in 1.3.
+Every style also takes `status` (`online`, `away`, `busy` or `offline`). With `alt`, it is read out, e.g. `Ada (online)`. The badge is not drawn below 20px.
 
 ## 6. Photo fallback
 
@@ -191,7 +177,7 @@ Colors are CSS variables, so a parent element can restyle every avatar below it.
 }
 ```
 
-For Initials, `--avatar-fg` sets the letter color. For Clay, `--avatar-c2` is the arms and ears, and `--avatar-c3` is the hood opening.
+For Initials, `--avatar-fg` sets the letter color. For Clay, `--avatar-c2` is the second clay (arms, feet and hood rim) and `--avatar-c3` is the hood opening. Ears take the body colour.
 
 ## 9. Server Components and Next.js
 
@@ -214,7 +200,7 @@ export default function Page() {
 }
 ```
 
-The repo's `apps/ssr-next` sample does exactly this and checks in a browser that hydration changes nothing. The same seed gives the same bytes on the server, in every browser and in every 1.x release.
+The repo's `apps/ssr-next` sample does exactly this and checks in a browser that hydration changes nothing. The same seed gives the same bytes on the server, in every browser and in every 2.x release.
 
 ## 10. Export a PNG
 
@@ -223,18 +209,20 @@ For profile uploads, social cards or push notifications that refuse SVG:
 ```ts
 import { createAvatar } from '@inlaylab/opaline'
 import { clay } from '@inlaylab/opaline/clay'
-import { toPng } from '@inlaylab/opaline/png'
+import { toPng } from '@inlaylab/opaline/raster'
 
 const blob = await toPng(createAvatar(clay, { seed: user.email }), { size: 512 })
 ```
 
-`toPng` runs in the browser with no dependencies. On the server, bake the colors in with `forRaster` and use a rasterizer such as `@resvg/resvg-js`:
+`toPng` runs in the browser with no dependencies, and `toJpeg` does the same for a JPEG on a solid background. On the server, bake the colors in with `forRaster` and use a rasterizer such as `@resvg/resvg-js`:
 
 ```ts
-import { forRaster } from '@inlaylab/opaline/png'
+import { forRaster } from '@inlaylab/opaline/raster'
 
 const png = new Resvg(forRaster(createAvatar(clay, { seed }), { size: 512 })).render().asPng()
 ```
+
+An avatar with `motion: 'idle'` exports as a still frame: `forRaster`, `toPng` and `toJpeg` drop its animation.
 
 ## 11. Full example: a team list
 
@@ -277,8 +265,8 @@ export function Team({ members }: { members: Member[] }) {
 
 ## Next steps
 
-- Try every setting in the [playground](https://inlaylab.github.io/Opaline/playground/) and copy the React code.
+- Try every setting in the [playground](https://opaline.inlaylab.dev/playground/) and copy the React code.
 - Read the [package README](../../packages/react/README.md).
-- Compare with other libraries on the [compare page](https://inlaylab.github.io/Opaline/compare/).
+- Compare with other libraries on the [compare page](https://opaline.inlaylab.dev/compare/).
 
 MIT for code and art.

@@ -1,23 +1,5 @@
 import { createAvatar, type GroupMember, type LookOptions, type Style } from '@inlaylab/opaline'
-import { aura } from '@inlaylab/opaline/aura'
-import { clay } from '@inlaylab/opaline/clay'
-import { cosmos } from '@inlaylab/opaline/cosmos'
-import { critters } from '@inlaylab/opaline/critters'
-import { doodle } from '@inlaylab/opaline/doodle'
-import { folk } from '@inlaylab/opaline/folk'
-import { gradient } from '@inlaylab/opaline/gradient'
-import { initials } from '@inlaylab/opaline/initials'
-import { morph } from '@inlaylab/opaline/morph'
-import { pip } from '@inlaylab/opaline/pip'
-import { plush } from '@inlaylab/opaline/plush'
-import { moji } from '@inlaylab/opaline/moji'
-import { inkwell } from '@inlaylab/opaline/inkwell'
-import { isometric } from '@inlaylab/opaline/isometric'
-import { contour } from '@inlaylab/opaline/contour'
-import { faces } from '@inlaylab/opaline/faces'
-import { automata } from '@inlaylab/opaline/automata'
-import { beasties } from '@inlaylab/opaline/beasties'
-import { glass } from '@inlaylab/opaline/glass'
+import { STYLES as ALL, type StyleName } from '@inlaylab/opaline/all'
 import { afterEach, expect, test } from 'vitest'
 
 /** The props every wrapper accepts. `look` is a name here; each adapter maps it to its own input. */
@@ -26,26 +8,7 @@ export type Props = {
   size?: number
   src?: string
   alt?: string
-  look?:
-    | 'morph'
-    | 'gradient'
-    | 'aura'
-    | 'clay'
-    | 'initials'
-    | 'plush'
-    | 'pip'
-    | 'critters'
-    | 'cosmos'
-    | 'folk'
-    | 'doodle'
-    | 'moji'
-    | 'inkwell'
-    | 'isometric'
-    | 'contour'
-    | 'faces'
-    | 'automata'
-    | 'beasties'
-    | 'glass'
+  look?: StyleName
 } & LookOptions
 
 export type Adapter = {
@@ -59,27 +22,7 @@ export type Adapter = {
   cleanup?(): void
 }
 
-export const STYLES: Record<NonNullable<Props['look']>, Style<any>> = {
-  morph,
-  gradient,
-  aura,
-  clay,
-  initials,
-  plush,
-  pip,
-  critters,
-  cosmos,
-  folk,
-  doodle,
-  moji,
-  inkwell,
-  isometric,
-  contour,
-  faces,
-  automata,
-  beasties,
-  glass,
-}
+export const STYLES: Record<StyleName, Style<any>> = ALL
 
 // A real 1×1 PNG, and bytes that are not an image, so no test needs the network.
 export const PIXEL =
@@ -274,8 +217,67 @@ export function runContract(adapter: Adapter): void {
         state: 'working',
       },
       { seed: 'b', look: 'automata', tone: 'pro', material: 'metal', body: 'arms' },
-      { seed: 'b', look: 'beasties', body: 'ghost', top: 'horns', pattern: 'spots', limbs: 'both' },
-      { seed: 'b', look: 'glass', text: 'Northwind Labs', form: 'disc' },
+      { seed: 'b', look: 'beasties', eyes: 'specs', mouth: 'laugh', pattern: 'spots' },
+      { seed: 'b', look: 'glass', text: 'Northwind Labs', form: 'stained' },
+    ] as Props[]) {
+      const root = await adapter.render(props)
+      expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
+    }
+  })
+
+  test(`${adapter.name}: 2.0 styles and options reach the core`, async () => {
+    for (const props of [
+      { seed: 'b', look: 'studio', eyes: 'wink', beard: 'short', jewel: 'none' },
+      { seed: 'b', look: 'offset', haircolor: 'natural' },
+      { seed: 'b', look: 'crew', skin: 'cocoa', haircolor: 'auburn' },
+      { seed: 'b', look: 'doodle', nose: 'button', extra: 'freckles' },
+      { seed: 'b', look: 'pixel', hair: 'crest', variant: '8bit' },
+      { seed: 'b', look: 'folk', beard: 'goatee', hair: 'crest', outfit: 'muffler' },
+      { seed: 'b', look: 'gradient', form: 'bean', shape: 'squircle' },
+      { seed: 'b', look: 'initials', backdrop: 'band', text: 'Op' },
+      { seed: 'b', look: 'cosmos', object: 'rocket', tone: 2 },
+      { seed: 'b', look: 'tiles', shape: 'circle' },
+      { seed: 'b', look: 'massing', form: 'dome', site: 'water', backdrop: 'dusk' },
+      { seed: 'b', look: 'guild', hero: 'owl', rank: 'gold', shape: 'squircle' },
+      { seed: 'b', look: 'patches', motif: 'letters', text: 'Ada Lovelace', form: 'shield' },
+      { seed: 'b', look: 'postage', subject: 'whale', mark: 'ring', value: '25', shape: 'circle' },
+      { seed: 'b', look: 'millefiori', scheme: 'rose', scale: 'fine' },
+      { seed: 'b', look: 'paws', species: 'dog', coat: 'merle', fur: 'long', wear: 'bandana' },
+      { seed: 'b', look: 'beaks', species: 'cockatiel', crest: 'up', setting: 'leaves' },
+      { seed: 'b', look: 'socks', knit: 'argyle', eyes: 'googly', wear: 'bowtie' },
+      { seed: 'b', look: 'mugs', face: 'wink', drink: 'cocoa', glaze: 'dots' },
+      { seed: 'b', look: 'sleeves', art: 'sunset', vinyl: 'marble', view: 'disc' },
+      { seed: 'b', look: 'patio', view: 'stairs', plant: 'cactus' },
+      { seed: 'b', look: 'impasto', subject: 'seascape' },
+      { seed: 'b', look: 'crew', haircolor: 'teal', outfit: 'hoodie' },
+      { seed: 'b', look: 'botanical', pot: 'stripes', backdrop: 'sky' },
+      { seed: 'b', look: 'offset', print: 'waves' },
+      { seed: 'b', look: 'pals', outfit: 'raincoat', setting: 'pond', prop: 'acorn' },
+      { seed: 'b', look: 'origami', pattern: 'checks' },
+      { seed: 'b', look: 'mascots', outfit: 'hoops' },
+      { seed: 'b', look: 'peekers', view: 'ledge' },
+      { seed: 'b', look: 'visor', body: 'puffy', tone: 'clear' },
+      { seed: 'b', look: 'beasties', nose: 'snout' },
+      { seed: 'b', look: 'cosmos', backdrop: 'night' },
+      { seed: 'b', look: 'faces', skin: 'cocoa', haircolor: 'auburn' },
+      { seed: 'b', look: 'pixel', skin: 'sand', haircolor: 'copper' },
+      { seed: 'b', look: 'lids', color: 'mint' },
+      { seed: 'b', look: 'automata', motion: 'idle', state: 'thinking' },
+      { seed: 'c', look: 'dinos', kind: 'sail', markings: 'spots' },
+      { seed: 'd', look: 'reef', creature: 'turtle' },
+      { seed: 'e', look: 'wings', wing: 'hooked', pattern: 'eyes' },
+      { seed: 'f', look: 'rides', ride: 'bus', paint: 'stripe' },
+    ] as Props[]) {
+      const root = await adapter.render(props)
+      expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
+    }
+  })
+
+  test(`${adapter.name}: colour presets reach the core`, async () => {
+    for (const props of [
+      { seed: 'b', look: 'chibi', palette: 'earth' },
+      { seed: 'b', look: 'lids', palette: 'gray' },
+      { seed: 'b', look: 'mascots', palette: 'bold' },
     ] as Props[]) {
       const root = await adapter.render(props)
       expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))

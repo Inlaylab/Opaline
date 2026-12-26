@@ -1,85 +1,16 @@
 ---
+import '../../styles/pages.css'
 import { Code } from 'astro:components'
+import { PALETTE_NAMES } from '@inlaylab/opaline'
 import Base from '../../layouts/Base.astro'
-import { STYLE_INFO } from '../../data/styles'
+import { STYLE_INFO } from '../../data/catalog'
 import { REFERENCE, SHIKI } from '../../data/docs'
+import { FRAMEWORKS, LANG } from '../../data/frameworks'
 import PageHead from '../../components/PageHead.astro'
 import DocsNav from '../../components/DocsNav.astro'
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 
-type Framework = {
-  id: string
-  label: string
-  pkg: string
-  imports: string
-  render: string
-  renderNote: string
-  photo: string
-  group: string
-}
-const FRAMEWORKS: Framework[] = [
-  {
-    id: 'react',
-    label: 'React',
-    pkg: '@inlaylab/opaline @inlaylab/opaline-react',
-    imports: `import { Avatar } from '@inlaylab/opaline-react'\nimport { gradient } from '@inlaylab/opaline/gradient'`,
-    render: `export function UserAvatar({ user }) {\n  return <Avatar seed={user.email} look={gradient} size={48} />\n}`,
-    renderNote: 'Works in Server Components. Without a photo it ships no client code at all.',
-    photo: `<Avatar seed={user.email} look={gradient} src={user.photoUrl} alt={user.name} />`,
-    group: `import { AvatarGroup } from '@inlaylab/opaline-react'\n\n<AvatarGroup\n  look={gradient}\n  members={team.map((u) => ({ seed: u.email, src: u.photoUrl, alt: u.name }))}\n  max={4}\n  alt="Project members"\n/>`,
-  },
-  {
-    id: 'vue',
-    label: 'Vue',
-    pkg: '@inlaylab/opaline @inlaylab/opaline-vue',
-    imports: `import { Avatar } from '@inlaylab/opaline-vue'\nimport { gradient } from '@inlaylab/opaline/gradient'`,
-    render: `<script setup>\nimport { Avatar } from '@inlaylab/opaline-vue'\nimport { gradient } from '@inlaylab/opaline/gradient'\n\ndefineProps(['user'])\n</script>\n\n<template>\n  <Avatar :seed="user.email" :look="gradient" :size="48" />\n</template>`,
-    renderNote: "SSR safe with Nuxt. Mounting several Vue apps on one page? Give each its own prefix: app.config.idPrefix = 'sidebar'.",
-    photo: `<Avatar :seed="user.email" :look="gradient" :src="user.photoUrl" :alt="user.name" />`,
-    group: `<script setup>\nimport { AvatarGroup } from '@inlaylab/opaline-vue'\n</script>\n\n<template>\n  <AvatarGroup :look="gradient" :members="team.map((u) => u.email)" :max="4" alt="Project members" />\n</template>`,
-  },
-  {
-    id: 'svelte',
-    label: 'Svelte',
-    pkg: '@inlaylab/opaline @inlaylab/opaline-svelte',
-    imports: `import { Avatar } from '@inlaylab/opaline-svelte'\nimport { gradient } from '@inlaylab/opaline/gradient'`,
-    render: `<script>\n  import { Avatar } from '@inlaylab/opaline-svelte'\n  import { gradient } from '@inlaylab/opaline/gradient'\n\n  let { user } = $props()\n</script>\n\n<Avatar seed={user.email} look={gradient} size={48} />`,
-    renderNote: 'Svelte 5 with runes. SSR safe with SvelteKit.',
-    photo: `<Avatar seed={user.email} look={gradient} src={user.photoUrl} alt={user.name} />`,
-    group: `<script>\n  import { AvatarGroup } from '@inlaylab/opaline-svelte'\n</script>\n\n<AvatarGroup look={gradient} members={team.map((u) => u.email)} max={4} alt="Project members" />`,
-  },
-  {
-    id: 'angular',
-    label: 'Angular',
-    pkg: '@inlaylab/opaline @inlaylab/opaline-angular',
-    imports: `import { OpalineAvatar } from '@inlaylab/opaline-angular'\nimport { gradient } from '@inlaylab/opaline/gradient'`,
-    render: `import { Component, input } from '@angular/core'\nimport { OpalineAvatar } from '@inlaylab/opaline-angular'\nimport { gradient } from '@inlaylab/opaline/gradient'\n\n@Component({\n  selector: 'app-user-avatar',\n  imports: [OpalineAvatar],\n  template: \`<op-avatar [seed]="email()" [look]="gradient" [size]="48" />\`,\n})\nexport class UserAvatar {\n  readonly email = input.required<string>()\n  protected readonly gradient = gradient\n}`,
-    renderNote: 'Standalone, zoneless and SSR safe, with signal inputs. Angular 20+.',
-    photo: `<op-avatar [seed]="user.email" [look]="gradient" [src]="user.photoUrl" [alt]="user.name" />`,
-    group: `import { OpalineAvatarGroup } from '@inlaylab/opaline-angular'\n\n// in the component's imports: [OpalineAvatarGroup]\n<op-avatar-group [members]="emails" [look]="gradient" max="4" alt="Project members" />`,
-  },
-  {
-    id: 'element',
-    label: 'HTML',
-    pkg: '@inlaylab/opaline-element',
-    imports: `// once, anywhere in your app's JavaScript\nimport '@inlaylab/opaline-element'`,
-    render: `<opaline-avatar seed="ada@inlay.dev" look="gradient" size="48"></opaline-avatar>`,
-    renderNote: 'A plain custom element: works with any framework or none. Styles are picked by name with look.',
-    photo: `<opaline-avatar seed="ada@inlay.dev" look="gradient" src="/photos/ada.jpg" alt="Ada Lovelace"></opaline-avatar>`,
-    group: `<opaline-avatar-group look="gradient" size="40" max="4" alt="Project members">\n  <opaline-avatar seed="ada@inlay.dev"></opaline-avatar>\n  <opaline-avatar seed="grace@inlay.dev"></opaline-avatar>\n  <opaline-avatar seed="linus@inlay.dev"></opaline-avatar>\n</opaline-avatar-group>`,
-  },
-  {
-    id: 'core',
-    label: 'JavaScript',
-    pkg: '@inlaylab/opaline',
-    imports: `import { createAvatar } from '@inlaylab/opaline'\nimport { gradient } from '@inlaylab/opaline/gradient'`,
-    render: `const { svg } = createAvatar(gradient, { seed: user.email, size: 48 })\n\n// svg is a plain string: put it in HTML, an email, or a response\nres.type('image/svg+xml').send(svg)`,
-    renderNote: 'Zero dependencies. Runs in Node, Deno, Bun, workers and browsers.',
-    photo: `// The core draws the avatar only. Show a photo on top of it in your own markup,\n// or use one of the components, which do this for you.`,
-    group: `import { avatarGroup } from '@inlaylab/opaline'\n\nconst { shown, rest, css } = avatarGroup(team, { max: 4, size: 40 })\n// shown: the avatars to draw, rest: the +N count, css: inline styles for each part`,
-  },
-]
 const MANAGERS = [
   ['npm', 'npm i'],
   ['pnpm', 'pnpm add'],
@@ -87,45 +18,30 @@ const MANAGERS = [
   ['bun', 'bun add'],
 ]
 const STYLES = STYLE_INFO.map((s) => [s.id, s.name, s.blurb])
+// The options many styles share. Each style's own are on its page, read from the code.
 const OPTIONS = [
   ['seed', 'string · number · null', 'Any string: user ID, email, name. Emails are lower-cased; whitespace is trimmed.'],
   ['size', 'number', 'Pixel size. Default 64 (40 in groups).'],
-  ['palette', 'vivid · pastel · electric · muted · warm · cool · mono', 'Color family. Default vivid. Moji, Inkwell, Faces, Automata, Beasties and Glass colour each part on their own and ignore it.'],
-  ['shape', 'circle · squircle · square · none', 'Every style. Aura, Initials, Moji and Beasties default to circle; Faces, Automata and Glass to squircle; Folk, Doodle, Inkwell, Isometric and Contour to square; none drops it (not on Contour); on the others it adds a tile.'],
-  ['finish', 'flat · soft · gloss · gummy', 'Light and shade. Morph, Gradient and Pip default to flat, Clay and Critters to soft. Plush ignores it.'],
-  ['material', 'gummy · flat · soft', 'Plush only. Default gummy, its jelly look.'],
-  ['expression', 'beam · content · … · wow', 'Fix the face. Or set mood: happy · calm · surprised · playful. Folk and Doodle have their own: grin · smug · moody · … and moods happy · playful · attitude · moody · surprised. Moji, Inkwell and Isometric share 26: calm · grin · cool · … · oops.'],
+  ['palette', PALETTE_NAMES.join(' · '), 'Colour preset. Default vivid. Each style takes the presets that suit it and draws its default for the rest; Inkwell takes none.'],
+  ['shape', 'circle · squircle · square · none', 'The tile behind the avatar. Each style has its own default. none drops the tile on styles that always draw one.'],
+  ['finish', 'flat · soft · gloss · gummy', 'Light and shade, on styles such as Morph, Clay, Critters and Snacks.'],
+  ['expression · mood', 'beam · wink · … · sleepy · happy · calm · playful · …', 'expression fixes the face; mood narrows what the seed picks from. Each style with faces has its own list.'],
+  ['face', 'boolean', 'false leaves the face off, on styles such as Morph, Plush and Cosmos. Clay always has one.'],
+  ['skin · haircolor', 'porcelain · … · mocha · black · … · platinum', 'Most people styles. Seeded when unset.'],
+  ['color', 'coral · orange · gold · … · pink', 'The body colour in Morph, Gradient, Pip and Clay. Blocks and Lids have their own lists.'],
+  ['motion', 'none · idle', 'A gentle loop in Automata, Visor and Socks. It stops for people who ask for reduced motion.'],
   ['status', 'online · away · busy · offline', 'Every style: a presence badge, bottom right. With a title or alt it is read out, e.g. Ada (away).'],
-  ['face', 'boolean', 'Every style but Aura and Initials shows a face unless false.'],
-  ['family', 'egg · duo · tri · cushion · clover · petal · star · drop · bloom', 'Morph and Gradient blob shape.'],
-  ['animal · coat', 'cat · fox · owl · … · octopus · natural · palette', 'Critters only. Seeded animal; natural coat unless coat: palette.'],
-  ['object · tone', 'sun · galaxy · ufo · … · satellite · number', 'Cosmos only. Seeded object and colour theme.'],
-  ['scheme', 'natural · bare · sepia · greyscale · duotone · muted · electric · inverted · pastel · bold · sunrise', 'Folk and Doodle: the colour look. Folk defaults to duotone in the seed palette hue; Doodle to natural.'],
-  ['body · ears', 'jelly · hood · ghost · cat · bear · bunny · fox · mouse', 'Clay only. Ears go with the hood.'],
-  ['hair · outfit', 'crop · afro · bun · … · beanie · crew · hoodie · … · heart', 'Moji only. Seeded when unset.'],
-  ['hair · glasses · mouth · prop', 'crop · … · bun · none · round · … · shield · smile · … · teeth · none · mug · … · pencil', 'Inkwell only. Seeded when unset. No glasses over the shades some expressions wear.'],
-  ['body · topper · prop · pattern', 'cube · house · … · robot · none · bow · … · bird · none · ball · … · icecream · none · stripes · … · pocket', 'Isometric only. Seeded when unset.'],
-  ['terrain', 'layers · island · lakes · thermal', 'Contour only. Seeded when unset.'],
-  ['eyes · brows · mouth · moustache · extra · hair', 'dot · … · closed · arch · … · none · smile · … · toothy · pencil · … · none · freckles · … · none · fringe · … · none', 'Faces. Seeded when unset. Beasties takes eyes and mouth too, from its own lists.'],
-  ['head · antenna · ears · body · material', 'capsule · … · drum · rod · … · none · disc · … · none · none · bust · arms · gloss · metal · matte', 'Automata only. Seeded when unset.'],
-  ['state · tone', 'idle · thinking · working · done · alert · offline · friendly · pro', 'Automata only. state changes the face, never the bot; tone is seeded when unset.'],
-  ['body · top · pattern · limbs', 'round · … · drip · horns · … · none · spots · … · none · none · arms · feet · both', 'Beasties only. Seeded when unset.'],
-  ['text', 'string', 'Initials: up to 3 letters, shown as given. Glass: a name; one word shows its first letter, several the first and last.'],
-  ['accessory', 'none · beret · cap · beanie · glasses · shades · flower · sprout · bow · star · pumpkin · party · headphones · crown', 'Plush only. Seeded when unset (the last four only when set); glasses and shades need the face.'],
-  ['form', 'Pip: circle · … · dome · star · clover · shield · octagon · ghost. Gradient: pebble · bean · cloud · leaf · shell · wave · bun · kite · cushion', 'Pip: seeded when unset. Gradient: its classic outline when unset. Glass: panel · disc · drop · full, seeded.'],
-  ['backdrop', 'none · tint', 'A soft circle behind the body.'],
   ['src · alt', 'string', 'Components only: a photo shown once it loads, and an accessible name.'],
   ['members · max', 'array · number', 'Groups only: who to show, and how many before the +N chip.'],
 ]
 const TOC = REFERENCE
-const LANG: Record<string, 'tsx' | 'vue' | 'svelte' | 'angular-ts' | 'html' | 'ts'> = { react: 'tsx', vue: 'vue', svelte: 'svelte', angular: 'angular-ts', element: 'html', core: 'ts' }
-const PNG_BROWSER = `import { toPng } from '@inlaylab/opaline/png'\n\nconst png = await toPng(createAvatar(gradient, { seed }), { size: 512 })\n// a Blob: upload it, or URL.createObjectURL(png) to show or download it`
-const PNG_SERVER = `import { forRaster } from '@inlaylab/opaline/png'\nimport { Resvg } from '@resvg/resvg-js'\n\nconst svg = forRaster(createAvatar(gradient, { seed }), { size: 512 })\nconst png = new Resvg(svg).render().asPng() // a Buffer`
+const PNG_BROWSER = `import { toJpeg, toPng } from '@inlaylab/opaline/raster'\n\nconst avatar = createAvatar(gradient, { seed })\nconst png = await toPng(avatar, { size: 512 })\nconst jpeg = await toJpeg(avatar, { size: 512 }) // no transparency: sits on white\n// Blobs: upload them, or URL.createObjectURL(png) to show or download`
+const PNG_SERVER = `import { forRaster } from '@inlaylab/opaline/raster'\nimport { Resvg } from '@resvg/resvg-js'\n\nconst svg = forRaster(createAvatar(gradient, { seed }), { size: 512 })\nconst png = new Resvg(svg).render().asPng() // a Buffer`
 const fw0 = FRAMEWORKS[0]!.id
 ---
 
-<Base page="docs" title="Opaline docs: add avatars to any framework" description="Install Opaline and render your first avatar in React, Vue, Svelte, Angular, plain HTML or JavaScript, step by step.">
-  <PageHead title="Add avatars in three steps" faces={[['gradient', 'Ada'], ['clay', 'Lena'], ['critters', 'Kofi']]}>
+<Base page="docs" title="Docs: install and use Opaline | Opaline" description="Install Opaline and draw your first avatar in React, Vue, Svelte, Angular or plain HTML, then set styles, photos, groups, theming and PNG export.">
+  <PageHead compact tag="@lena" title="Add avatars in three steps" faces={[['gradient', 'ada@inlay.dev'], ['clay', 'Lena'], ['critters', 'Kofi']]}>
     Pick your framework, install one package and render. Everything else on this page is optional.
   </PageHead>
 
@@ -135,16 +51,16 @@ const fw0 = FRAMEWORKS[0]!.id
     <div class="docs-content">
       <section id="quick-start" class="doc-sec">
         <h2>Quick start</h2>
-        <div class="fw-picker segmented" role="tablist" aria-label="Framework" id="fw-picker">
-          {FRAMEWORKS.map((f) => <button class="tab" type="button" role="tab" data-pick={f.id} aria-selected={f.id === fw0 ? 'true' : 'false'}>{f.label}</button>)}
+        <div class="fw-picker segmented" role="group" aria-label="Framework" id="fw-picker">
+          {FRAMEWORKS.map((f) => <button class="tab" type="button" data-pick={f.id} aria-pressed={f.id === fw0 ? 'true' : 'false'}>{f.label}</button>)}
         </div>
 
         {FRAMEWORKS.map((f) => (
           <ol class="steps" data-fw={f.id} hidden={f.id !== fw0}>
             <li>
               <h3>Install</h3>
-              <div class="pm-tabs" role="tablist" aria-label="Package manager">
-                {MANAGERS.map(([pm], i) => <button type="button" role="tab" data-pm={pm} aria-selected={i === 0 ? 'true' : 'false'}>{pm}</button>)}
+              <div class="pm-tabs" role="group" aria-label="Package manager">
+                {MANAGERS.map(([pm], i) => <button type="button" data-pm={pm} aria-pressed={i === 0 ? 'true' : 'false'}>{pm}</button>)}
               </div>
               <div class="codeblock"><pre data-install={f.pkg}>npm i {f.pkg}</pre><button class="copy" type="button">Copy</button></div>
             </li>
@@ -169,12 +85,12 @@ const fw0 = FRAMEWORKS[0]!.id
 
       <section id="styles" class="doc-sec">
         <h2>Styles</h2>
-        <p>Nineteen looks, one API. A seed keeps its color in every look except Critters (natural coats), Cosmos, Moji, Inkwell and Faces. Each is its own import path: <code>@inlaylab/opaline/&lt;style&gt;</code>. <a href={`${BASE}styles/`}>See every style up close</a>.</p>
+        <p>{STYLE_INFO.length} looks, one API. A seed keeps its colour in most looks; styles that colour each part on their own, such as Critters with natural coats, Cosmos and Inkwell, do not. Each is its own import path: <code>@inlaylab/opaline/&lt;style&gt;</code>. <a href={`${BASE}styles/`}>See every style up close</a>.</p>
         <ul class="card style-list">
           {STYLES.map(([id, name, desc]) => (
             <li>
               <span class="style-list-avatars">
-                {['ada@inlay.dev', 'Grace Hopper', 'linus.okafor'].map((seed) => <opaline-avatar seed={seed} look={id} size="40"></opaline-avatar>)}
+                {['ada@inlay.dev', 'Grace Hopper', 'linus.okafor'].map((seed) => <i data-face={id} data-seed={seed}></i>)}
               </span>
               <span class="style-list-text"><b>{name}</b><span class="muted">{desc}</span></span>
               <code>@inlaylab/opaline/{id}</code>
@@ -185,7 +101,7 @@ const fw0 = FRAMEWORKS[0]!.id
 
       <section id="options" class="doc-sec">
         <h2>Options</h2>
-        <p>Set an option to fix that part; the seed fills in the rest. An option set to its default gives exactly the same avatar as leaving it out.</p>
+        <p>Set an option to fix that part; the seed fills in the rest. An option set to its default gives exactly the same avatar as leaving it out. These are the options many styles share; <a href={`${BASE}styles/`}>each style's page</a> draws every value of its own.</p>
         <div class="card table-wrap">
           <table class="options-table">
             <thead><tr><th>Option</th><th>Values</th><th>What it does</th></tr></thead>
@@ -232,8 +148,8 @@ const fw0 = FRAMEWORKS[0]!.id
       </section>
 
       <section id="png" class="doc-sec">
-        <h2>PNG export</h2>
-        <p>For places that take no SVG: profile photo uploads, social cards, push notifications. <code>toPng</code> renders in the browser with no dependencies. On the server, <code>forRaster</code> bakes the colors in for a rasterizer such as resvg. Pass <code>vars</code> to bake in theme colors.</p>
+        <h2>PNG and JPEG export</h2>
+        <p>For places that take no SVG: profile photo uploads, social cards, push notifications. <code>toPng</code> and <code>toJpeg</code> render in the browser with no dependencies. On the server, <code>forRaster</code> bakes the colors in for a rasterizer such as resvg. Pass <code>vars</code> to bake in theme colors.</p>
         <div class="grid2">
           <div><span class="label">Browser</span><div class="codeblock"><Code lang="ts" {...SHIKI} code={PNG_BROWSER} /><button class="copy" type="button">Copy</button></div></div>
           <div><span class="label">Server</span><div class="codeblock"><Code lang="ts" {...SHIKI} code={PNG_SERVER} /><button class="copy" type="button">Copy</button></div></div>
@@ -258,13 +174,38 @@ const fw0 = FRAMEWORKS[0]!.id
 
       <section id="stability" class="doc-sec">
         <h2>Same seed, same avatar</h2>
-        <p>The seed is normalized (trimmed, NFC, emails lower-cased) and hashed into a seeded generator: no <code>Math.random</code>, no dates. The same seed and options give a byte-identical SVG across 1.x, checked by checksums in CI, so you can cache avatars on a CDN or store them.</p>
+        <p>The seed is normalized (trimmed, NFC, emails lower-cased) and hashed into a seeded generator: no <code>Math.random</code>, no dates. The same seed and options give a byte-identical SVG across 2.x, checked by checksums in CI, so you can cache avatars on a CDN or store them.</p>
         <p class="muted">Not sure Opaline is the right fit? <a href={`${BASE}compare/`}>See how it compares with DiceBear and Boring Avatars</a></p>
       </section>
     </div>
   </div>
 
   <script>
+    import { createAvatar } from '@inlaylab/opaline'
+    import { aura } from '@inlaylab/opaline/aura'
+    import { clay } from '@inlaylab/opaline/clay'
+    import { gradient } from '@inlaylab/opaline/gradient'
+    import { initials } from '@inlaylab/opaline/initials'
+    import { register } from '@inlaylab/opaline-element/core'
+    import { load } from '../../scripts/looks'
+
+    // Only the looks the live demos name; the style list draws each row as it scrolls into view.
+    register(gradient, initials, aura, clay)
+    const rows = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          rows.unobserve(e.target)
+          e.target.querySelectorAll<HTMLElement>('[data-face]').forEach((el, i) => {
+            const { face, seed } = el.dataset
+            load(face!).then((s) => (el.innerHTML = createAvatar(s, { seed: seed!, size: 40, instance: `sl${face}${i}` }).svg))
+          })
+        }
+      },
+      { rootMargin: '400px 0px' },
+    )
+    for (const li of document.querySelectorAll('.style-list li')) rows.observe(li)
+
     const KEY = 'opaline-docs-fw'
     const PM_KEY = 'opaline-docs-pm'
     const store = {
@@ -286,7 +227,7 @@ const fw0 = FRAMEWORKS[0]!.id
     function pick(fw: string, save = true) {
       if (!document.querySelector(`[data-pick="${CSS.escape(fw)}"]`)) return
       for (const b of document.querySelectorAll('[data-pick]'))
-        b.setAttribute('aria-selected', String((b as HTMLElement).dataset.pick === fw))
+        b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.pick === fw))
       for (const el of document.querySelectorAll<HTMLElement>('[data-fw]')) el.hidden = el.dataset.fw !== fw
       if (save) store.set(KEY, fw)
     }
@@ -299,7 +240,7 @@ const fw0 = FRAMEWORKS[0]!.id
     const COMMANDS: Record<string, string> = { npm: 'npm i', pnpm: 'pnpm add', yarn: 'yarn add', bun: 'bun add' }
     function manager(pm: string) {
       if (!COMMANDS[pm]) return
-      for (const b of document.querySelectorAll<HTMLElement>('[data-pm]')) b.setAttribute('aria-selected', String(b.dataset.pm === pm))
+      for (const b of document.querySelectorAll<HTMLElement>('[data-pm]')) b.setAttribute('aria-pressed', String(b.dataset.pm === pm))
       for (const pre of document.querySelectorAll<HTMLElement>('[data-install]')) pre.textContent = `${COMMANDS[pm]} ${pre.dataset.install}`
       store.set(PM_KEY, pm)
     }
@@ -310,8 +251,8 @@ const fw0 = FRAMEWORKS[0]!.id
       if (!copy) return
       const text = copy.parentElement!.querySelector('pre')!.textContent ?? ''
       navigator.clipboard.writeText(text).then(
-        () => (copy.textContent = 'Copied'),
-        () => (copy.textContent = 'Failed'),
+        () => (copy.textContent = document.getElementById('say')!.textContent = 'Copied'),
+        () => (copy.textContent = document.getElementById('say')!.textContent = 'Copy failed'),
       )
       setTimeout(() => (copy.textContent = 'Copy'), 1400)
     })
