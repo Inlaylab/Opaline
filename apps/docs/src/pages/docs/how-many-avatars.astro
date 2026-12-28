@@ -1,0 +1,78 @@
+---
+import '../../styles/pages.css'
+import Base from '../../layouts/Base.astro'
+import DocsNav from '../../components/DocsNav.astro'
+import PageHead from '../../components/PageHead.astro'
+import { CATALOG } from '../../data/catalog'
+import MEASURED from '../../data/variety.json'
+import { BY_NAME, VARIETY } from '../../data/variety'
+
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const size = (id: string) => {
+  const f = (MEASURED as Record<string, { about?: number; over?: number }>)[id]
+  return f?.about ?? f?.over ?? Infinity
+}
+const huge = CATALOG.filter(({ id }) => id !== 'initials' && size(id) >= 1e8).length
+const least = CATALOG.reduce((a, b) => (size(b.id) < size(a.id) ? b : a))
+const TOC: [string, string][] = [
+  ['answer', 'The short answer'],
+  ['styles', 'Every style'],
+  ['method', 'How we measured'],
+]
+---
+
+<Base page="docs" title="How many unique avatars can each style draw? | Opaline" description="A measured figure for every Opaline style, how many people it takes before two are likely to match, and how we counted.">
+  <PageHead compact tag="@priya" title="How many avatars?" faces={[['clay', 'Priya'], ['folk', 'Olu'], ['blueprint', 'Lena']]}>
+    Enough that people rarely match in most styles. Some styles repeat sooner, and this page says which.
+  </PageHead>
+
+  <div class="wrap docs-layout">
+    <DocsNav current="how-many-avatars" onPage={TOC} />
+
+    <div class="docs-content">
+      <section id="answer" class="doc-sec">
+        <h2>The short answer</h2>
+        <p>{huge} of the {CATALOG.length} styles act as if they had 100 million avatars or more. The least varied, {least.name}, acts as if it had {VARIETY[least.id]!.text}. No style can promise that two people never match, so always show the name beside the avatar.</p>
+      </section>
+
+      <section id="styles" class="doc-sec">
+        <h2>Every style</h2>
+        <p>The last column is the number of people at which it becomes as likely as not that two of them, anywhere in the group, share an avatar.</p>
+        <div class="card table-wrap">
+          <table class="options-table variety-table">
+            <thead><tr><th scope="col">Style</th><th scope="col">Avatars</th><th scope="col">Even chance of a match</th></tr></thead>
+            <tbody>
+              {CATALOG.map(({ id, name }) => (
+                <tr>
+                  <td><a href={`${BASE}styles/${id}/`}>{name}</a></td>
+                  {VARIETY[id] ? (
+                    <><td data-label="Avatars">{VARIETY[id]!.text}</td><td data-label="Even chance of a match">{VARIETY[id]!.team} people</td></>
+                  ) : (
+                    <><td data-label="Avatars">{BY_NAME}</td><td>Two people with the same letters can match</td></>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="method" class="doc-sec prose">
+        <h2>How we measured</h2>
+        <p>We drew up to 100,000 avatars per style from different seeds, with no options set, and counted the pairs that came out as the same drawing. The figure is the number of equally likely avatars that would repeat as often. Where fewer than ten pairs matched, the figure is a floor we are 95% sure of, written as "more than".</p>
+        <ul>
+          <li><b>Any difference counts</b>, even a slight shift in colour. Fewer avatars look clearly different to the eye.</li>
+          <li><b>Options narrow the choice.</b> Fix the palette or the expression, and matches come sooner.</li>
+          <li><b>Initials has no figure.</b> It shows the letters in the name, so it depends on your users.</li>
+          <li><b>An avatar is not proof of identity.</b> Use it to help people find a name, never to replace it.</li>
+        </ul>
+        <p>To measure again, run <code>pnpm --filter @inlaylab/opaline uniqueness</code> in <a href="https://github.com/Inlaylab/Opaline">the repo</a>.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { initDocs } from '../../scripts/docs'
+    initDocs()
+  </script>
+</Base>

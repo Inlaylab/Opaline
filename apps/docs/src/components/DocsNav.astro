@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content'
 import { STYLE_INFO } from '../data/catalog'
-import { FRAMEWORK_PAGES, REFERENCE } from '../data/docs'
+import { DOC_PAGES, FRAMEWORK_PAGES, LOOK_UP, REFERENCE, START, UNDERSTAND } from '../data/docs'
 
 /** The docs sidebar: search, every docs page by group, and the headings of the current page. */
 type Props = { current: string; onPage?: [string, string][] }
@@ -10,7 +10,11 @@ const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 
 // The search index is built here, at build time: every docs section, every guide heading, every style.
 type Entry = { t: string; s: string; h: string }
-const index: Entry[] = REFERENCE.map(([id, label]) => ({ t: label, s: 'Docs', h: `${BASE}docs/#${id}` }))
+const page = (id: string) => `${BASE}docs/${id && `${id}/`}`
+const index: Entry[] = [
+  ...DOC_PAGES.map(([id, label]) => ({ t: label, s: 'Docs', h: page(id) })),
+  ...REFERENCE.map(([id, label]) => ({ t: label, s: 'Reference', h: `${page('reference')}#${id}` })),
+]
 for (const g of await getCollection('guides')) {
   const name = FRAMEWORK_PAGES.find(([id]) => id === g.id)?.[1] ?? g.id
   index.push({ t: name, s: 'Guide', h: `${BASE}docs/${g.id}/` })
@@ -19,6 +23,14 @@ for (const g of await getCollection('guides')) {
     index.push({ t: h.text.replace(/^\d+\.\s*/, ''), s: name, h: `${BASE}docs/${g.id}/#${h.slug}` })
 }
 for (const s of STYLE_INFO) index.push({ t: s.name, s: 'Style', h: `${BASE}styles/${s.id}/` })
+const PAGE_GROUPS: [string, [string, string][]][] = [
+  ['Start', START],
+  ['Frameworks', FRAMEWORK_PAGES],
+  ['Understand', UNDERSTAND],
+  ['Reference', LOOK_UP],
+]
+// A guide in no group, such as the migration one, lists its sections after all of them.
+const grouped = PAGE_GROUPS.some(([, pages]) => pages.some(([id]) => id === current))
 ---
 
 <nav class="dn" aria-label="Docs">
@@ -30,31 +42,43 @@ for (const s of STYLE_INFO) index.push({ t: s.name, s: 'Style', h: `${BASE}style
     <ul class="dn-results" id="docs-results" role="listbox" aria-label="Results" hidden></ul>
   </div>
 
-  <div class="dn-group">
-    <span class="dn-head">Start</span>
-    <a href={`${BASE}docs/`} aria-current={current === 'overview' ? 'page' : undefined}>Overview</a>
-  </div>
-  <div class="dn-group">
-    <span class="dn-head">Frameworks</span>
-    {FRAMEWORK_PAGES.map(([id, label]) => (
-      <a href={`${BASE}docs/${id}/`} aria-current={current === id ? 'page' : undefined}>{label}</a>
+  <div class="dn-pages">
+    {PAGE_GROUPS.map(([head, pages]) => (
+      <>
+        <div class="dn-group">
+          <span class="dn-head">{head}</span>
+          {pages.map(([id, label]) => <a href={page(id)} aria-current={current === id ? 'page' : undefined}>{label}</a>)}
+        </div>
+        {onPage.length > 0 && pages.some(([id]) => id === current) && (
+          <div class="dn-group dn-on-page">
+            <span class="dn-head">On this page</span>
+            {onPage.map(([id, label]) => <a class="dn-sub" href={`#${id}`}>{label}</a>)}
+          </div>
+        )}
+      </>
     ))}
+    {onPage.length > 0 && !grouped && (
+      <div class="dn-group dn-on-page">
+        <span class="dn-head">On this page</span>
+        {onPage.map(([id, label]) => <a class="dn-sub" href={`#${id}`}>{label}</a>)}
+      </div>
+    )}
   </div>
-  {onPage.length > 0 && (
-    <div class="dn-group">
-      <span class="dn-head">On this page</span>
-      {onPage.map(([id, label]) => <a class="dn-sub" href={`#${id}`}>{label}</a>)}
-    </div>
-  )}
   <div class="dn-group">
     <span class="dn-head">More</span>
     <a href={`${BASE}styles/`}>All styles</a>
     <a href={`${BASE}playground/`}>Playground</a>
     <a href={`${BASE}changelog/`}>Changelog</a>
+    <a href={`${BASE}sponsor/`}>Sponsor</a>
   </div>
 </nav>
 
 <script>
+  // On a phone the pages are one sideways row; start it at the current page.
+  const row = document.querySelector<HTMLElement>('.dn-pages')!
+  const here = row.querySelector<HTMLElement>('[aria-current]')
+  if (here) row.scrollLeft = here.offsetLeft - row.offsetLeft
+
   const input = document.getElementById('docs-search') as HTMLInputElement
   const list = document.getElementById('docs-results') as HTMLUListElement
   const index: { t: string; s: string; h: string }[] = JSON.parse(input.dataset.index!)

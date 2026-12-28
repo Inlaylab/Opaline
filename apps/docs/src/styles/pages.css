@@ -58,6 +58,8 @@
 }
 .docs-content {
   display: grid;
+  /* A page shorter than the sidebar keeps its spacing instead of stretching. */
+  align-content: start;
   gap: 88px;
   min-width: 0;
   max-width: 980px;
@@ -265,58 +267,6 @@
 .result opaline-avatar {
   flex: none;
 }
-.style-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.style-list {
-  padding: 10px;
-}
-.style-list li {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px 20px;
-  padding: 12px 18px;
-  border-radius: 26px;
-}
-.style-list li:nth-child(even) {
-  background: var(--background);
-}
-.style-list-avatars {
-  display: flex;
-  gap: 6px;
-}
-.style-list-avatars i {
-  display: block;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  border-radius: 24%;
-}
-.style-list-avatars i:nth-child(odd) {
-  rotate: -4deg;
-}
-.style-list-avatars i:nth-child(2) {
-  rotate: 3deg;
-}
-.style-list-avatars svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.style-list-text {
-  display: grid;
-  min-width: 0;
-  font-size: 15px;
-  line-height: 1.45;
-}
-.style-list code {
-  color: var(--muted-foreground);
-  font-size: 12px;
-  overflow-wrap: anywhere;
-}
 .options-table td:nth-child(-n + 2) code {
   display: inline-block;
   margin: 0 4px 4px 0;
@@ -512,6 +462,10 @@
   color: var(--muted-foreground);
   font-size: 14px;
 }
+.dn-pages {
+  display: grid;
+  gap: 22px;
+}
 .dn-group {
   display: grid;
   gap: 1px;
@@ -567,54 +521,30 @@
     background: none;
     overflow: visible;
   }
-  /* The page list would push the docs off the first screen; search and the menu reach every page. */
-  .dn-group {
-    display: none;
-  }
-  .dn-group:nth-of-type(2),
-  .dn-group:nth-of-type(3) {
+  /* The page list would push the docs off the first screen, so it becomes one row that scrolls
+     sideways; its fading edge says there is more. */
+  .dn-pages {
     display: flex;
-    flex-wrap: nowrap;
     gap: 4px;
     overflow-x: auto;
     scrollbar-width: none;
-  }
-  .dn-group:nth-of-type(2) {
-    display: none;
-  }
-  /* The row scrolls sideways; its fading edge says there is more. */
-  .dn-group:nth-of-type(3) {
     mask-image: linear-gradient(90deg, #000 88%, transparent);
   }
-  .dn-group:nth-of-type(3) a {
+  .dn-pages .dn-group {
+    display: contents;
+  }
+  .dn-group,
+  .dn-pages .dn-on-page,
+  .dn-pages .dn-head {
+    display: none;
+  }
+  .dn-pages a {
     flex: none;
     padding: 9px 16px;
     background: var(--card);
   }
-  .dn-group:nth-of-type(3) a[aria-current='page'] {
-    background: var(--primary);
-    color: var(--primary-foreground);
-  }
-  .dn-group:nth-of-type(3) .dn-head {
-    display: none;
-  }
 }
 @media (max-width: 640px) {
-  .style-list li {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: 8px 14px;
-    padding: 14px 16px;
-  }
-  .style-list-avatars {
-    gap: 4px;
-  }
-  .style-list-avatars i {
-    width: 32px;
-    height: 32px;
-  }
-  .style-list code {
-    grid-column: 1 / -1;
-  }
   .steps li {
     padding-left: 0;
   }
@@ -653,6 +583,10 @@
   .options-table tr {
     padding: 14px 20px;
     border-bottom: 1px solid var(--border);
+  }
+  .variety-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--muted-foreground);
   }
   .options-table :is(th, td):is(:first-child, :last-child),
   .options-table td {
@@ -773,6 +707,52 @@
   font-weight: 600;
   text-decoration: none;
   transition: translate 0.2s var(--ease);
+}
+/* A list section keeps the heading and spacing of the sections around it. */
+.doc-sec.prose h2 {
+  margin: 0;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+}
+.doc-sec.prose :is(p, ul) {
+  margin-block: 0;
+}
+.docs-stack.sponsor-ways {
+  gap: 24px;
+}
+.docs-stack.sponsor-ways .sec-head {
+  margin: 0;
+}
+.variety-table td:nth-child(2) {
+  min-width: 0;
+}
+.wrap-code pre {
+  white-space: pre-wrap;
+}
+.skill-code pre {
+  max-height: 480px;
+  overflow-y: auto;
+}
+.sponsor-act {
+  margin-top: 20px;
+}
+.sponsor-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+.docs-next {
+  justify-content: flex-start;
+  margin-top: 0;
+}
+.fit-card {
+  padding: 28px 32px;
+}
+.fit-card h3 {
+  margin-top: 0;
 }
 /* Next is the one persimmon action. */
 .guide-foot a:last-child {

@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
 import { CATALOG, GROUPS } from '../data/catalog'
+import { DOC_PAGES, SUMMARY } from '../data/docs'
 
 /** llmstxt.org index: what Opaline is, then links an agent can follow, each with one line on what it holds. */
 export const GET: APIRoute = async ({ site }) => {
@@ -17,10 +18,13 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '## Docs',
     '',
-    `- [Docs overview](${at('docs/')}): install and first avatar in every framework, options, photos, initials, groups, PNG export, theming, server rendering`,
+    ...DOC_PAGES.map(
+      ([id, label]) => `- [${label}](${at(`docs/${id && `${id}/`}`)}): ${SUMMARY[id]}`,
+    ),
     ...guides.map((g) => `- [${h1(g.body)}](${at(`docs/${g.id}/`)}): ${lede(g.body)}`),
     `- [Changelog](${at('changelog/')}): every release, newest first`,
     `- [Compare](${at('compare/')}): Opaline next to DiceBear and Boring Avatars`,
+    `- [Skill](${at('SKILL.md')}): one file that teaches a coding agent to install and use Opaline`,
     '',
     '## Styles',
     '',

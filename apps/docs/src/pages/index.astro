@@ -36,7 +36,7 @@ const ROOMS = words(GROUPS.length).replace(/^./, (c) => c.toUpperCase())
 // Small alternating angles, the hero fan's tilt, so each room reads as a hand of cards.
 const TILT = [-4, 3, -2, 4, -3, 2, -1, 3]
 const GROUP_TEAM = ['ada@inlay.dev', 'grace@inlay.dev', 'linus@inlay.dev', 'katherine@inlay.dev', 'kofi@inlay.dev', 'hana@inlay.dev', 'mateo@inlay.dev', 'priya@inlay.dev']
-const GUIDES: [string, string][] = [...FRAMEWORK_PAGES.map(([id, label]): [string, string] => [`${id}/`, label]), ['#ssr', 'Server rendering'], ['#png', 'PNG export']]
+const GUIDES: [string, string][] = [...FRAMEWORK_PAGES.map(([id, label]): [string, string] => [`${id}/`, label]), ['reference/#ssr', 'Server rendering'], ['reference/#png', 'PNG export']]
 // Measured at build time from the real core output, so the close's number can never drift.
 const BYTES = Buffer.byteLength(createAvatar(STYLES.gradient, { seed: 'ada' }).svg).toLocaleString('en')
 // React and plain JavaScript keep their imports apart from the render; the other snippets carry them.

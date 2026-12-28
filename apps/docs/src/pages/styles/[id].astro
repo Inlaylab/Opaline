@@ -9,6 +9,7 @@ import Base from '../../layouts/Base.astro'
 import Wave from '../../components/Wave.astro'
 import { GROUPS, INFO, NEWEST, STYLE_INFO } from '../../data/catalog'
 import { SIZES } from '../../data/sizes'
+import { BY_NAME, VARIETY } from '../../data/variety'
 import { describe, hueOf, inCrowd, optionList, siteHue, snippets } from '../../scripts/styles'
 
 export function getStaticPaths() {
@@ -108,6 +109,7 @@ const tag = (seed: string) => '@' + (seed.toLowerCase().replace(/\s+/g, '') || '
     <dl>
       <div><dt>Used for</dt><dd>{info.uses}</dd></div>
       <div><dt>Size</dt><dd>{SIZES[id]} KB gzipped, core included</dd></div>
+      <div><dt>Variety</dt><dd>{VARIETY[id] ? <>Acts like {VARIETY[id]!.text} avatars. <a href={`${BASE}docs/how-many-avatars/`}>How we count</a></> : BY_NAME}</dd></div>
       <div><dt>License</dt><dd><a href="https://github.com/Inlaylab/Opaline/blob/main/LICENSE">MIT</a>, for the code and the art</dd></div>
     </dl>
   </section>

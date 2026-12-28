@@ -1,16 +1,24 @@
-// Backs the site's "100,000 users, 100,000 different avatars" claim: draws N avatars per style from
-// N different seeds and counts distinct SVGs. The ceiling is the 32-bit seed hash (about 4.3 billion
-// faces per style), so expect about N² / 2³³ repeats: ~1 at 100,000, ~116 at 1,000,000. `pnpm --filter @inlaylab/opaline uniqueness [N]`.
+// Measures how varied each style is, for the site's "How many avatars?" page: draws up to 100,000
+// seeds per style and counts the pairs whose drawings match. It writes
+// apps/docs/src/data/variety.json. For a new style, `pnpm --filter @inlaylab/opaline uniqueness <id>`
+// measures that one and keeps the rest; without an id it measures them all, in several minutes.
+import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { createAvatar, type Style } from '../src/index.ts'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { availableParallelism } from 'node:os'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { STYLES as ALL } from '../src/all.ts'
+import { createAvatar, type Style } from '../src/index.ts'
+import { bareSvg, figure, type Figure } from './variety.ts'
 
-const N = Number(process.argv[2] ?? 100_000)
-// Initials shows the seed's letters on a hue: two people with the same letters and a close hue look
-// alike by design, so it is left out of the claim.
-const STYLES: Style<any>[] = Object.values(ALL).filter((s) => s.name !== 'initials')
-// The 32-bit hash gives about N² / 2³³ repeats by chance; allow three times that.
-const SLACK = Math.ceil(((N * N) / 2 ** 33) * 3)
+const N = 100_000
+// 1,000 matches put the estimate within a few percent; more seeds would only take longer.
+const ENOUGH = 1000
+const FILE = new URL('../../../apps/docs/src/data/variety.json', import.meta.url)
+const STYLES: Record<string, Style<any>> = ALL
+type Count = { n: number; pairs: number }
+
 // Seeds shaped like real ones: emails, display names and opaque IDs.
 const seed = (i: number) =>
   i % 3 === 0
@@ -19,18 +27,48 @@ const seed = (i: number) =>
       ? `Person ${i}`
       : `id_${((i * 2654435761) >>> 0).toString(36)}`
 
-let ok = true
-for (const style of STYLES) {
-  const seen = new Set<string>()
-  for (let i = 0; i < N; i++)
-    seen.add(
-      createHash('sha1')
-        .update(createAvatar(style, { seed: seed(i) }).svg)
-        .digest('base64'),
-    )
-  ok &&= N - seen.size <= SLACK
-  console.log(
-    `${style.name.padEnd(10)} ${seen.size.toLocaleString('en')} distinct of ${N.toLocaleString('en')}`,
+function count(style: Style<any>): Count {
+  const seen = new Map<string, number>()
+  let n = 0
+  let pairs = 0
+  while (n < N && pairs < ENOUGH) {
+    const svg = bareSvg(createAvatar(style, { seed: seed(n++) }).svg)
+    const key = createHash('sha1').update(svg).digest('base64')
+    const before = seen.get(key) ?? 0
+    pairs += before
+    seen.set(key, before + 1)
+  }
+  return { n, pairs }
+}
+
+const [first, ...rest] = process.argv.slice(2)
+if (first === '--count') {
+  console.log(JSON.stringify(count(STYLES[rest[0]!]!)))
+} else {
+  // Initials shows the seed's letters, so its variety depends on the names, not on the style.
+  const ids = Object.keys(STYLES).filter((id) => id !== 'initials')
+  const queue = first ? [first, ...rest] : [...ids]
+  const unknown = queue.filter((id) => !ids.includes(id))
+  if (unknown.length) throw new Error(`Cannot measure ${unknown.join(', ')}`)
+  const figures: Record<string, Figure> = first ? JSON.parse(readFileSync(FILE, 'utf8')) : {}
+  const run = promisify(execFile)
+  const worker = async () => {
+    for (let id = queue.shift(); id; id = queue.shift()) {
+      const { stdout } = await run(process.execPath, [
+        ...process.execArgv,
+        fileURLToPath(import.meta.url),
+        '--count',
+        id,
+      ])
+      const { n, pairs } = JSON.parse(stdout) as Count
+      figures[id] = figure(n, pairs)
+      console.log(`${id.padEnd(11)} ${pairs} matching pairs in ${n} ${JSON.stringify(figures[id])}`)
+    }
+  }
+  // Two cores stay free for the rest of the machine. A failed style rejects before anything is written.
+  await Promise.all(Array.from({ length: Math.max(1, availableParallelism() - 2) }, worker))
+  writeFileSync(
+    FILE,
+    JSON.stringify(Object.fromEntries(ids.map((id) => [id, figures[id]])), null, 2) + '\n',
   )
 }
-process.exit(ok ? 0 : 1)

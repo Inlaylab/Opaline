@@ -4,6 +4,7 @@ import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
 import { STYLES } from '@inlaylab/opaline/all'
 import { CATALOG, GROUPS } from '../data/catalog'
+import { BY_NAME, VARIETY } from '../data/variety'
 
 /**
  * The whole manual as one Markdown text for language models: the README from Install on, every
@@ -49,7 +50,7 @@ export const GET: APIRoute = async ({ site }) => {
       return [
         `### ${s.name} (\`${s.id}\`)`,
         '',
-        `${group}. ${s.hint}. ${s.blurb} Since ${s.since}. Page: ${at(`styles/${s.id}/`)}`,
+        `${group}. ${s.hint}. ${s.blurb} Variety: ${VARIETY[s.id]?.text ?? BY_NAME.toLowerCase()}. Since ${s.since}. Page: ${at(`styles/${s.id}/`)}`,
         '',
         `\`import { ${s.id} } from '@inlaylab/opaline/${s.id}'\``,
         '',

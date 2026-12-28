@@ -1,0 +1,146 @@
+---
+import '../../styles/pages.css'
+import { Code } from 'astro:components'
+import { PALETTE_NAMES } from '@inlaylab/opaline'
+import Base from '../../layouts/Base.astro'
+import DocsNav from '../../components/DocsNav.astro'
+import PageHead from '../../components/PageHead.astro'
+import { REFERENCE, SHIKI } from '../../data/docs'
+import { FRAMEWORKS, LANG } from '../../data/frameworks'
+
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+
+// The options many styles share. Each style's own are on its page, read from the code.
+const OPTIONS = [
+  ['seed', 'string · number · null', 'Any string: user ID, email, name. Emails are lower-cased; whitespace is trimmed.'],
+  ['size', 'number', 'Pixel size. Default 64 (40 in groups).'],
+  ['palette', PALETTE_NAMES.join(' · '), 'Colour preset. Default vivid. Each style takes the presets that suit it and draws its default for the rest; Inkwell takes none.'],
+  ['shape', 'circle · squircle · square · none', 'The tile behind the avatar. Each style has its own default. none drops the tile on styles that always draw one.'],
+  ['finish', 'flat · soft · gloss · gummy', 'Light and shade, on styles such as Morph, Clay, Critters and Snacks.'],
+  ['expression · mood', 'beam · wink · … · sleepy · happy · calm · playful · …', 'expression fixes the face; mood narrows what the seed picks from. Each style with faces has its own list.'],
+  ['face', 'boolean', 'false leaves the face off, on styles such as Morph, Plush and Cosmos. Clay always has one.'],
+  ['skin · haircolor', 'porcelain · … · mocha · black · … · platinum', 'Most people styles. Seeded when unset.'],
+  ['color', 'coral · orange · gold · … · pink', 'The body colour in Morph, Gradient, Pip and Clay. Blocks and Lids have their own lists.'],
+  ['motion', 'none · idle', 'A gentle loop in Automata, Visor and Socks. It stops for people who ask for reduced motion.'],
+  ['status', 'online · away · busy · offline', 'Every style: a presence badge, bottom right. With a title or alt it is read out, e.g. Ada (away).'],
+  ['src · alt', 'string', 'Components only: a photo shown once it loads, and an accessible name.'],
+  ['members · max', 'array · number', 'Groups only: who to show, and how many before the +N chip.'],
+]
+const PNG_BROWSER = `import { toJpeg, toPng } from '@inlaylab/opaline/raster'\n\nconst avatar = createAvatar(gradient, { seed })\nconst png = await toPng(avatar, { size: 512 })\nconst jpeg = await toJpeg(avatar, { size: 512 }) // no transparency: sits on white\n// Blobs: upload them, or URL.createObjectURL(png) to show or download`
+const PNG_SERVER = `import { forRaster } from '@inlaylab/opaline/raster'\nimport { Resvg } from '@resvg/resvg-js'\n\nconst svg = forRaster(createAvatar(gradient, { seed }), { size: 512 })\nconst png = new Resvg(svg).render().asPng() // a Buffer`
+const fw0 = FRAMEWORKS[0]!.id
+---
+
+<Base page="docs" title="Reference: options and features | Opaline" description="Every shared Opaline option, then photos, initials, groups, PNG and JPEG export, theming and server rendering, with code for each framework.">
+  <PageHead compact tag="@kofi" title="Options and features" faces={[['clay', 'Lena'], ['initials', 'Kofi Mensah'], ['critters', 'Kofi']]}>
+    Look things up here once your first avatar is on the page. Code follows the framework you pick.
+  </PageHead>
+
+  <div class="wrap docs-layout">
+    <DocsNav current="reference" onPage={REFERENCE} />
+
+    <div class="docs-content">
+        <div class="fw-picker segmented" role="group" aria-label="Framework" id="fw-picker">
+          {FRAMEWORKS.map((f) => <button class="tab" type="button" data-pick={f.id} aria-pressed={f.id === fw0 ? 'true' : 'false'}>{f.label}</button>)}
+        </div>
+
+      <section id="options" class="doc-sec">
+        <h2>Options</h2>
+        <p>Set an option to fix that part; the seed fills in the rest. An option set to its default gives exactly the same avatar as leaving it out. These are the options many styles share; <a href={`${BASE}styles/`}>each style's page</a> draws every value of its own.</p>
+        <div class="card table-wrap">
+          <table class="options-table">
+            <thead><tr><th>Option</th><th>Values</th><th>What it does</th></tr></thead>
+            <tbody>{OPTIONS.map(([o, v, d]) => <tr><td>{o.split(' · ').map((x) => <code>{x}</code>)}</td><td>{v.split(' · ').map((x) => <code>{x}</code>)}</td><td>{d}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="photos" class="doc-sec">
+        <h2>Photos and names</h2>
+        <p>Pass <code>src</code> and the photo appears once it loads. If it fails, the generated avatar stays, so nobody sees a broken image. Pass <code>alt</code> to give the avatar an accessible name; without it, the avatar is decorative and hidden from screen readers.</p>
+        {FRAMEWORKS.map((f) => <div class="codeblock" data-fw={f.id} hidden={f.id !== fw0}><Code lang={LANG[f.id] === 'angular-ts' ? 'html' : LANG[f.id]!} {...SHIKI} code={f.photo} /><button class="copy" type="button">Copy</button></div>)}
+      </section>
+
+      <section id="initials" class="doc-sec">
+        <h2>Initials and shapes</h2>
+        <p><code>initials</code> takes the letters from the seed (<code>ada.lovelace@inlay.dev</code> gives AL) or from <code>text</code>. The letters are a deep shade of the tile's color and clear WCAG AA contrast on every palette. Every style takes <code>shape</code>.</p>
+        <div class="card demo-row">
+          {['circle', 'squircle', 'square'].map((shape) => (
+            <figure><opaline-avatar seed="ada.lovelace@inlay.dev" look="initials" shape={shape} size="56"></opaline-avatar><figcaption>{shape}</figcaption></figure>
+          ))}
+          {['pastel', 'warm', 'cool'].map((palette) => (
+            <figure><opaline-avatar seed="Grace Hopper" look="initials" palette={palette} shape="squircle" size="56"></opaline-avatar><figcaption>{palette}</figcaption></figure>
+          ))}
+          <figure><opaline-avatar seed="acme" look="initials" text="Op" size="56"></opaline-avatar><figcaption>text="Op"</figcaption></figure>
+        </div>
+      </section>
+
+      <section id="groups" class="doc-sec">
+        <h2>Avatar groups</h2>
+        <p>Overlapping avatars with a <code>+N</code> chip for everyone past <code>max</code>. Set <code>--avatar-ring</code> to your background color; <code>--avatar-more-bg</code> and <code>--avatar-more-fg</code> color the chip.</p>
+        <div class="card demo-row group-demo">
+          <opaline-avatar-group look="gradient" size="40" max="4" alt="Project members">
+            {['ada', 'grace', 'linus', 'margaret', 'alan', 'katherine', 'mary'].map((s) => <opaline-avatar seed={s}></opaline-avatar>)}
+          </opaline-avatar-group>
+          <opaline-avatar-group look="initials" size="40" max="3" shape="squircle" alt="Reviewers">
+            {['Ada Lovelace', 'Grace Hopper', 'Alan Turing', 'Katherine Johnson', 'Margaret Hamilton'].map((s) => <opaline-avatar seed={s}></opaline-avatar>)}
+          </opaline-avatar-group>
+          <opaline-avatar-group look="aura" size="32" alt="Watchers">
+            {['a', 'b', 'c'].map((s) => <opaline-avatar seed={s}></opaline-avatar>)}
+          </opaline-avatar-group>
+        </div>
+        {FRAMEWORKS.map((f) => <div class="codeblock" data-fw={f.id} hidden={f.id !== fw0}><Code lang={LANG[f.id] === 'angular-ts' ? 'tsx' : LANG[f.id]!} {...SHIKI} code={f.group} /><button class="copy" type="button">Copy</button></div>)}
+      </section>
+
+      <section id="png" class="doc-sec">
+        <h2>PNG and JPEG export</h2>
+        <p>For places that take no SVG: profile photo uploads, social cards, push notifications. <code>toPng</code> and <code>toJpeg</code> render in the browser with no dependencies. On the server, <code>forRaster</code> bakes the colors in for a rasterizer such as resvg. Pass <code>vars</code> to bake in theme colors.</p>
+        <div class="grid2">
+          <div><span class="label">Browser</span><div class="codeblock"><Code lang="ts" {...SHIKI} code={PNG_BROWSER} /><button class="copy" type="button">Copy</button></div></div>
+          <div><span class="label">Server</span><div class="codeblock"><Code lang="ts" {...SHIKI} code={PNG_SERVER} /><button class="copy" type="button">Copy</button></div></div>
+        </div>
+      </section>
+
+      <section id="theming" class="doc-sec">
+        <h2>Theming</h2>
+        <p>Colors come out as <code>var(--avatar-c1, #hex)</code>. Set the variables on any parent to follow your brand or dark mode, with no re-render. <code>--avatar-c1</code> is always the body; <code>--avatar-fg</code> colors initials.</p>
+        <div class="card theme-demo">
+          <opaline-avatar id="theme-avatar" seed="ada@inlay.dev" look="clay" size="96"></opaline-avatar>
+          <label>--avatar-c1<input type="color" id="theme-c1" value="#0e9f8e" /></label>
+          <label>--avatar-c2<input type="color" id="theme-c2" value="#0b5f77" /></label>
+          <pre class="code flush" id="theme-css"></pre>
+        </div>
+      </section>
+
+      <section id="ssr" class="doc-sec">
+        <h2>Server rendering</h2>
+        <p>Server and browser produce the same markup, so hydration never warns. Gradient IDs are scoped per seed and options, and each component instance adds its own suffix, so two avatars on one page never clash. The repo has tested samples for Next (App Router), Nuxt, SvelteKit and Angular SSR.</p>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { aura } from '@inlaylab/opaline/aura'
+    import { clay } from '@inlaylab/opaline/clay'
+    import { gradient } from '@inlaylab/opaline/gradient'
+    import { initials } from '@inlaylab/opaline/initials'
+    import { register } from '@inlaylab/opaline-element/core'
+    import { initDocs } from '../../scripts/docs'
+
+    // Only the looks the live demos name.
+    register(gradient, initials, aura, clay)
+    initDocs()
+
+    const avatar = document.getElementById('theme-avatar')!
+    const css = document.getElementById('theme-css')!
+    const paint = () => {
+      const c1 = (document.getElementById('theme-c1') as HTMLInputElement).value
+      const c2 = (document.getElementById('theme-c2') as HTMLInputElement).value
+      avatar.style.setProperty('--avatar-c1', c1)
+      avatar.style.setProperty('--avatar-c2', c2)
+      css.textContent = `.avatar {\n  --avatar-c1: ${c1};\n  --avatar-c2: ${c2};\n}`
+    }
+    for (const id of ['theme-c1', 'theme-c2']) document.getElementById(id)!.addEventListener('input', paint)
+    paint()
+  </script>
+</Base>

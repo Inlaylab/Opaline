@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
 import { CATALOG } from '../data/catalog'
+import { DOC_PAGES } from '../data/docs'
 import { RELEASES } from '../data/releases'
 
 /** Every real route, built from the same data the pages are, so a new style or guide is listed by itself. */
@@ -19,10 +20,11 @@ export const GET: APIRoute = async ({ site }) => {
     'styles/',
     ...CATALOG.map((s) => `styles/${s.id}/`),
     'examples/',
-    'docs/',
+    ...DOC_PAGES.map(([id]) => `docs/${id && `${id}/`}`),
     ...guides.map((g) => `docs/${g.id}/`),
     'changelog/',
     'compare/',
+    'sponsor/',
   ]
   const urls = paths
     .map(

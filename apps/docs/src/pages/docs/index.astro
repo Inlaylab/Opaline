@@ -1,284 +1,101 @@
 ---
 import '../../styles/pages.css'
-import { Code } from 'astro:components'
-import { PALETTE_NAMES } from '@inlaylab/opaline'
+import { createAvatar, type Style } from '@inlaylab/opaline'
+import { STYLES } from '@inlaylab/opaline/all'
 import Base from '../../layouts/Base.astro'
-import { STYLE_INFO } from '../../data/catalog'
-import { REFERENCE, SHIKI } from '../../data/docs'
-import { FRAMEWORKS, LANG } from '../../data/frameworks'
-import PageHead from '../../components/PageHead.astro'
 import DocsNav from '../../components/DocsNav.astro'
+import PageHead from '../../components/PageHead.astro'
+import { CATALOG, INFO } from '../../data/catalog'
+import { REFERENCE } from '../../data/docs'
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
-
-const MANAGERS = [
-  ['npm', 'npm i'],
-  ['pnpm', 'pnpm add'],
-  ['yarn', 'yarn add'],
-  ['bun', 'bun add'],
+const SEED = 'Ada Lovelace'
+const SHOWN = ['clay', 'critters', 'folk', 'origami', 'pixel', 'gradient'] as const
+const draw = (id: (typeof SHOWN)[number]) => createAvatar(STYLES[id] as Style<any>, { seed: SEED, size: 88, shape: 'squircle', instance: `in${id}` }).svg
+const ANCHORS = REFERENCE.map(([id]) => id)
+const TOC: [string, string][] = [
+  ['what', 'What Opaline does'],
+  ['get', 'What you get'],
+  ['fit', 'When it fits'],
+  ['next', 'Where to go next'],
 ]
-const STYLES = STYLE_INFO.map((s) => [s.id, s.name, s.blurb])
-// The options many styles share. Each style's own are on its page, read from the code.
-const OPTIONS = [
-  ['seed', 'string · number · null', 'Any string: user ID, email, name. Emails are lower-cased; whitespace is trimmed.'],
-  ['size', 'number', 'Pixel size. Default 64 (40 in groups).'],
-  ['palette', PALETTE_NAMES.join(' · '), 'Colour preset. Default vivid. Each style takes the presets that suit it and draws its default for the rest; Inkwell takes none.'],
-  ['shape', 'circle · squircle · square · none', 'The tile behind the avatar. Each style has its own default. none drops the tile on styles that always draw one.'],
-  ['finish', 'flat · soft · gloss · gummy', 'Light and shade, on styles such as Morph, Clay, Critters and Snacks.'],
-  ['expression · mood', 'beam · wink · … · sleepy · happy · calm · playful · …', 'expression fixes the face; mood narrows what the seed picks from. Each style with faces has its own list.'],
-  ['face', 'boolean', 'false leaves the face off, on styles such as Morph, Plush and Cosmos. Clay always has one.'],
-  ['skin · haircolor', 'porcelain · … · mocha · black · … · platinum', 'Most people styles. Seeded when unset.'],
-  ['color', 'coral · orange · gold · … · pink', 'The body colour in Morph, Gradient, Pip and Clay. Blocks and Lids have their own lists.'],
-  ['motion', 'none · idle', 'A gentle loop in Automata, Visor and Socks. It stops for people who ask for reduced motion.'],
-  ['status', 'online · away · busy · offline', 'Every style: a presence badge, bottom right. With a title or alt it is read out, e.g. Ada (away).'],
-  ['src · alt', 'string', 'Components only: a photo shown once it loads, and an accessible name.'],
-  ['members · max', 'array · number', 'Groups only: who to show, and how many before the +N chip.'],
-]
-const TOC = REFERENCE
-const PNG_BROWSER = `import { toJpeg, toPng } from '@inlaylab/opaline/raster'\n\nconst avatar = createAvatar(gradient, { seed })\nconst png = await toPng(avatar, { size: 512 })\nconst jpeg = await toJpeg(avatar, { size: 512 }) // no transparency: sits on white\n// Blobs: upload them, or URL.createObjectURL(png) to show or download`
-const PNG_SERVER = `import { forRaster } from '@inlaylab/opaline/raster'\nimport { Resvg } from '@resvg/resvg-js'\n\nconst svg = forRaster(createAvatar(gradient, { seed }), { size: 512 })\nconst png = new Resvg(svg).render().asPng() // a Buffer`
-const fw0 = FRAMEWORKS[0]!.id
 ---
 
-<Base page="docs" title="Docs: install and use Opaline | Opaline" description="Install Opaline and draw your first avatar in React, Vue, Svelte, Angular or plain HTML, then set styles, photos, groups, theming and PNG export.">
-  <PageHead compact tag="@lena" title="Add avatars in three steps" faces={[['gradient', 'ada@inlay.dev'], ['clay', 'Lena'], ['critters', 'Kofi']]}>
-    Pick your framework, install one package and render. Everything else on this page is optional.
+<Base page="docs" title="Introduction: what Opaline is and when to use it | Opaline" description="Opaline turns a name, email or user ID into an SVG avatar. What it does, what you get, and when it fits.">
+  {/* These docs were one page once. Old links keep working: an anchor names its section, ?fw= a framework. */}
+  <script is:inline define:vars={{ BASE, ANCHORS }}>
+    const id = location.hash.slice(1)
+    const q = location.search
+    const to =
+      id === 'styles' ? 'styles/'
+      : id === 'stability' ? 'docs/stability/'
+      : ANCHORS.includes(id) ? `docs/reference/${q}#${id}`
+      : id === 'quick-start' || new URLSearchParams(q).has('fw') ? `docs/quick-start/${q}`
+      : ''
+    if (to) location.replace(BASE + to)
+  </script>
+  <PageHead compact tag="@ada" title="Meet Opaline" faces={[['folk', 'Ada'], ['clay', 'Lena'], ['critters', 'Kofi']]}>
+    Every user gets an avatar, even if they never upload a photo.
   </PageHead>
 
   <div class="wrap docs-layout">
-    <DocsNav current="overview" onPage={TOC} />
+    <DocsNav current="" onPage={TOC} />
 
     <div class="docs-content">
-      <section id="quick-start" class="doc-sec">
-        <h2>Quick start</h2>
-        <div class="fw-picker segmented" role="group" aria-label="Framework" id="fw-picker">
-          {FRAMEWORKS.map((f) => <button class="tab" type="button" data-pick={f.id} aria-pressed={f.id === fw0 ? 'true' : 'false'}>{f.label}</button>)}
+      <section id="what" class="doc-sec">
+        <h2>What Opaline does</h2>
+        <p>Opaline turns a piece of text, such as a user ID, an email or a name, into an avatar. That text is called the <b>seed</b>. You choose one of {CATALOG.length} styles, and the seed decides everything else. Here is one seed, {SEED}, in six styles:</p>
+        <div class="card demo-row">
+          {SHOWN.map((id) => <figure><span set:html={draw(id)} /><figcaption><a href={`${BASE}styles/${id}/`}>{INFO[id]!.name}</a></figcaption></figure>)}
         </div>
-
-        {FRAMEWORKS.map((f) => (
-          <ol class="steps" data-fw={f.id} hidden={f.id !== fw0}>
-            <li>
-              <h3>Install</h3>
-              <div class="pm-tabs" role="group" aria-label="Package manager">
-                {MANAGERS.map(([pm], i) => <button type="button" data-pm={pm} aria-pressed={i === 0 ? 'true' : 'false'}>{pm}</button>)}
-              </div>
-              <div class="codeblock"><pre data-install={f.pkg}>npm i {f.pkg}</pre><button class="copy" type="button">Copy</button></div>
-            </li>
-            <li>
-              <h3>Import a style</h3>
-              <p>Styles are separate imports, so you ship only the ones you use. Swap <code>gradient</code> for <code>critters</code>, <code>folk</code>, <code>clay</code>, <code>initials</code> or any other style.</p>
-              <div class="codeblock"><Code lang="tsx" {...SHIKI} code={f.imports} /><button class="copy" type="button">Copy</button></div>
-            </li>
-            <li>
-              <h3>Render it</h3>
-              <p>Pass anything stable as the seed: a user ID, email or name.</p>
-              <div class="codeblock"><Code lang={LANG[f.id]!} {...SHIKI} code={f.render} /><button class="copy" type="button">Copy</button></div>
-              <p class="note">{f.renderNote}</p>
-              <div class="result">
-                <opaline-avatar seed="ada@inlay.dev" look="gradient" size="48"></opaline-avatar>
-                <span class="muted">That's it. <a href={`${BASE}playground/`}>Design yours in the playground</a></span>
-              </div>
-            </li>
-          </ol>
-        ))}
       </section>
 
-      <section id="styles" class="doc-sec">
-        <h2>Styles</h2>
-        <p>{STYLE_INFO.length} looks, one API. A seed keeps its colour in most looks; styles that colour each part on their own, such as Critters with natural coats, Cosmos and Inkwell, do not. Each is its own import path: <code>@inlaylab/opaline/&lt;style&gt;</code>. <a href={`${BASE}styles/`}>See every style up close</a>.</p>
-        <ul class="card style-list">
-          {STYLES.map(([id, name, desc]) => (
-            <li>
-              <span class="style-list-avatars">
-                {['ada@inlay.dev', 'Grace Hopper', 'linus.okafor'].map((seed) => <i data-face={id} data-seed={seed}></i>)}
-              </span>
-              <span class="style-list-text"><b>{name}</b><span class="muted">{desc}</span></span>
-              <code>@inlaylab/opaline/{id}</code>
-            </li>
-          ))}
+      <section id="get" class="doc-sec prose">
+        <h2>What you get</h2>
+        <ul>
+          <li><b>The same avatar every time.</b> One seed gives one avatar, on the server and in every browser. You store nothing.</li>
+          <li><b>No service to call.</b> Avatars are drawn in your own app, so there is no request, no key and no outage.</li>
+          <li><b>Only the styles you use.</b> Each style is a separate import.</li>
+          <li><b>Photos when you have them.</b> Pass a photo and it shows once it loads. If it fails, the avatar stays.</li>
+          <li><b>Components for your framework.</b> React, Vue, Svelte, Angular and Web Components, or a plain SVG string.</li>
         </ul>
       </section>
 
-      <section id="options" class="doc-sec">
-        <h2>Options</h2>
-        <p>Set an option to fix that part; the seed fills in the rest. An option set to its default gives exactly the same avatar as leaving it out. These are the options many styles share; <a href={`${BASE}styles/`}>each style's page</a> draws every value of its own.</p>
-        <div class="card table-wrap">
-          <table class="options-table">
-            <thead><tr><th>Option</th><th>Values</th><th>What it does</th></tr></thead>
-            <tbody>{OPTIONS.map(([o, v, d]) => <tr><td>{o.split(' · ').map((x) => <code>{x}</code>)}</td><td>{v.split(' · ').map((x) => <code>{x}</code>)}</td><td>{d}</td></tr>)}</tbody>
-          </table>
-        </div>
-      </section>
-
-      <section id="photos" class="doc-sec">
-        <h2>Photos and names</h2>
-        <p>Pass <code>src</code> and the photo appears once it loads. If it fails, the generated avatar stays, so nobody sees a broken image. Pass <code>alt</code> to give the avatar an accessible name; without it, the avatar is decorative and hidden from screen readers.</p>
-        {FRAMEWORKS.map((f) => <div class="codeblock" data-fw={f.id} hidden={f.id !== fw0}><Code lang={LANG[f.id] === 'angular-ts' ? 'html' : LANG[f.id]!} {...SHIKI} code={f.photo} /><button class="copy" type="button">Copy</button></div>)}
-      </section>
-
-      <section id="initials" class="doc-sec">
-        <h2>Initials and shapes</h2>
-        <p><code>initials</code> takes the letters from the seed (<code>ada.lovelace@inlay.dev</code> gives AL) or from <code>text</code>. The letters are a deep shade of the tile's color and clear WCAG AA contrast on every palette. Every style takes <code>shape</code>.</p>
-        <div class="card demo-row">
-          {['circle', 'squircle', 'square'].map((shape) => (
-            <figure><opaline-avatar seed="ada.lovelace@inlay.dev" look="initials" shape={shape} size="56"></opaline-avatar><figcaption>{shape}</figcaption></figure>
-          ))}
-          {['pastel', 'warm', 'cool'].map((palette) => (
-            <figure><opaline-avatar seed="Grace Hopper" look="initials" palette={palette} shape="squircle" size="56"></opaline-avatar><figcaption>{palette}</figcaption></figure>
-          ))}
-          <figure><opaline-avatar seed="acme" look="initials" text="Op" size="56"></opaline-avatar><figcaption>text="Op"</figcaption></figure>
-        </div>
-      </section>
-
-      <section id="groups" class="doc-sec">
-        <h2>Avatar groups</h2>
-        <p>Overlapping avatars with a <code>+N</code> chip for everyone past <code>max</code>. Set <code>--avatar-ring</code> to your background color; <code>--avatar-more-bg</code> and <code>--avatar-more-fg</code> color the chip.</p>
-        <div class="card demo-row group-demo">
-          <opaline-avatar-group look="gradient" size="40" max="4" alt="Project members">
-            {['ada', 'grace', 'linus', 'margaret', 'alan', 'katherine', 'mary'].map((s) => <opaline-avatar seed={s}></opaline-avatar>)}
-          </opaline-avatar-group>
-          <opaline-avatar-group look="initials" size="40" max="3" shape="squircle" alt="Reviewers">
-            {['Ada Lovelace', 'Grace Hopper', 'Alan Turing', 'Katherine Johnson', 'Margaret Hamilton'].map((s) => <opaline-avatar seed={s}></opaline-avatar>)}
-          </opaline-avatar-group>
-          <opaline-avatar-group look="aura" size="32" alt="Watchers">
-            {['a', 'b', 'c'].map((s) => <opaline-avatar seed={s}></opaline-avatar>)}
-          </opaline-avatar-group>
-        </div>
-        {FRAMEWORKS.map((f) => <div class="codeblock" data-fw={f.id} hidden={f.id !== fw0}><Code lang={LANG[f.id] === 'angular-ts' ? 'tsx' : LANG[f.id]!} {...SHIKI} code={f.group} /><button class="copy" type="button">Copy</button></div>)}
-      </section>
-
-      <section id="png" class="doc-sec">
-        <h2>PNG and JPEG export</h2>
-        <p>For places that take no SVG: profile photo uploads, social cards, push notifications. <code>toPng</code> and <code>toJpeg</code> render in the browser with no dependencies. On the server, <code>forRaster</code> bakes the colors in for a rasterizer such as resvg. Pass <code>vars</code> to bake in theme colors.</p>
+      <section id="fit" class="doc-sec">
+        <h2>When it fits</h2>
         <div class="grid2">
-          <div><span class="label">Browser</span><div class="codeblock"><Code lang="ts" {...SHIKI} code={PNG_BROWSER} /><button class="copy" type="button">Copy</button></div></div>
-          <div><span class="label">Server</span><div class="codeblock"><Code lang="ts" {...SHIKI} code={PNG_SERVER} /><button class="copy" type="button">Copy</button></div></div>
+          <div class="card fit-card prose">
+            <h3>A good fit</h3>
+            <ul>
+              <li>User lists, comments, chats and profiles where some people have no photo.</li>
+              <li>Teams, projects or bots that need a picture.</li>
+              <li>Apps that render on the server.</li>
+            </ul>
+          </div>
+          <div class="card fit-card prose">
+            <h3>Look elsewhere</h3>
+            <ul>
+              <li>You need an image URL from a hosted service. Opaline has no API.</li>
+              <li>You need proof that no two people ever match. Avatars can repeat, so always show the name too.</li>
+            </ul>
+          </div>
         </div>
+        <p>Still choosing? <a href={`${BASE}compare/`}>See how it compares with DiceBear and Boring Avatars</a>.</p>
       </section>
 
-      <section id="theming" class="doc-sec">
-        <h2>Theming</h2>
-        <p>Colors come out as <code>var(--avatar-c1, #hex)</code>. Set the variables on any parent to follow your brand or dark mode, with no re-render. <code>--avatar-c1</code> is always the body; <code>--avatar-fg</code> colors initials.</p>
-        <div class="card theme-demo">
-          <opaline-avatar id="theme-avatar" seed="ada@inlay.dev" look="clay" size="96"></opaline-avatar>
-          <label>--avatar-c1<input type="color" id="theme-c1" value="#0e9f8e" /></label>
-          <label>--avatar-c2<input type="color" id="theme-c2" value="#0b5f77" /></label>
-          <pre class="code flush" id="theme-css"></pre>
-        </div>
-      </section>
-
-      <section id="ssr" class="doc-sec">
-        <h2>Server rendering</h2>
-        <p>Server and browser produce the same markup, so hydration never warns. Gradient IDs are scoped per seed and options, and each component instance adds its own suffix, so two avatars on one page never clash. The repo has tested samples for Next (App Router), Nuxt, SvelteKit and Angular SSR.</p>
-      </section>
-
-      <section id="stability" class="doc-sec">
-        <h2>Same seed, same avatar</h2>
-        <p>The seed is normalized (trimmed, NFC, emails lower-cased) and hashed into a seeded generator: no <code>Math.random</code>, no dates. The same seed and options give a byte-identical SVG across 2.x, checked by checksums in CI, so you can cache avatars on a CDN or store them.</p>
-        <p class="muted">Not sure Opaline is the right fit? <a href={`${BASE}compare/`}>See how it compares with DiceBear and Boring Avatars</a></p>
+      <section id="next" class="doc-sec">
+        <h2>Where to go next</h2>
+        <nav class="guide-foot docs-next" aria-label="Next steps">
+          <a href={`${BASE}styles/`}>See all styles</a>
+          <a href={`${BASE}docs/how-many-avatars/`}>How many avatars?</a>
+          <a href={`${BASE}docs/quick-start/`}>Quick start</a>
+        </nav>
       </section>
     </div>
   </div>
 
   <script>
-    import { createAvatar } from '@inlaylab/opaline'
-    import { aura } from '@inlaylab/opaline/aura'
-    import { clay } from '@inlaylab/opaline/clay'
-    import { gradient } from '@inlaylab/opaline/gradient'
-    import { initials } from '@inlaylab/opaline/initials'
-    import { register } from '@inlaylab/opaline-element/core'
-    import { load } from '../../scripts/looks'
-
-    // Only the looks the live demos name; the style list draws each row as it scrolls into view.
-    register(gradient, initials, aura, clay)
-    const rows = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue
-          rows.unobserve(e.target)
-          e.target.querySelectorAll<HTMLElement>('[data-face]').forEach((el, i) => {
-            const { face, seed } = el.dataset
-            load(face!).then((s) => (el.innerHTML = createAvatar(s, { seed: seed!, size: 40, instance: `sl${face}${i}` }).svg))
-          })
-        }
-      },
-      { rootMargin: '400px 0px' },
-    )
-    for (const li of document.querySelectorAll('.style-list li')) rows.observe(li)
-
-    const KEY = 'opaline-docs-fw'
-    const PM_KEY = 'opaline-docs-pm'
-    const store = {
-      get: (k: string) => {
-        try {
-          return localStorage.getItem(k)
-        } catch {
-          return null
-        }
-      },
-      set: (k: string, v: string) => {
-        try {
-          localStorage.setItem(k, v)
-        } catch {}
-      },
-    }
-
-    /** Shows every block for one framework and hides the rest. */
-    function pick(fw: string, save = true) {
-      if (!document.querySelector(`[data-pick="${CSS.escape(fw)}"]`)) return
-      for (const b of document.querySelectorAll('[data-pick]'))
-        b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.pick === fw))
-      for (const el of document.querySelectorAll<HTMLElement>('[data-fw]')) el.hidden = el.dataset.fw !== fw
-      if (save) store.set(KEY, fw)
-    }
-    document.getElementById('fw-picker')!.addEventListener('click', (e) => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-pick]')
-      if (b) pick(b.dataset.pick!)
-    })
-    pick(new URLSearchParams(location.search).get('fw') ?? store.get(KEY) ?? 'react', false)
-
-    const COMMANDS: Record<string, string> = { npm: 'npm i', pnpm: 'pnpm add', yarn: 'yarn add', bun: 'bun add' }
-    function manager(pm: string) {
-      if (!COMMANDS[pm]) return
-      for (const b of document.querySelectorAll<HTMLElement>('[data-pm]')) b.setAttribute('aria-pressed', String(b.dataset.pm === pm))
-      for (const pre of document.querySelectorAll<HTMLElement>('[data-install]')) pre.textContent = `${COMMANDS[pm]} ${pre.dataset.install}`
-      store.set(PM_KEY, pm)
-    }
-    document.addEventListener('click', (e) => {
-      const pm = (e.target as HTMLElement).closest<HTMLElement>('[data-pm]')
-      if (pm) manager(pm.dataset.pm!)
-      const copy = (e.target as HTMLElement).closest<HTMLButtonElement>('.copy')
-      if (!copy) return
-      const text = copy.parentElement!.querySelector('pre')!.textContent ?? ''
-      navigator.clipboard.writeText(text).then(
-        () => (copy.textContent = document.getElementById('say')!.textContent = 'Copied'),
-        () => (copy.textContent = document.getElementById('say')!.textContent = 'Copy failed'),
-      )
-      setTimeout(() => (copy.textContent = 'Copy'), 1400)
-    })
-    manager(store.get(PM_KEY) ?? 'npm')
-
-    // The contents list follows the section in view.
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('.dn-sub')]
-    const spy = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries)
-          if (e.isIntersecting) for (const l of links) l.classList.toggle('active', l.hash === '#' + e.target.id)
-      },
-      { rootMargin: '-20% 0px -70% 0px' },
-    )
-    for (const s of document.querySelectorAll('.doc-sec')) spy.observe(s)
-
-    const avatar = document.getElementById('theme-avatar')!
-    const css = document.getElementById('theme-css')!
-    const paint = () => {
-      const c1 = (document.getElementById('theme-c1') as HTMLInputElement).value
-      const c2 = (document.getElementById('theme-c2') as HTMLInputElement).value
-      avatar.style.setProperty('--avatar-c1', c1)
-      avatar.style.setProperty('--avatar-c2', c2)
-      css.textContent = `.avatar {\n  --avatar-c1: ${c1};\n  --avatar-c2: ${c2};\n}`
-    }
-    for (const id of ['theme-c1', 'theme-c2']) document.getElementById(id)!.addEventListener('input', paint)
-    paint()
+    import { initDocs } from '../../scripts/docs'
+    initDocs()
   </script>
 </Base>

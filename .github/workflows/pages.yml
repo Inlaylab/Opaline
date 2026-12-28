@@ -3,6 +3,9 @@ name: Pages
 on:
   push:
     branches: [main]
+  # Daily, so the star and download counts stay fresh.
+  schedule:
+    - cron: '17 5 * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,6 +31,8 @@ jobs:
       - run: pnpm i --frozen-lockfile
       # Builds the docs and every workspace package it imports.
       - run: pnpm turbo run build --filter=docs...
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-pages-artifact@v4
         with:
           path: apps/docs/dist

@@ -1,0 +1,44 @@
+---
+import '../styles/pages.css'
+import Base from '../layouts/Base.astro'
+import PageHead from '../components/PageHead.astro'
+import { COFFEE } from '../data/docs'
+import { DOWNLOADS, STARS } from '../data/stats'
+
+const REPO = 'https://github.com/Inlaylab/Opaline'
+const WAYS = [
+  ['Star the repo', 'It helps other people find Opaline.', REPO],
+  ['Report a bug', 'Include the seed and options that show it.', `${REPO}/issues`],
+  ['Suggest a style', 'Say what it should look like and where you would use it.', `${REPO}/issues`],
+  ['Share what you built', 'Open an issue with a link or a screenshot.', `${REPO}/issues`],
+]
+---
+
+<Base page="sponsor" title="Support Opaline | Opaline" description="Opaline is free, for the code and the art. If it saves you time, you can buy the maintainer a coffee, or help without money.">
+  <PageHead title="Support Opaline" tone="butter" tag="@you" faces={[['snacks', 'Ada'], ['mugs', 'Lena'], ['clay', 'Kofi']]}>
+    Opaline is free, for the code and the art. Nobody has to pay. If it saves you time, you can buy the maintainer a coffee.
+    <div slot="actions" class="sponsor-act">
+      <a class="btn primary lg" href={COFFEE} target="_blank" rel="noreferrer">Buy me a coffee</a>
+      {(STARS || DOWNLOADS) && (
+        <ul class="sponsor-stats">
+          {STARS && <li><a href={REPO} target="_blank" rel="noreferrer">{STARS.toLocaleString('en')} stars on GitHub</a></li>}
+          {DOWNLOADS && <li><a href="https://www.npmjs.com/package/@inlaylab/opaline" target="_blank" rel="noreferrer">{DOWNLOADS.toLocaleString('en')} npm downloads in the last 30 days</a></li>}
+        </ul>
+      )}
+    </div>
+  </PageHead>
+
+  <section class="page-body">
+    <div class="wrap docs-stack sponsor-ways">
+      <div class="sec-head"><h2>Help without money</h2></div>
+      <div class="grid2">
+        {WAYS.map(([title, text, href]) => (
+          <div class="card pick">
+            <h3><a href={href} target="_blank" rel="noreferrer">{title}</a></h3>
+            <p>{text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

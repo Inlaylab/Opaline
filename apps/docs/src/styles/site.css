@@ -354,6 +354,17 @@ kbd {
     background 0.15s,
     scale 0.15s;
 }
+/* The star count sits beside the GitHub mark. */
+.icon-btn.stars {
+  grid-auto-flow: column;
+  gap: 7px;
+  width: auto;
+  padding-inline: 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
 .icon-btn:hover {
   background: color-mix(in oklab, currentColor 10%, transparent);
 }

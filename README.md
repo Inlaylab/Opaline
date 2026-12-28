@@ -249,7 +249,7 @@ Pass `vars: { '--avatar-c1': '#7c3aed' }` to bake theme colours into the image. 
 
 - The same seed and options give byte-identical output in every 2.x release, on the server and in every browser. A checksum test in CI holds us to it; changing the output needs a new major version. 2.0 changed what existing seeds draw: see [Migrating to 2.0](docs/guides/migrating-to-2.md). Staying on 1.5 keeps the old avatars.
 - Next, Nuxt, SvelteKit and Angular SSR render the same markup on both sides, and React components work in Server Components. The samples in `apps/ssr-*` check it in a real browser.
-- Faces rarely repeat. The seed is hashed to 32 bits, about 4.3 billion faces per style, and `pnpm --filter @inlaylab/opaline uniqueness` checks that 100,000 seeds give 100,000 different SVGs in every style but Initials, where two people with the same letters can share a tile.
+- Faces rarely repeat in most styles, and we publish how rarely. [How many avatars?](https://opaline.inlaylab.dev/docs/how-many-avatars/) lists a measured figure for every style; `pnpm --filter @inlaylab/opaline uniqueness` measures them again.
 - The core has zero dependencies and one import per style. Initials clear WCAG AA (4.5:1) on every palette, and avatars with `alt` get `role="img"`.
 
 ## Development

@@ -1,6 +1,7 @@
 ---
-import { FRAMEWORK_PAGES } from '../data/docs'
+import { DOC_PAGES, FRAMEWORK_PAGES } from '../data/docs'
 import { CATALOG, INFO } from '../data/catalog'
+import { STARS } from '../data/stats'
 import CORE from '../../../../packages/core/package.json'
 // The display font's Latin file, preloaded so the big headings draw in it from the first paint.
 import BRICOLAGE from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-opsz-normal.woff2?url'
@@ -9,7 +10,7 @@ import BRICOLAGE from '@fontsource-variable/bricolage-grotesque/files/bricolage-
 type Props = {
   title: string
   description: string
-  page?: 'home' | 'playground' | 'styles' | 'examples' | 'docs' | 'changelog' | 'compare'
+  page?: 'home' | 'playground' | 'styles' | 'examples' | 'docs' | 'changelog' | 'compare' | 'sponsor'
   /** Opens the page on this hue instead of the default. */
   hue?: number
   /** Share image, a path under the site base. Defaults to the shared og.png. */
@@ -34,10 +35,10 @@ const LINKS = [
   ['docs', 'Docs', `${BASE}docs/`],
   ['changelog', 'Changelog', `${BASE}changelog/`],
   ['compare', 'Compare', `${BASE}compare/`],
+  ['sponsor', 'Sponsor', `${BASE}sponsor/`],
 ]
-// The header keeps the five pages people come back to; Compare lives in the footer and the docs.
+// The header keeps the pages people come back to, and Sponsor; Compare lives in the footer and the docs.
 const NAV = LINKS.filter(([id]) => id !== 'compare')
-const COFFEE = 'https://buymeacoffee.com/bhavikbhensajaliya'
 // Nested pages get a trail: the first segment names a site page, the second a style or a guide.
 const segs = Astro.url.pathname.slice(BASE.length).split('/').filter(Boolean)
 const crumbs: [string, string][] =
@@ -50,7 +51,7 @@ const crumbs: [string, string][] =
           i === 0
             ? (LINKS.find(([id]) => id === s)?.[1] ?? s)
             : i === segs.length - 1
-              ? (INFO[s]?.name ?? FRAMEWORK_PAGES.find(([id]) => id === s)?.[1] ?? title)
+              ? (INFO[s]?.name ?? [...DOC_PAGES, ...FRAMEWORK_PAGES].find(([id]) => id === s)?.[1] ?? title)
               : s
         return [name, path]
       }))
@@ -182,8 +183,9 @@ const ld = {
           ))}
         </nav>
         <div class="bar-end">
-          <a class="icon-btn gh" href="https://github.com/Inlaylab/Opaline" target="_blank" rel="noreferrer" aria-label="GitHub repository">
+          <a class:list={['icon-btn gh', { stars: STARS }]} href="https://github.com/Inlaylab/Opaline" target="_blank" rel="noreferrer" aria-label={`GitHub repository${STARS ? `, ${STARS.toLocaleString('en')} stars` : ''}`}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" /></svg>
+            {STARS && <span>{STARS.toLocaleString('en', { notation: 'compact' })}</span>}
           </a>
           <button class="icon-btn" id="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">
             <svg class="moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
@@ -198,7 +200,7 @@ const ld = {
                 <a href={href} aria-current={id === page ? 'page' : undefined}>{label}</a>
               ))}
               <hr />
-              <a href="https://github.com/Inlaylab/Opaline" target="_blank" rel="noreferrer">GitHub</a>
+              <a href="https://github.com/Inlaylab/Opaline" target="_blank" rel="noreferrer">GitHub{STARS && <span class="muted"> · {STARS.toLocaleString('en')} stars</span>}</a>
             </nav>
           </details>
         </div>
@@ -226,7 +228,6 @@ const ld = {
             <a href="https://www.npmjs.com/package/@inlaylab/opaline">npm</a>
             <a href="https://github.com/Inlaylab/Opaline">GitHub</a>
             <a href={`${BASE}llms.txt`}>llms.txt</a>
-            <a href={COFFEE} target="_blank" rel="noreferrer">Buy me a coffee</a>
           </div>
           <p>Opaline by Inlaylab. MIT for the code and the art. Fonts are served from this site.</p>
         </nav>

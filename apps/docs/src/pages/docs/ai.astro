@@ -1,0 +1,57 @@
+---
+import '../../styles/pages.css'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { Code } from 'astro:components'
+import Base from '../../layouts/Base.astro'
+import DocsNav from '../../components/DocsNav.astro'
+import PageHead from '../../components/PageHead.astro'
+import { SHIKI } from '../../data/docs'
+
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const SKILL = readFileSync(resolve(process.cwd(), 'public/SKILL.md'), 'utf8')
+const PROMPT = `Add Opaline avatars to this project. Read ${new URL(`${BASE}SKILL.md`, Astro.site).href} first, then show an avatar wherever a user has no photo, with the user's ID as the seed.`
+const TOC: [string, string][] = [
+  ['prompt', 'Paste a prompt'],
+  ['skill', 'Add the skill'],
+  ['text', 'Docs as plain text'],
+]
+---
+
+<Base page="docs" title="Use Opaline with AI coding tools | Opaline" description="A prompt to paste, a skill file to save, and the Opaline docs as plain text for AI coding tools.">
+  <PageHead compact tag="@bot" title="Use with AI tools" faces={[['automata', 'Ada'], ['visor', 'Lena'], ['rovers', 'Kofi']]}>
+    Give your coding tool the facts, and it can add avatars for you.
+  </PageHead>
+
+  <div class="wrap docs-layout">
+    <DocsNav current="ai" onPage={TOC} />
+
+    <div class="docs-content">
+      <section id="prompt" class="doc-sec">
+        <h2>Paste a prompt</h2>
+        <p>The quickest way. It works in any tool that can open a web page.</p>
+        <div class="codeblock wrap-code"><pre>{PROMPT}</pre><button class="copy" type="button">Copy</button></div>
+      </section>
+
+      <section id="skill" class="doc-sec">
+        <h2>Add the skill</h2>
+        <p>A skill is a file your tool reads when a task calls for it, so you do not have to paste anything again. Save it as <code>.claude/skills/opaline/SKILL.md</code> for Claude Code. For other tools, use their own skills or rules folder.</p>
+        <p><a class="btn" href={`${BASE}SKILL.md`} download="SKILL.md">Download SKILL.md</a></p>
+        <div class="codeblock skill-code"><Code lang="md" {...SHIKI} code={SKILL} /><button class="copy" type="button">Copy</button></div>
+      </section>
+
+      <section id="text" class="doc-sec prose">
+        <h2>Docs as plain text</h2>
+        <ul>
+          <li><a href={`${BASE}llms.txt`}>llms.txt</a> is a short index with links. Use it when your tool can open pages itself.</li>
+          <li><a href={`${BASE}llms-full.txt`}>llms-full.txt</a> is the whole manual with every style and option. Use it when your tool needs everything in one file.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { initDocs } from '../../scripts/docs'
+    initDocs()
+  </script>
+</Base>

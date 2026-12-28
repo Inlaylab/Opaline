@@ -68,6 +68,8 @@
 .ho-handbox {
   --cw: clamp(112px, 12.2cqi, 196px);
   position: relative;
+  /* The cards' layers stay in the hand, under the header and its menu. */
+  isolation: isolate;
   width: 100%;
   min-width: 0;
 }

@@ -1,5 +1,7 @@
 import type { ChildProcess } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { createAvatar, type Style } from '@inlaylab/opaline'
 import { STYLES } from '@inlaylab/opaline/all'
@@ -383,6 +385,15 @@ test('no horizontal scroll at phone width', () => expectNoHorizontalScroll(''))
 test('no horizontal scroll on the playground at phone width', () =>
   expectNoHorizontalScroll('playground/'))
 test('no horizontal scroll on the docs at phone width', () => expectNoHorizontalScroll('docs/'))
+for (const path of [
+  'docs/quick-start/',
+  'docs/reference/',
+  'docs/stability/',
+  'docs/how-many-avatars/',
+  'docs/ai/',
+  'sponsor/',
+])
+  test(`no horizontal scroll on ${path} at phone width`, () => expectNoHorizontalScroll(path))
 test('no horizontal scroll on the examples at phone width', () =>
   expectNoHorizontalScroll('examples/'))
 test('no horizontal scroll on the styles at phone width', () => expectNoHorizontalScroll('styles/'))
@@ -588,14 +599,11 @@ test('the compare page lists all three libraries and links home', async () => {
 test('the docs follow the chosen framework and package manager', async () => {
   const ctx = await newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
   const page = await ctx.newPage()
-  await page.goto(`${URL_}docs/`)
+  await page.goto(`${URL_}docs/quick-start/`)
   const visible = () => page.locator('.steps:visible')
   expect(await visible().getAttribute('data-fw')).toBe('react')
   await page.click('[data-pick="vue"]')
   expect(await visible().getAttribute('data-fw')).toBe('vue')
-  expect(await page.locator('#groups .codeblock:visible pre').textContent()).toContain(
-    'AvatarGroup',
-  )
   await page.locator('.steps:visible [data-pm="pnpm"]').click()
   const install = page.locator('.steps:visible [data-install]')
   expect(await install.textContent()).toBe('pnpm add @inlaylab/opaline @inlaylab/opaline-vue')
@@ -607,9 +615,154 @@ test('the docs follow the chosen framework and package manager', async () => {
   await page.reload()
   expect(await visible().getAttribute('data-fw')).toBe('vue')
   expect(await install.textContent()).toContain('pnpm add')
-  await page.goto(`${URL_}docs/?fw=angular`)
+  // The reference page follows the same choice.
+  await page.goto(`${URL_}docs/reference/`)
+  expect(await page.locator('#groups .codeblock:visible pre').textContent()).toContain(
+    '@inlaylab/opaline-vue',
+  )
+  await page.goto(`${URL_}docs/quick-start/?fw=angular`)
   expect(await visible().getAttribute('data-fw')).toBe('angular')
   await ctx.close()
+})
+
+test('old docs links land on the new pages', async () => {
+  const page = await newPage()
+  for (const [from, to] of [
+    ['docs/#quick-start', 'docs/quick-start/'],
+    ['docs/?fw=angular', 'docs/quick-start/?fw=angular'],
+    ['docs/#options', 'docs/reference/#options'],
+    ['docs/?fw=vue#groups', 'docs/reference/?fw=vue#groups'],
+    ['docs/#stability', 'docs/stability/'],
+    ['docs/#styles', 'styles/'],
+    ['docs/#nope', 'docs/#nope'],
+  ]) {
+    // A hash change alone does not reload, so start each link from a blank page.
+    await page.goto('about:blank')
+    await page.goto(URL_ + from)
+    await page.waitForURL(URL_ + to, { timeout: 5000 })
+  }
+})
+
+test('the introduction leads to a first avatar in one click', async () => {
+  const page = await newPage()
+  await page.goto(`${URL_}docs/`)
+  await page.locator('.docs-content a[href="/docs/quick-start/"]').first().click({ timeout: 5000 })
+  await page.waitForURL(`${URL_}docs/quick-start/`)
+  expect(await page.locator('.steps:visible').count()).toBe(1)
+})
+
+test('every style but Initials shows a measured variety', async () => {
+  const { VARIETY } = await import('./src/data/variety')
+  const html = readFileSync(`${cwd}dist/docs/how-many-avatars/index.html`, 'utf8')
+  const full = readFileSync(`${cwd}dist/llms-full.txt`, 'utf8')
+  for (const { id } of CATALOG) {
+    const page = readFileSync(`${cwd}dist/styles/${id}/index.html`, 'utf8')
+    if (id === 'initials') {
+      expect(VARIETY[id]).toBeUndefined()
+      expect(page).toContain('Depends on the letters in the name')
+      continue
+    }
+    const { text } = VARIETY[id]!
+    expect(text).toMatch(/^(about|more than) \d/)
+    for (const out of [html, page, full]) expect(out, id).toContain(text)
+  }
+})
+
+test('a guide outside the sidebar groups still lists its sections', async () => {
+  const page = await newPage()
+  await page.goto(`${URL_}docs/migrating-to-2/`)
+  expect(await page.locator('.dn-sub').count()).toBeGreaterThan(1)
+})
+
+test('the skill is served and names only real imports', async () => {
+  const res = await fetch(`${URL_}SKILL.md`)
+  expect(res.ok).toBe(true)
+  const md = await res.text()
+  expect(md).toMatch(/^---\nname: opaline\ndescription: .+\n---\n/)
+  // These two draw the seed's letters, so a user ID as the seed would show the wrong ones.
+  expect(md).toContain('`initials` and `glass`')
+  expect(md).toContain('text={')
+  const specs = [...md.matchAll(/from '(@inlaylab\/[^']+)'/g)].map((m) => m[1]!)
+  expect(specs.length).toBeGreaterThan(5)
+  for (const spec of specs) {
+    const [, pkg, path] = spec.match(/^@inlaylab\/(opaline(?:-\w+)?)(\/.+)?$/)!
+    const dir = pkg === 'opaline' ? 'core' : pkg!.replace('opaline-', '')
+    const { exports } = JSON.parse(readFileSync(`${cwd}../../packages/${dir}/package.json`, 'utf8'))
+    // The Angular package gets its exports from its build.
+    if (exports) expect(Object.keys(exports), spec).toContain(path ? `.${path}` : '.')
+  }
+})
+
+test('the AI page copies the skill, and still offers it when copying is refused', async () => {
+  const skill = readFileSync(`${cwd}public/SKILL.md`, 'utf8')
+  const ctx = await newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
+  const page = await ctx.newPage()
+  await page.goto(`${URL_}docs/ai/`)
+  const copy = page.locator('#skill .copy')
+  await copy.click()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied.replaceAll('\r\n', '\n').trim()).toBe(skill.replaceAll('\r\n', '\n').trim())
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('refused'))
+  })
+  await copy.click()
+  await expect.poll(() => copy.textContent()).toBe('Copy failed')
+  expect(await page.getAttribute('#skill a[download]', 'href')).toBe('/SKILL.md')
+  await ctx.close()
+})
+
+test('the header and the footer lead to the sponsor page, with one way to pay', async () => {
+  const page = await newPage()
+  await page.goto(URL_)
+  expect(await page.locator('.foot-nav a[href="/sponsor/"]').count()).toBe(1)
+  await page.click('.nav a[href="/sponsor/"]', { timeout: 5000 })
+  await page.waitForURL(`${URL_}sponsor/`)
+  const pay = page.locator('main a[href*="buymeacoffee.com"]')
+  expect(await pay.count()).toBe(1)
+  expect(await pay.getAttribute('href')).toBe('https://buymeacoffee.com/bhavikbhensajaliya')
+  expect(readFileSync(`${cwd}dist/sitemap.xml`, 'utf8')).toContain('/sponsor/</loc>')
+})
+
+test('a public count is a number, or nothing when the service fails', async () => {
+  const { publicCount } = await import('./src/scripts/count')
+  const api = createServer((req, res) => {
+    if (req.url === '/ok') res.end('{"downloads":2259}')
+    else if (req.url === '/text') res.end('{"downloads":"many"}')
+    else if (req.url === '/html') res.end('<p>down</p>')
+    else res.writeHead(403).end('{"downloads":1}')
+  })
+  await new Promise<void>((r) => api.listen(0, r))
+  const at = `http://localhost:${(api.address() as AddressInfo).port}`
+  expect(await publicCount(`${at}/ok`, 'downloads')).toBe(2259)
+  for (const path of ['text', 'html', 'limited'])
+    expect(await publicCount(`${at}/${path}`, 'downloads'), path).toBeUndefined()
+  await new Promise((r) => api.close(r))
+  expect(await publicCount(`${at}/ok`, 'downloads'), 'unreachable').toBeUndefined()
+})
+
+test('the header and the sponsor page show the same stars, read when the site was built', () => {
+  const html = (path: string) => readFileSync(`${cwd}dist/${path}index.html`, 'utf8')
+  const header = html('').match(/aria-label="GitHub repository(?:, ([\d,]+) stars)?"/)!
+  const sponsor = html('sponsor/').match(/([\d,]+) stars on GitHub/)
+  expect(sponsor?.[1]).toBe(header[1])
+})
+
+test('nothing on the home page draws over the open phone menu', async () => {
+  const page = await newPage({ viewport: { width: 482, height: 842 }, reducedMotion: 'reduce' })
+  await page.goto(URL_)
+  await page.click('.menu summary')
+  const covered = await page.evaluate(() => {
+    const panel = document.querySelector('.menu-panel')!
+    const box = panel.getBoundingClientRect()
+    const hits = new Set<string>()
+    for (let x = box.left + 20; x < box.right - 20; x += 10)
+      for (let y = box.top + 20; y < box.bottom - 20; y += 10) {
+        const top = document.elementFromPoint(x, y)
+        if (top && !panel.contains(top)) hits.add(top.className.toString() || top.tagName)
+      }
+    return [...hits]
+  })
+  expect(covered).toEqual([])
 })
 
 test('every page links the favicon, and it is a real ICO', async () => {

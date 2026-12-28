@@ -1,0 +1,85 @@
+---
+import '../../styles/pages.css'
+import { Code } from 'astro:components'
+import Base from '../../layouts/Base.astro'
+import DocsNav from '../../components/DocsNav.astro'
+import PageHead from '../../components/PageHead.astro'
+import { FRAMEWORK_PAGES, SHIKI } from '../../data/docs'
+import { FRAMEWORKS, LANG } from '../../data/frameworks'
+
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+
+const MANAGERS = [
+  ['npm', 'npm i'],
+  ['pnpm', 'pnpm add'],
+  ['yarn', 'yarn add'],
+  ['bun', 'bun add'],
+]
+const fw0 = FRAMEWORKS[0]!.id
+// The Web Components guide has its own id. Plain JavaScript has no guide.
+const guideOf = (id: string) => FRAMEWORK_PAGES.find(([g]) => g === (id === 'element' ? 'web-components' : id))?.[0]
+---
+
+<Base page="docs" title="Quick start: add avatars in three steps | Opaline" description="Install Opaline and draw your first avatar in React, Vue, Svelte, Angular or plain HTML.">
+  <PageHead compact tag="@lena" title="Add avatars in three steps" faces={[['gradient', 'ada@inlay.dev'], ['clay', 'Lena'], ['critters', 'Kofi']]}>
+    Pick your framework, install one package and render.
+  </PageHead>
+
+  <div class="wrap docs-layout">
+    <DocsNav current="quick-start" />
+
+    <div class="docs-content">
+      <section id="quick-start" class="doc-sec">
+        <h2>Quick start</h2>
+        <div class="fw-picker segmented" role="group" aria-label="Framework" id="fw-picker">
+          {FRAMEWORKS.map((f) => <button class="tab" type="button" data-pick={f.id} aria-pressed={f.id === fw0 ? 'true' : 'false'}>{f.label}</button>)}
+        </div>
+
+        {FRAMEWORKS.map((f) => (
+          <ol class="steps" data-fw={f.id} hidden={f.id !== fw0}>
+            <li>
+              <h3>Install</h3>
+              <div class="pm-tabs" role="group" aria-label="Package manager">
+                {MANAGERS.map(([pm], i) => <button type="button" data-pm={pm} aria-pressed={i === 0 ? 'true' : 'false'}>{pm}</button>)}
+              </div>
+              <div class="codeblock"><pre data-install={f.pkg}>npm i {f.pkg}</pre><button class="copy" type="button">Copy</button></div>
+            </li>
+            <li>
+              <h3>Import a style</h3>
+              <p>Styles are separate imports, so you ship only the ones you use. Swap <code>gradient</code> for <code>critters</code>, <code>folk</code>, <code>clay</code>, <code>initials</code> or any other style.</p>
+              <div class="codeblock"><Code lang="tsx" {...SHIKI} code={f.imports} /><button class="copy" type="button">Copy</button></div>
+            </li>
+            <li>
+              <h3>Render it</h3>
+              <p>A user ID is the best seed, because it never changes. An email or name works too, until it changes.</p>
+              <div class="codeblock"><Code lang={LANG[f.id]!} {...SHIKI} code={f.render} /><button class="copy" type="button">Copy</button></div>
+              <p class="note">{f.renderNote}</p>
+              <div class="result">
+                <opaline-avatar seed="ada@inlay.dev" look="gradient" size="48"></opaline-avatar>
+                <span class="muted">That's it. <a href={`${BASE}playground/`}>Design yours in the playground</a></span>
+              </div>
+            </li>
+          </ol>
+        ))}
+        {FRAMEWORKS.map((f) => (
+          <p data-fw={f.id} hidden={f.id !== fw0}>
+            {guideOf(f.id) ? (
+              <>Next: the <a href={`${BASE}docs/${guideOf(f.id)}/`}>{f.label} guide</a> covers photos, groups and server rendering. The <a href={`${BASE}docs/reference/`}>reference</a> has every shared option.</>
+            ) : (
+              <>Next: the <a href={`${BASE}docs/reference/`}>reference</a> covers options, groups and PNG export.</>
+            )}
+          </p>
+        ))}
+      </section>
+    </div>
+  </div>
+
+  <script>
+    import { gradient } from '@inlaylab/opaline/gradient'
+    import { register } from '@inlaylab/opaline-element/core'
+    import { initDocs } from '../../scripts/docs'
+
+    register(gradient)
+    initDocs()
+  </script>
+</Base>
