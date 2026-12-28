@@ -9,6 +9,7 @@ export type Human = { title: string; summary: string; date?: string; notes: Note
 export const RELEASES: Record<string, Human> = {
   '2.0.0': {
     title: '42 new styles and colour presets',
+    date: '2026-12-26',
     summary:
       '42 new styles, for 61 in all, and twelve colour presets. Existing seeds draw new avatars; stay on 1.5 to keep the old ones.',
     notes: {

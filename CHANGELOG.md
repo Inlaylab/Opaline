@@ -6,7 +6,7 @@ Changesets writes the per-package notes in `packages/*/CHANGELOG.md`. The docs s
 
 Versions 0.1.0 to 0.4.0 were never published to npm; their dates come from the git history.
 
-## 2.0.0 (unreleased)
+## 2.0.0 (2026-12-26)
 
 42 new styles, for 61 in all, and twelve colour presets. Existing seeds draw new avatars: read [Migrating to 2.0](docs/guides/migrating-to-2.md), or stay on 1.5 to keep the old ones.
 

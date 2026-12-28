@@ -175,7 +175,7 @@ const ld = {
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="bar">
-        <a class="brand" href={BASE}>Opaline</a>
+        <a class="brand" href={BASE}><img src={`${BASE}favicon.svg`} alt="" width="30" height="30" />Opaline</a>
         <nav class="nav" aria-label="Main">
           {NAV.map(([id, label, href]) => (
             <a href={href} aria-current={id === page ? 'page' : undefined}>{label}</a>
