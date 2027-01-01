@@ -16,7 +16,7 @@ export const FROZEN_SEEDS: readonly string[] = Array.from({ length: 100 }, (_, i
 )
 
 /**
- * What 2.x locks, built from `STYLES` so a new style or option value is covered without a hand list:
+ * What 3.x locks, built from `STYLES` so a new style or option value is covered without a hand list:
  * every style's default at all 100 seeds, then each option value alone at the first 10.
  */
 export const FROZEN_CASES: readonly (readonly [string, object, readonly string[]])[] =

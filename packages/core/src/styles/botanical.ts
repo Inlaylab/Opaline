@@ -14,7 +14,6 @@ export type BotanicalObject =
   | 'acorn'
   | 'leafling'
   | 'radish'
-  | 'berry'
   | 'monstera'
   | 'tulip'
   | 'aloe'
@@ -50,7 +49,6 @@ export const BOTANICAL_OBJECTS: readonly BotanicalObject[] = [
   'acorn',
   'leafling',
   'radish',
-  'berry',
   'monstera',
   'tulip',
   'aloe',
@@ -120,7 +118,6 @@ const FACE_Y: Record<BotanicalObject, number> = {
   acorn: 68,
   leafling: 62,
   radish: 66,
-  berry: 66,
   monstera: 76,
   tulip: 33,
   aloe: 76,
@@ -328,20 +325,6 @@ export const botanical: Style<BotanicalOptions> = {
         ) +
         p(leafD(50, 46, 20, 5, -110).d, G(0.58, 0.12, 140)) +
         p(leafD(50, 46, 18, 4.6, -70).d, G(0.66, 0.12, 135)),
-      berry: () =>
-        p(
-          'M50 92C32 84 26 66 30 54C34 44 42 40 50 42C58 40 66 44 70 54C74 66 68 84 50 92Z',
-          G(0.6, 0.19, 25),
-        ) +
-        Array.from({ length: 9 }, (_, i) =>
-          ci(
-            36 + (i % 3) * 12 + (Math.floor(i / 3) % 2) * 6,
-            54 + Math.floor(i / 3) * 10,
-            1,
-            G(0.9, 0.1, 90),
-          ),
-        ).join('') +
-        p('M36 44L42 36L50 42L58 36L64 44L50 46Z', G(0.56, 0.13, 140)),
       monstera: () =>
         stem('M50 68Q44 56 36 46M50 68V40M50 68Q56 56 64 48', green) +
         (

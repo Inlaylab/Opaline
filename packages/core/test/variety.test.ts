@@ -1,12 +1,12 @@
 import { expect, test } from 'vitest'
 import { bareSvg, figure } from '../scripts/variety.ts'
 import { createAvatar } from '../src/index.ts'
-import { blueprint } from '../src/styles/blueprint.ts'
+import { patches } from '../src/styles/patches.ts'
 
-const draw = (seed: string) => createAvatar(blueprint, { seed }).svg
+const draw = (seed: string) => createAvatar(patches, { seed }).svg
 
 test('two seeds with the same drawing match once their ids are gone', () => {
-  const [a, b] = [draw('user7@example.com'), draw('user115@example.com')]
+  const [a, b] = [draw('user386@example.com'), draw('user847@example.com')]
   expect(a).not.toBe(b)
   expect(bareSvg(a)).toBe(bareSvg(b))
   expect(bareSvg(a)).not.toBe(bareSvg(draw('user8@example.com')))

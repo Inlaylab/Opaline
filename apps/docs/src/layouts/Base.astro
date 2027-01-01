@@ -1,5 +1,5 @@
 ---
-import { DOC_PAGES, FRAMEWORK_PAGES } from '../data/docs'
+import { DOC_PAGES, FRAMEWORK_PAGES, OTHER_GUIDES } from '../data/docs'
 import { CATALOG, INFO } from '../data/catalog'
 import { STARS } from '../data/stats'
 import CORE from '../../../../packages/core/package.json'
@@ -51,7 +51,7 @@ const crumbs: [string, string][] =
           i === 0
             ? (LINKS.find(([id]) => id === s)?.[1] ?? s)
             : i === segs.length - 1
-              ? (INFO[s]?.name ?? [...DOC_PAGES, ...FRAMEWORK_PAGES].find(([id]) => id === s)?.[1] ?? title)
+              ? (INFO[s]?.name ?? [...DOC_PAGES, ...FRAMEWORK_PAGES, ...OTHER_GUIDES].find(([id]) => id === s)?.[1] ?? title)
               : s
         return [name, path]
       }))

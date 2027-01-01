@@ -8,6 +8,7 @@ import {
   SEEDED_ACCESSORIES,
   type Accessory,
 } from '../parts/accessory.ts'
+import { BUTTONS } from '../parts/eyes.ts'
 import { face } from '../parts/face.ts'
 import {
   bbox,
@@ -27,7 +28,7 @@ import { ALL_FAMILIES, genome, type Family, type Point } from '../parts/shape.ts
 import { backdrop, SHAPES } from '../parts/tile.ts'
 import { el, num } from '../svg.ts'
 import type { BlobOptions } from './blob.ts'
-import { BLOB_NATIVE, BLOB_OPTIONS } from './morph.ts'
+import { BLOB_NATIVE, BLOB_OPTIONS } from './blob.ts'
 import { colorVars, lch } from './paint.ts'
 
 export type PlushOptions = Omit<BlobOptions, 'finish'> & {
@@ -41,6 +42,8 @@ export type PlushOptions = Omit<BlobOptions, 'finish'> & {
    * on the face, so with `face: false` they are left off (and the pick reads `none`).
    */
   accessory?: Accessory
+  /** `classic` (default) is the shared set. `buttons`: sewn-on buttons, beads and stitched lids. */
+  eyes?: 'classic' | 'buttons'
 }
 
 // Shapes that still read when squashed and dripped; the spiky ones (star, bloom) and drop are left out.
@@ -131,6 +134,7 @@ export const plush: Style<PlushOptions> = {
     family: ALL_FAMILIES,
     face: BLOB_OPTIONS.face,
     expression: BLOB_OPTIONS.expression,
+    eyes: ['classic', 'buttons'],
     backdrop: BLOB_OPTIONS.backdrop,
     palette: BLOB_OPTIONS.palette,
     shape: BLOB_OPTIONS.shape,
@@ -227,10 +231,11 @@ export const plush: Style<PlushOptions> = {
         opts,
         EYEWEAR[wears] ? (spread, ink) => eyewear(wears, spread, ink) : undefined,
         // Its own expression pick; big glossy eyes.
-        { salt: 'plush-face', look: 'gloss' },
+        { salt: 'plush-face', look: 'gloss', own: BUTTONS },
       )
       out += f.svg
       picks.expression = f.expression
+      if (f.eyes) picks.eyes = f.eyes
     }
     return { defs, body: out, picks }
   },

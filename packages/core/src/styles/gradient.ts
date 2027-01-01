@@ -1,15 +1,18 @@
 import { el, type Attrs } from '../svg.ts'
 import { blobStyle, type BlobOptions } from './blob.ts'
 import { formOutline, GRADIENT_FORMS, type GradientForm } from './gradient-forms.ts'
+import { SUNRISE } from '../parts/eyes.ts'
 import { known } from '../parts/known.ts'
 import { ALL_FAMILIES } from '../parts/shape.ts'
-import { BLOB_NATIVE, BLOB_OPTIONS } from './morph.ts'
+import { BLOB_NATIVE, BLOB_OPTIONS } from './blob.ts'
 import { lch } from './paint.ts'
 
 export type { GradientForm } from './gradient-forms.ts'
 export type GradientOptions = BlobOptions & {
   /** Gradient's own smooth outline, seeded by default (2.0). Ignored when `family` is set. */
   form?: GradientForm
+  /** `classic` (default) is the shared set. `sunrise`: each eye is a small sunrise in the body’s own colours. */
+  eyes?: 'classic' | 'sunrise'
 }
 const FORM_NAMES = Object.keys(GRADIENT_FORMS) as GradientForm[]
 
@@ -82,11 +85,11 @@ const style = blobStyle<GradientOptions>(
     return { poly: o.poly, d: o.d, picks: { form: o.form } }
   },
   // Its own expression pick and a tone-on-tone face, so a seed's Gradient face is not its Morph one.
-  { salt: 'gradient-face', look: 'tone' },
+  { salt: 'gradient-face', look: 'tone', own: SUNRISE },
 )
 export const gradient: typeof style = {
   ...style,
   // `family` (the Morph outlines) still works but is left out: it replaces `form`, moving that pick.
-  options: { form: FORM_NAMES, ...BLOB_OPTIONS },
+  options: { form: FORM_NAMES, eyes: ['classic', 'sunrise'], ...BLOB_OPTIONS },
   native: BLOB_NATIVE,
 }

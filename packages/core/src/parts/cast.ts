@@ -125,7 +125,7 @@ export const CAST: Record<CastExpression, CastSpec> = {
   bored: { eyes: 'half', brow: 'flat', mouth: 'flat' },
   awkward: { eyes: 'side', brow: 'worry', mouth: 'side', mark: 'sweat' },
 }
-const NAMES = Object.keys(CAST) as CastExpression[]
+const NAMES = /* @__PURE__ */ Object.keys(CAST) as CastExpression[]
 
 /** Always takes its draw, so a set expression never shifts the others. */
 export function pickCast(g: Rng, asked: unknown): CastExpression {

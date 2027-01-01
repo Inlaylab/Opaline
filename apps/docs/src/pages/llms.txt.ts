@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro'
 import { getCollection } from 'astro:content'
-import { CATALOG, GROUPS } from '../data/catalog'
+import { CATALOG, GROUPS, INFO, SMALL } from '../data/catalog'
 import { DOC_PAGES, SUMMARY } from '../data/docs'
 
 /** llmstxt.org index: what Opaline is, then links an agent can follow, each with one line on what it holds. */
@@ -27,6 +27,8 @@ export const GET: APIRoute = async ({ site }) => {
     `- [Skill](${at('SKILL.md')}): one file that teaches a coding agent to install and use Opaline`,
     '',
     '## Styles',
+    '',
+    `Best at small sizes, such as lists, comments and chat (still clear at 24px): ${SMALL.map((id) => INFO[id]!.name).join(', ')}.`,
     '',
     ...GROUPS.flatMap(([g, name]) => [
       `### ${name}`,

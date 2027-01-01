@@ -24,10 +24,10 @@ The browser tests run in Chromium, Firefox and WebKit, which is why Playwright i
 
 ## Keep the output promise
 
-Within 2.x, the same seed and options must draw the same SVG, byte for byte. Users store avatars, cache them on CDNs and put them in emails, so a changed byte is a bug.
+Within 3.x, the same seed and options must draw the same SVG, byte for byte. Users store avatars, cache them on CDNs and put them in emails, so a changed byte is a bug.
 
-- `packages/core/test/frozen-2.json` holds checksums of 2.x output: every style's default at 100 seeds, and every option value at 10. The case list is built from `STYLES` and each style's `options`, so a new style or value is covered as soon as it exists. Never regenerate it to make a failing test pass; change the code instead.
-- A new style, or a new option value on an old style, must appear only when someone sets it. Seeds keep drawing from the old pools. Anything that would change an existing seed waits for 3.0 (see the [roadmap](ROADMAP.md)).
+- `packages/core/test/frozen-3.json` holds checksums of 3.x output: every style's default at 100 seeds, and every option value at 10. The case list is built from `STYLES` and each style's `options`, so a new style or value is covered as soon as it exists. Never regenerate it to make a failing test pass; change the code instead.
+- A new style, or a new option value on an old style, must appear only when someone sets it. Seeds keep drawing from the old pools. Anything that would change an existing seed waits for 4.0 (see the [roadmap](ROADMAP.md)).
 - When you add a style or an option value, run `pnpm --filter @inlaylab/opaline freeze` to add its cases, and check in the PR that no existing checksum changed.
 - Every seeded draw is taken in a fixed order, whether or not its option is set, so setting one option never moves another pick.
 - Golden SVGs live in `packages/core/test/__golden__`. After an intended change to an unreleased style, update them with `pnpm --filter @inlaylab/opaline exec vitest run -u` and review every changed file.
@@ -38,7 +38,7 @@ Within 2.x, the same seed and options must draw the same SVG, byte for byte. Use
 - A new option reaches every wrapper: React, Vue and Svelte pick it up through `LookOptions`, while the web component needs it in `ATTRS` and Angular needs an input. Add a case to the contract suite.
 - Mind the size budgets in `.size-limit.json`. If a change needs a higher budget, say why in the PR; do not raise it silently.
 - New art is your own: hand-written SVG shapes, not traced or copied from another avatar set or icon library. Say where the idea came from in the PR.
-- Avatars are given to real people at random, so art carries no religious, national or community marker, and no caricature. A seeded beard never lands on feminine-reading hair or with grey or white hair; `test/people.test.ts` checks it. A new style must look clearly different from the existing ones.
+- Avatars are given to real people at random, so art carries no religious, national or community marker, and no caricature. A seeded beard never lands on feminine-reading hair or with grey or white hair; `test/people.test.ts` checks it. A new style must look clearly different from the existing ones. The [avatar design rules](docs/avatar-rules.md) say what every style shares and what each one owns.
 - A style offers only the colour presets that suit it, in `options.palette`. People styles keep skin and natural hair through `keep`.
 - User input that reaches the SVG goes through `escapeXml`. See [SECURITY.md](SECURITY.md).
 

@@ -9,7 +9,6 @@ import { tidy } from './draw.ts'
 import { drawOr, known } from './known.ts'
 import { pickBase } from './palette.ts'
 import {
-  beardOf,
   drawSkin,
   HAIR_DRAW,
   HAIR_NAMES,
@@ -175,8 +174,6 @@ export function hairOf(g: Rng, asked?: unknown): Hair {
   const i = named < 0 ? drawn : named
   return { ...hairTone(i), i, grey: isGrey(i) }
 }
-/** Facial hair: the hair colour, but never paler than the skin. */
-export const beardC = beardOf
 /** Skin and hair colours a preset must not touch. */
 export const keepOf = (sk: SkinTone, ...hair: HairTone[]): string[] => [
   sk.b,

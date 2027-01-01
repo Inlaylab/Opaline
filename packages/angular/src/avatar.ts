@@ -16,7 +16,6 @@ import { DomSanitizer, type SafeHtml } from '@angular/platform-browser'
 import {
   createAvatar,
   statusLabel,
-  type Accessory,
   type LookOptions,
   type Family,
   type PaletteName,
@@ -26,7 +25,7 @@ import { OpalineIds } from './ids'
 
 type ImageState = 'loading' | 'loaded' | 'error'
 
-/** Cosmos takes a theme number, Automata `friendly` or `pro`: numbers become numbers, words stay. */
+/** Cosmos takes a theme number, other styles `pale`, `mid` or `deep`: numbers become numbers, words stay. */
 export const toneAttribute = (v: unknown): LookOptions['tone'] =>
   v == null || v === ''
     ? undefined
@@ -93,20 +92,16 @@ export const toneAttribute = (v: unknown): LookOptions['tone'] =>
     '[attr.beard]': 'null',
     '[attr.texture]': 'null',
     '[attr.weight]': 'null',
-    '[attr.jewel]': 'null',
     '[attr.haircolor]': 'null',
     '[attr.skin]': 'null',
     '[attr.count]': 'null',
     '[attr.hero]': 'null',
     '[attr.rank]': 'null',
-    '[attr.site]': 'null',
     '[attr.motif]': 'null',
     '[attr.subject]': 'null',
     '[attr.mark]': 'null',
-    '[attr.value]': 'null',
     '[attr.scale]': 'null',
     '[attr.species]': 'null',
-    '[attr.fur]': 'null',
     '[attr.wear]': 'null',
     '[attr.plumage]': 'null',
     '[attr.crest]': 'null',
@@ -175,7 +170,7 @@ export class OpalineAvatar {
   /** Initials and Glass: letters, or a team name, to show instead of the seed's. */
   readonly text = input<string>()
   /** Plush only: something the critter wears. */
-  readonly accessory = input<Accessory>()
+  readonly accessory = input<LookOptions['accessory']>()
   /** Pip and Gradient: the body outline. */
   readonly form = input<LookOptions['form']>()
   /** Critters only. */
@@ -221,20 +216,16 @@ export class OpalineAvatar {
   readonly beard = input<LookOptions['beard']>()
   readonly texture = input<LookOptions['texture']>()
   readonly weight = input<LookOptions['weight']>()
-  readonly jewel = input<LookOptions['jewel']>()
   readonly haircolor = input<LookOptions['haircolor']>()
   readonly skin = input<LookOptions['skin']>()
   readonly count = input<LookOptions['count']>()
   readonly hero = input<LookOptions['hero']>()
   readonly rank = input<LookOptions['rank']>()
-  readonly site = input<LookOptions['site']>()
   readonly motif = input<LookOptions['motif']>()
   readonly subject = input<LookOptions['subject']>()
   readonly mark = input<LookOptions['mark']>()
-  readonly value = input<LookOptions['value']>()
   readonly scale = input<LookOptions['scale']>()
   readonly species = input<LookOptions['species']>()
-  readonly fur = input<LookOptions['fur']>()
   readonly wear = input<LookOptions['wear']>()
   readonly plumage = input<LookOptions['plumage']>()
   readonly crest = input<LookOptions['crest']>()
@@ -316,20 +307,16 @@ export class OpalineAvatar {
       beard: this.beard(),
       texture: this.texture(),
       weight: this.weight(),
-      jewel: this.jewel(),
       haircolor: this.haircolor(),
       skin: this.skin(),
       count: this.count(),
       hero: this.hero(),
       rank: this.rank(),
-      site: this.site(),
       motif: this.motif(),
       subject: this.subject(),
       mark: this.mark(),
-      value: this.value(),
       scale: this.scale(),
       species: this.species(),
-      fur: this.fur(),
       wear: this.wear(),
       plumage: this.plumage(),
       crest: this.crest(),

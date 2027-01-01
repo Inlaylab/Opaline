@@ -131,7 +131,7 @@ export const EXPRESSIONS: Record<Expression, Spec> = {
   adore: { mood: 'happy', eyes: ['shine', 'shine'], mouth: 'small', blush: 1.3 },
 }
 /** Every expression: free and mood picks draw from all of them unless a style passes its own `pool`. */
-export const ALL_EXPRESSIONS = Object.keys(EXPRESSIONS) as Expression[]
+export const ALL_EXPRESSIONS = /* @__PURE__ */ Object.keys(EXPRESSIONS) as Expression[]
 /** Happy and playful only: the default pool of Critters and Cosmos. */
 export const JOLLY: readonly Expression[] = [
   'beam',
@@ -164,9 +164,23 @@ const WHITE = '#fff'
  */
 export type Look = 'ink' | 'plain' | 'tone' | 'gloss' | 'pressed' | 'glow'
 /** A style's own face draw: the salt of its expression pick (default `'face'`) and its look. */
-export type Kit = { salt?: string; look?: Look }
+export type Kit = { salt?: string; look?: Look; own?: OwnEyes }
+/**
+ * Eyes only this style has: the `eyes` value that asks for them, and their art. `draw` returns
+ * undefined for a kind it leaves as it is. Never seeded in 2.x, so no existing face changes.
+ */
+export type OwnEyes = {
+  name: string
+  draw(
+    kind: Eye,
+    x: number,
+    look: readonly [number, number],
+    p: Paint,
+    hue: number,
+  ): string | undefined
+}
 /** The colours of one pass; `grow` widens every line (the glow halo). */
-type Paint = {
+export type Paint = {
   ink: string
   w: string
   tongue: string
@@ -175,7 +189,7 @@ type Paint = {
   grow: number
 }
 
-const stroke = (d: string, p: Paint, width = W) =>
+export const stroke = (d: string, p: Paint, width = W) =>
   el('path', {
     d,
     fill: 'none',
@@ -185,11 +199,17 @@ const stroke = (d: string, p: Paint, width = W) =>
     'stroke-linejoin': 'round',
   })
 
+export const C = (cx: number, cy: number, r: number, fill: string) =>
+  el('circle', { cx, cy, r, fill })
+export const E = (cx: number, cy: number, rx: number, ry: number, fill: string) =>
+  el('ellipse', { cx, cy, rx, ry, fill })
+export const P = (d: string, fill: string) => el('path', { d, fill })
+
 // Signature: one large and one small highlight, both toward the top-left.
 const catchLights = (cx: number, cy: number, r: number, p: Paint) =>
   p.lights
-    ? el('circle', { cx: cx - r * 0.32, cy: cy - r * 0.32, r: r * 0.34, fill: p.w }) +
-      el('circle', { cx: cx + r * 0.18, cy: cy - r * 0.55, r: r * 0.15, fill: p.w })
+    ? C(cx - r * 0.32, cy - r * 0.32, r * 0.34, p.w) +
+      C(cx + r * 0.18, cy - r * 0.55, r * 0.15, p.w)
     : ''
 
 function eye(kind: Eye, x: number, [lx, ly]: [number, number], p: Paint, look: Look): string {
@@ -215,8 +235,8 @@ function eye(kind: Eye, x: number, [lx, ly]: [number, number], p: Paint, look: L
             ? 4.6
             : 5.4
     return (
-      (round && !gloss && !hole ? el('circle', { cx: x, cy: 0, r: 7.2, fill: p.w }) : '') +
-      el('circle', { cx, cy, r, fill: ink }) +
+      (round && !gloss && !hole ? C(x, 0, 7.2, p.w) : '') +
+      C(cx, cy, r, ink) +
       catchLights(cx, cy, r, p)
     )
   }
@@ -224,17 +244,13 @@ function eye(kind: Eye, x: number, [lx, ly]: [number, number], p: Paint, look: L
   if (kind === 'lid') return stroke(`M${num(x - 5)} -0.5Q${num(x)} 4.5 ${num(x + 5)} -0.5`, p)
   // Starry: a big glossy eye whose catch-light is a star (reads at 24px).
   if (kind === 'star')
-    return (
-      el('circle', { cx: x, cy: 0, r: 6.4, fill: ink }) +
-      twinkle(x - 0.6, -0.8, 4.2, p.w) +
-      el('circle', { cx: x + 2.8, cy: 2.8, r: 0.9, fill: p.w })
-    )
+    return C(x, 0, 6.4, ink) + twinkle(x - 0.6, -0.8, 4.2, p.w) + C(x + 2.8, 2.8, 0.9, p.w)
   if (kind === 'heart')
     return (
-      el('path', {
-        d: `M${num(x)} 6.4C${num(x - 2.4)} 4.6 ${num(x - 8.6)} 0.6 ${num(x - 7.4)} -3.6C${num(x - 6.4)} -7.4 ${num(x - 1.8)} -7.6 ${num(x)} -4C${num(x + 1.8)} -7.6 ${num(x + 6.4)} -7.4 ${num(x + 7.4)} -3.6C${num(x + 8.6)} 0.6 ${num(x + 2.4)} 4.6 ${num(x)} 6.4Z`,
-        fill: p.heart,
-      }) +
+      P(
+        `M${num(x)} 6.4C${num(x - 2.4)} 4.6 ${num(x - 8.6)} 0.6 ${num(x - 7.4)} -3.6C${num(x - 6.4)} -7.4 ${num(x - 1.8)} -7.6 ${num(x)} -4C${num(x + 1.8)} -7.6 ${num(x + 6.4)} -7.4 ${num(x + 7.4)} -3.6C${num(x + 8.6)} 0.6 ${num(x + 2.4)} 4.6 ${num(x)} 6.4Z`,
+        p.heart,
+      ) +
       el('ellipse', {
         cx: x - 3.6,
         cy: -3.4,
@@ -252,17 +268,17 @@ function eye(kind: Eye, x: number, [lx, ly]: [number, number], p: Paint, look: L
   if (kind === 'half') {
     const cx = x + lx * 0.5
     return (
-      el('path', { d: `M${num(cx - 5.4)} 0A5.4 5.4 0 0 0 ${num(cx + 5.4)} 0Z`, fill: ink }) +
+      P(`M${num(cx - 5.4)} 0A5.4 5.4 0 0 0 ${num(cx + 5.4)} 0Z`, ink) +
       stroke(`M${num(cx - 6)} -0.4L${num(cx + 6)} -0.4`, p) +
-      el('circle', { cx: cx - 1.8, cy: 1.6, r: 1.2, fill: p.w })
+      C(cx - 1.8, 1.6, 1.2, p.w)
     )
   }
   if (kind === 'sparkle')
     return (
-      el('circle', { cx: x, cy: 0, r: 7.6, fill: p.w }) +
-      el('circle', { cx: x, cy: 0.4, r: 5.2, fill: ink }) +
+      C(x, 0, 7.6, p.w) +
+      C(x, 0.4, 5.2, ink) +
       sparkle(x - 1.6, -1.4, 2.6, p.w) +
-      el('circle', { cx: x + 1.8, cy: 2, r: 0.9, fill: p.w })
+      C(x + 1.8, 2, 0.9, p.w)
     )
   // Dizzy: a two-turn spiral, wound the same way in both eyes.
   if (kind === 'spiral') {
@@ -278,32 +294,29 @@ function eye(kind: Eye, x: number, [lx, ly]: [number, number], p: Paint, look: L
   // Toothy: a tall rubber-hose eye with one catch-light.
   if (kind === 'tall')
     return (
-      el('ellipse', { cx: x + lx * 0.4, cy: ly * 0.4, rx: 3.6, ry: 6.4, fill: ink }) +
-      el('ellipse', { cx: x + lx * 0.4 - 1.2, cy: ly * 0.4 - 2.6, rx: 1.2, ry: 1.8, fill: p.w })
+      E(x + lx * 0.4, ly * 0.4, 3.6, 6.4, ink) +
+      E(x + lx * 0.4 - 1.2, ly * 0.4 - 2.6, 1.2, 1.8, p.w)
     )
   // Skeptic: a white eye under a flat lid, the pupil off to the side.
   if (kind === 'glance')
     return (
-      el('path', {
-        d: `M${num(x - 6.6)} -1.6H${num(x + 6.6)}A6.6 5.6 0 0 1 ${num(x - 6.6)} -1.6Z`,
-        fill: p.w,
-      }) +
-      el('circle', { cx: x + 2.8, cy: 1.4, r: 2.9, fill: ink }) +
+      P(`M${num(x - 6.6)} -1.6H${num(x + 6.6)}A6.6 5.6 0 0 1 ${num(x - 6.6)} -1.6Z`, p.w) +
+      C(x + 2.8, 1.4, 2.9, ink) +
       stroke(`M${num(x - 7)} -1.6L${num(x + 7)} -1.6`, p, 2.2)
     )
   // Adore: a big glossy eye with two round lights, one high and one low.
   if (kind === 'shine')
     return (
-      el('circle', { cx: x + lx * 0.4, cy: ly * 0.4, r: 6.8, fill: ink }) +
-      el('circle', { cx: x + lx * 0.4 - 2.4, cy: ly * 0.4 - 2.4, r: 2.5, fill: p.w }) +
-      el('circle', { cx: x + lx * 0.4 + 2.5, cy: ly * 0.4 + 2.4, r: 1.2, fill: p.w })
+      C(x + lx * 0.4, ly * 0.4, 6.8, ink) +
+      C(x + lx * 0.4 - 2.4, ly * 0.4 - 2.4, 2.5, p.w) +
+      C(x + lx * 0.4 + 2.5, ly * 0.4 + 2.4, 1.2, p.w)
     )
   // Cool: a rounded shades lens with a glint; the left one also draws the bridge.
   return (
-    el('path', {
-      d: `M${num(x - 7)} -4.2H${num(x + 7)}Q${num(x + 7.4)} 3.6 ${num(x)} 4.6Q${num(x - 7.4)} 3.6 ${num(x - 7)} -4.2Z`,
-      fill: ink,
-    }) +
+    P(
+      `M${num(x - 7)} -4.2H${num(x + 7)}Q${num(x + 7.4)} 3.6 ${num(x)} 4.6Q${num(x - 7.4)} 3.6 ${num(x - 7)} -4.2Z`,
+      ink,
+    ) +
     el('path', {
       d: `M${num(x - 4.2)} 1.6L${num(x - 1)} -2.6`,
       stroke: p.w,
@@ -324,15 +337,15 @@ function eye(kind: Eye, x: number, [lx, ly]: [number, number], p: Paint, look: L
 
 /** A soft four-point twinkle, used as a catch-light. */
 const twinkle = (cx: number, cy: number, r: number, fill: string) =>
-  el('path', {
-    d: `M${num(cx)} ${num(cy - r)}Q${num(cx + r * 0.18)} ${num(cy - r * 0.18)} ${num(cx + r)} ${num(cy)}Q${num(cx + r * 0.18)} ${num(cy + r * 0.18)} ${num(cx)} ${num(cy + r)}Q${num(cx - r * 0.18)} ${num(cy + r * 0.18)} ${num(cx - r)} ${num(cy)}Q${num(cx - r * 0.18)} ${num(cy - r * 0.18)} ${num(cx)} ${num(cy - r)}Z`,
+  P(
+    `M${num(cx)} ${num(cy - r)}Q${num(cx + r * 0.18)} ${num(cy - r * 0.18)} ${num(cx + r)} ${num(cy)}Q${num(cx + r * 0.18)} ${num(cy + r * 0.18)} ${num(cx)} ${num(cy + r)}Q${num(cx - r * 0.18)} ${num(cy + r * 0.18)} ${num(cx - r)} ${num(cy)}Q${num(cx - r * 0.18)} ${num(cy - r * 0.18)} ${num(cx)} ${num(cy - r)}Z`,
     fill,
-  })
+  )
 const sparkle = (cx: number, cy: number, r: number, fill: string) =>
-  el('path', {
-    d: `M${num(cx)} ${num(cy - r)}Q${num(cx)} ${num(cy)} ${num(cx + r)} ${num(cy)}Q${num(cx)} ${num(cy)} ${num(cx)} ${num(cy + r)}Q${num(cx)} ${num(cy)} ${num(cx - r)} ${num(cy)}Q${num(cx)} ${num(cy)} ${num(cx)} ${num(cy - r)}Z`,
+  P(
+    `M${num(cx)} ${num(cy - r)}Q${num(cx)} ${num(cy)} ${num(cx + r)} ${num(cy)}Q${num(cx)} ${num(cy)} ${num(cx)} ${num(cy + r)}Q${num(cx)} ${num(cy)} ${num(cx - r)} ${num(cy)}Q${num(cx)} ${num(cy)} ${num(cx)} ${num(cy - r)}Z`,
     fill,
-  })
+  )
 
 function mouth(kind: Mouth, p: Paint): string {
   const { ink, tongue } = p
@@ -346,51 +359,44 @@ function mouth(kind: Mouth, p: Paint): string {
     case 'cat':
       return stroke('M-5.5 11.5Q-2.8 15.5 0 12.3Q2.8 15.5 5.5 11.5', p)
     case 'o':
-      return el('ellipse', { cx: 0, cy: 13.5, rx: 2.6, ry: 3.1, fill: ink })
+      return E(0, 13.5, 2.6, 3.1, ink)
     case 'grin':
       return (
-        el('path', { d: 'M-6.5 10.5Q0 11.5 6.5 10.5Q5.5 19 0 19Q-5.5 19 -6.5 10.5Z', fill: ink }) +
-        el('ellipse', { cx: 0, cy: 16.6, rx: 3.2, ry: 1.8, fill: tongue })
+        P('M-6.5 10.5Q0 11.5 6.5 10.5Q5.5 19 0 19Q-5.5 19 -6.5 10.5Z', ink) +
+        E(0, 16.6, 3.2, 1.8, tongue)
       )
     case 'tongue':
       return (
-        stroke('M-5 12Q0 16.5 5 12', p) +
-        el('path', { d: 'M0.2 14.6Q1 19.5 3.6 18.6Q5.4 17.6 4.3 13.4Z', fill: tongue })
+        stroke('M-5 12Q0 16.5 5 12', p) + P('M0.2 14.6Q1 19.5 3.6 18.6Q5.4 17.6 4.3 13.4Z', tongue)
       )
     case 'laugh':
       return (
-        el('path', { d: 'M-7.5 10Q0 11.5 7.5 10Q6.5 21.5 0 21.5Q-6.5 21.5 -7.5 10Z', fill: ink }) +
-        el('ellipse', { cx: 0, cy: 18.4, rx: 4, ry: 2.3, fill: tongue })
+        P('M-7.5 10Q0 11.5 7.5 10Q6.5 21.5 0 21.5Q-6.5 21.5 -7.5 10Z', ink) +
+        E(0, 18.4, 4, 2.3, tongue)
       )
     case 'side':
       return stroke('M-4.5 13.4Q0.5 15.6 5.5 11', p)
     // A lopsided open grin, higher on one side: confident, still friendly.
     case 'smirk':
       return (
-        el('path', { d: 'M-5.5 12Q1.5 13.2 7 9.6Q5.8 17.6 0 17.2Q-4.2 16.4 -5.5 12Z', fill: ink }) +
-        el('ellipse', { cx: 1.4, cy: 15, rx: 2.6, ry: 1.4, fill: tongue })
+        P('M-5.5 12Q1.5 13.2 7 9.6Q5.8 17.6 0 17.2Q-4.2 16.4 -5.5 12Z', ink) +
+        E(1.4, 15, 2.6, 1.4, tongue)
       )
     case 'yawn':
-      return (
-        el('ellipse', { cx: 0, cy: 14.6, rx: 3.6, ry: 5, fill: ink }) +
-        el('ellipse', { cx: 0, cy: 17.6, rx: 2.2, ry: 1.4, fill: tongue })
-      )
+      return E(0, 14.6, 3.6, 5, ink) + E(0, 17.6, 2.2, 1.4, tongue)
     case 'kiss':
       return stroke('M-1.2 9.6Q3.8 10.4 1 13Q3.8 15.6 -1.2 16.4', p, 2.2)
     // Two front teeth under a short upper lip.
     case 'buck':
       return (
-        el('path', { d: 'M-6 10.5Q0 12.4 6 10.5Q5 18 0 18Q-5 18 -6 10.5Z', fill: ink }) +
-        el('path', {
-          d: 'M-2.7 11.6H2.7V15.2Q2.7 15.9 2 15.9H-2Q-2.7 15.9 -2.7 15.2Z',
-          fill: p.w,
-        }) +
+        P('M-6 10.5Q0 12.4 6 10.5Q5 18 0 18Q-5 18 -6 10.5Z', ink) +
+        P('M-2.7 11.6H2.7V15.2Q2.7 15.9 2 15.9H-2Q-2.7 15.9 -2.7 15.2Z', p.w) +
         stroke('M0 11.8V15.6', p, 0.8)
       )
     // A closed smile with the tip of the tongue out.
     case 'blep':
       return (
-        el('path', { d: 'M-2.6 13V16.4A2.6 2.6 0 0 0 2.6 16.4V13Z', fill: tongue }) +
+        P('M-2.6 13V16.4A2.6 2.6 0 0 0 2.6 16.4V13Z', tongue) +
         stroke('M-5.5 12.2Q0 15 5.5 12.2', p)
       )
     case 'wavy':
@@ -407,17 +413,14 @@ function mouth(kind: Mouth, p: Paint): string {
     // A wide grin with a row of top teeth.
     case 'toothy':
       return (
-        el('path', { d: 'M-8 10Q0 12.2 8 10Q7 20 0 20Q-7 20 -8 10Z', fill: ink }) +
-        el('path', { d: 'M-7.2 10.9Q0 12.9 7.2 10.9L6.6 13.6Q0 15.4 -6.6 13.6Z', fill: p.w }) +
-        el('ellipse', { cx: 0, cy: 17.6, rx: 3.4, ry: 1.7, fill: tongue })
+        P('M-8 10Q0 12.2 8 10Q7 20 0 20Q-7 20 -8 10Z', ink) +
+        P('M-7.2 10.9Q0 12.9 7.2 10.9L6.6 13.6Q0 15.4 -6.6 13.6Z', p.w) +
+        E(0, 17.6, 3.4, 1.7, tongue)
       )
     case 'pout':
       return stroke('M-3.4 14.6Q0 11.8 3.4 14.6', p)
     case 'gasp':
-      return (
-        el('ellipse', { cx: 0, cy: 15, rx: 4, ry: 5.4, fill: ink }) +
-        el('ellipse', { cx: 0, cy: 18.2, rx: 2.4, ry: 1.4, fill: tongue })
-      )
+      return E(0, 15, 4, 5.4, ink) + E(0, 18.2, 2.4, 1.4, tongue)
   }
 }
 
@@ -433,12 +436,14 @@ export function face(
     blush?: boolean
     /** Ink colour; default a deep shade of the hue. Light ink for a face on a dark body. */
     ink?: string
+    /** The style's own eyes, by name; anything else keeps the shared ones. */
+    eyes?: string
   },
   /** Extra art in the face's own frame (eyes at ±spread on y = 0), e.g. glasses. Drawn last. */
   wear?: (spread: number, ink: string) => string,
   /** The style's own salt and look, so one seed wears another face in each style. */
   kit: Kit = {},
-): { svg: string; expression: Expression } {
+): { svg: string; expression: Expression; eyes?: string } {
   const style = kit.look ?? 'ink'
   const g = rng.fork(kit.salt ?? 'face')
   // A style with its own pool (new in 1.3) may take any expression of the asked mood; the 1.2 styles
@@ -452,7 +457,7 @@ export function face(
   const expression = known(EXPRESSIONS, opts.expression) ?? picked
   const spread = 11 + g.float(-1, 1.2)
   const tilt = g.float(-7, 7)
-  const E = EXPRESSIONS[expression]
+  const spec = EXPRESSIONS[expression]
   const h = at.hue
   const tone = style === 'tone'
   const pressed = style === 'pressed'
@@ -479,9 +484,9 @@ export function face(
     lights: style !== 'plain' && !pressed,
     grow: 0,
   }
-  const look = E.look ?? [0, 0]
+  const look = spec.look ?? [0, 0]
   let out = ''
-  const blushAt = E.blush ?? (opts.blush ? 1 : 0)
+  const blushAt = spec.blush ?? (opts.blush ? 1 : 0)
   if (blushAt) {
     const blush = oklchToHex({ l: 0.72, c: 0.15, h: 8 })
     for (const k of [-1, 1])
@@ -494,21 +499,24 @@ export function face(
         opacity: 0.5 * blushAt,
       })
   }
+  const own = kit.own && opts.eyes === kit.own.name ? kit.own : undefined
+  const eyeAt = (kind: Eye, x: number, q: Paint) =>
+    own?.draw(kind, x, look, q, h) ?? eye(kind, x, look, q, style)
   const features = (q: Paint) => {
-    let s = eye(E.eyes[0], -spread, look, q, style) + eye(E.eyes[1], spread, look, q, style)
-    for (const k of E.brow ? [-1, 1] : []) {
+    let s = eyeAt(spec.eyes[0], -spread, q) + eyeAt(spec.eyes[1], spread, q)
+    for (const k of spec.brow ? [-1, 1] : []) {
       const x = k * spread
       s += stroke(
-        E.brow === 'raise' || (E.brow === 'one' && k < 0)
+        spec.brow === 'raise' || (spec.brow === 'one' && k < 0)
           ? `M${num(x - 3.5)} -11Q${num(x)} -13.5 ${num(x + 3.5)} -11`
-          : E.brow === 'worry'
+          : spec.brow === 'worry'
             ? `M${num(x + 3.5 * k)} -10L${num(x - 3.5 * k)} -12.6`
             : `M${num(x - 3.5)} -10.5L${num(x + 3.5)} -10.5`,
         q,
         2,
       )
     }
-    return s + mouth(E.mouth, q)
+    return s + mouth(spec.mouth, q)
   }
   // One colour for every part: the lit edge of Clay's holes and grooves, or Cosmos's soft halo.
   const solid = (c: string, grow: number): Paint => ({
@@ -544,5 +552,6 @@ export function face(
       out,
     ),
     expression,
+    ...(own && { eyes: own.name }),
   }
 }

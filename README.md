@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/assets/cover.png" alt="One name, 61 ways to draw it: seven avatars drawn from the same name" width="100%">
+  <img src="docs/assets/cover.png" alt="One name, 62 ways to draw it: nine avatars drawn from the same name" width="100%">
 </p>
 
 <p align="center">
-  Seeded SVG avatars in 61 styles, for React, Vue, Angular, Svelte and Web Components.<br>
+  Seeded SVG avatars in 62 styles, for React, Vue, Angular, Svelte and Web Components.<br>
   The same seed always gives the same avatar. MIT for code and art.
 </p>
 
@@ -24,11 +24,13 @@
 
 Opaline turns any string (an email, a user ID, a username) into an SVG avatar. Pass the same string again and you get the same avatar, byte for byte, on the server and in every browser. Users who never upload a photo get their own face instead of a grey silhouette.
 
+<img src="docs/assets/why.png" alt="A team feed with grey silhouettes, then the same feed with Opaline avatars" width="100%">
+
 ```ts
 import { createAvatar } from '@inlaylab/opaline'
-import { clay } from '@inlaylab/opaline/clay'
+import { beaks } from '@inlaylab/opaline/beaks'
 
-const { svg } = createAvatar(clay, { seed: 'ada@inlay.dev' })
+const { svg } = createAvatar(beaks, { seed: 'ada@inlay.dev' })
 ```
 
 <img src="docs/assets/code.png" alt="The install command and createAvatar code, next to the avatar they draw" width="100%">
@@ -147,23 +149,25 @@ const { svg } = createAvatar(clay, { seed: 'ada@inlay.dev' })
 
 ## Styles
 
-<img src="docs/assets/styles.png" alt="All 61 styles in nine families, each with its name" width="100%">
+<img src="docs/assets/styles.png" alt="All 62 styles, each with its name" width="100%">
 
-There are 61 styles. Each is its own import, `@inlaylab/opaline/<style>`, so you ship only the ones you use. `@inlaylab/opaline/all` exports them all by name, for pickers and playgrounds. Each name links to its options and every value they take. The [style pages](https://opaline.inlaylab.dev/styles/) on the site draw every value and give each style's uses and bundle size, and the [playground](https://opaline.inlaylab.dev/playground/) lets you try them.
+There are 62 styles. Each is its own import, `@inlaylab/opaline/<style>`, so you ship only the ones you use. `@inlaylab/opaline/all` exports them all by name, for pickers and playgrounds. Each name links to its options and every value they take. The [style pages](https://opaline.inlaylab.dev/styles/) on the site draw every value and give each style's uses and bundle size, and the [playground](https://opaline.inlaylab.dev/playground/) lets you try them.
 
-| Group               | Styles                                                                                                                                                                                                                                                                                                                                                      |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| People              | [Folk](docs/styles/folk.md), [Moji](docs/styles/moji.md), [Faces](docs/styles/faces.md), [Lids](docs/styles/lids.md), [Chibi](docs/styles/chibi.md), [Crew](docs/styles/crew.md), [Studio](docs/styles/studio.md), [Vapor](docs/styles/vapor.md)                                                                                                            |
-| Crafted people      | [Pixel](docs/styles/pixel.md), [Monoline](docs/styles/monoline.md), [Inkwell](docs/styles/inkwell.md), [Halftone](docs/styles/halftone.md), [Offset](docs/styles/offset.md), [Sketch](docs/styles/sketch.md)                                                                                                                                                |
-| Animals             | [Critters](docs/styles/critters.md), [Plush](docs/styles/plush.md), [Origami](docs/styles/origami.md), [Pals](docs/styles/pals.md), [Mascots](docs/styles/mascots.md), [Paws](docs/styles/paws.md), [Beaks](docs/styles/beaks.md), [Dinos](docs/styles/dinos.md), [Reef](docs/styles/reef.md), [Wings](docs/styles/wings.md)                                |
-| Creatures           | [Beasties](docs/styles/beasties.md), [Peekers](docs/styles/peekers.md), [Botanical](docs/styles/botanical.md), [Snacks](docs/styles/snacks.md), [Clay](docs/styles/clay.md), [Guild](docs/styles/guild.md), [Socks](docs/styles/socks.md)                                                                                                                   |
-| Robots              | [Automata](docs/styles/automata.md), [Visor](docs/styles/visor.md), [Rovers](docs/styles/rovers.md), [Isometric](docs/styles/isometric.md)                                                                                                                                                                                                                  |
-| Shapes with faces   | [Morph](docs/styles/morph.md), [Gradient](docs/styles/gradient.md), [Pip](docs/styles/pip.md), [Shapelings](docs/styles/shapelings.md), [Blocks](docs/styles/blocks.md), [Beam](docs/styles/beam.md), [Mood](docs/styles/mood.md), [Doodle](docs/styles/doodle.md), [Grain](docs/styles/grain.md), [Reel](docs/styles/reel.md), [Mugs](docs/styles/mugs.md) |
-| Letters & marks     | [Initials](docs/styles/initials.md), [Glass](docs/styles/glass.md), [Patches](docs/styles/patches.md)                                                                                                                                                                                                                                                       |
-| Patterns & line art | [Aura](docs/styles/aura.md), [Tiles](docs/styles/tiles.md), [Blueprint](docs/styles/blueprint.md), [Millefiori](docs/styles/millefiori.md), [Sleeves](docs/styles/sleeves.md)                                                                                                                                                                               |
-| Scenes              | [Cosmos](docs/styles/cosmos.md), [Contour](docs/styles/contour.md), [Massing](docs/styles/massing.md), [Postage](docs/styles/postage.md), [Patio](docs/styles/patio.md), [Impasto](docs/styles/impasto.md), [Rides](docs/styles/rides.md)                                                                                                                   |
+| Group               | Styles                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| People              | [Folk](docs/styles/folk.md), [Moji](docs/styles/moji.md), [Faces](docs/styles/faces.md), [Lids](docs/styles/lids.md), [Chibi](docs/styles/chibi.md), [Crew](docs/styles/crew.md), [Studio](docs/styles/studio.md), [Vapor](docs/styles/vapor.md), [Minis](docs/styles/minis.md)                                                                                                                    |
+| Crafted people      | [Pixel](docs/styles/pixel.md), [Monoline](docs/styles/monoline.md), [Inkwell](docs/styles/inkwell.md), [Halftone](docs/styles/halftone.md), [Offset](docs/styles/offset.md), [Sketch](docs/styles/sketch.md)                                                                                                                                                                                       |
+| Animals             | [Critters](docs/styles/critters.md), [Plush](docs/styles/plush.md), [Origami](docs/styles/origami.md), [Pals](docs/styles/pals.md), [Mascots](docs/styles/mascots.md), [Paws](docs/styles/paws.md), [Beaks](docs/styles/beaks.md), [Dinos](docs/styles/dinos.md), [Reef](docs/styles/reef.md), [Wings](docs/styles/wings.md), [Pockets](docs/styles/pockets.md), [Softies](docs/styles/softies.md) |
+| Creatures           | [Peekers](docs/styles/peekers.md), [Botanical](docs/styles/botanical.md), [Snacks](docs/styles/snacks.md), [Clay](docs/styles/clay.md), [Guild](docs/styles/guild.md), [Socks](docs/styles/socks.md)                                                                                                                                                                                               |
+| Robots              | [Automata](docs/styles/automata.md), [Rovers](docs/styles/rovers.md), [Isometric](docs/styles/isometric.md)                                                                                                                                                                                                                                                                                        |
+| Shapes with faces   | [Morph](docs/styles/morph.md), [Gradient](docs/styles/gradient.md), [Pip](docs/styles/pip.md), [Shapelings](docs/styles/shapelings.md), [Beam](docs/styles/beam.md), [Doodle](docs/styles/doodle.md), [Grain](docs/styles/grain.md), [Reel](docs/styles/reel.md), [Mugs](docs/styles/mugs.md), [Skies](docs/styles/skies.md)                                                                       |
+| Letters & marks     | [Initials](docs/styles/initials.md), [Glass](docs/styles/glass.md), [Patches](docs/styles/patches.md)                                                                                                                                                                                                                                                                                              |
+| Patterns & line art | [Aura](docs/styles/aura.md), [Tiles](docs/styles/tiles.md), [Blueprint](docs/styles/blueprint.md), [Millefiori](docs/styles/millefiori.md), [Sleeves](docs/styles/sleeves.md)                                                                                                                                                                                                                      |
+| Scenes              | [Cosmos](docs/styles/cosmos.md), [Contour](docs/styles/contour.md), [Massing](docs/styles/massing.md), [Postage](docs/styles/postage.md), [Patio](docs/styles/patio.md), [Impasto](docs/styles/impasto.md), [Rides](docs/styles/rides.md), [Orbits](docs/styles/orbits.md)                                                                                                                         |
 
-For AI agents and bots, use Automata (it takes a `state` such as `thinking`), Visor or Rovers. For teams and workspaces, use Initials or Glass.
+**Best at small sizes**, such as lists, comments and chat: [Pip](docs/styles/pip.md), [Initials](docs/styles/initials.md), [Morph](docs/styles/morph.md), [Faces](docs/styles/faces.md), [Studio](docs/styles/studio.md), [Moji](docs/styles/moji.md) and [Folk](docs/styles/folk.md). All seven still read at 24px.
+
+For AI agents and bots, use Automata (it takes a `state` such as `thinking`) or Rovers. For teams and workspaces, use Initials or Glass.
 
 ## Options
 
@@ -179,7 +183,7 @@ createAvatar(clay, { seed: 'ada@inlay.dev', shape: 'squircle', status: 'online',
 | `size`               | Pixels                                                                                                     | `64` (`40` in groups)                                                           |
 | `shape`              | `circle`, `squircle`, `square`, `none`                                                                     | Each style's own default, on its page                                           |
 | `palette`            | `vivid`, `pastel`, `electric`, `muted`, `warm`, `cool`, `mono`, `gray`, `bold`, `inverted`, `earth`, `duo` | `vivid`. Each style lists the presets it takes on its page; it ignores the rest |
-| `finish`             | `flat`, `soft`, `gloss`, `gummy`                                                                           | Styles that list it on their page, such as Morph, Clay and Snacks               |
+| `finish`             | `flat`, `soft`, `gloss`, `gummy`                                                                           | Styles that list it on their page, such as Gradient, Critters and Snacks        |
 | `expression`, `mood` | Each style's own list                                                                                      | Chosen by the seed                                                              |
 | `status`             | `online`, `away`, `busy`, `offline`                                                                        | No badge                                                                        |
 | `title`, `alt`       | Any string                                                                                                 | With either, screen readers hear it, with the status: `Ada (away)`              |
@@ -188,20 +192,22 @@ Any option you set fixes that part; the seed fills in the rest. A value a style 
 
 A seed keeps its hue in every style that reads `palette`, so switching styles never recolours your users.
 
-People styles keep skin and natural hair colours under every preset except `gray` and `duo`, which recolour the whole picture. Faces has nothing else to recolour, so its presets dye seeded hair. A style offers only the presets that suit it: most people styles skip `inverted`, `electric`, `mono` and `duo`, for example.
+People styles keep skin and natural hair colours under every preset except `gray` and `duo`, which recolour the whole picture. A style offers only the presets that suit it: most people styles skip `inverted`, `electric`, `mono` and `duo`, for example.
 
 ### Theming
 
+<img src="docs/assets/brand.png" alt="One avatar in three shapes, and the twelve colour presets" width="100%">
+
 Colours come out as CSS variables, so you can restyle avatars without rebuilding them.
 
-| Variable                               | Colours                                                      |
-| -------------------------------------- | ------------------------------------------------------------ |
-| `--avatar-c1`                          | The body                                                     |
-| `--avatar-c2`                          | The arms, feet and hood rim (Clay), the gummy centre (Plush) |
-| `--avatar-c3`                          | The hood opening (Clay)                                      |
-| `--avatar-fg`                          | The Initials letters                                         |
-| `--avatar-ring`                        | The ring between grouped avatars                             |
-| `--avatar-more-bg`, `--avatar-more-fg` | The `+N` chip in a group                                     |
+| Variable                               | Colours                                                                                                |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `--avatar-c1`                          | The body, in 19 styles whose body is one colour, such as Clay, Morph, Automata and Socks               |
+| `--avatar-c2`                          | The light gummy centre (Plush)                                                                         |
+| `--avatar-bg`                          | The background, in every style with a `tone` option except Cosmos, and in Critters, Plush and Gradient |
+| `--avatar-fg`                          | The Initials letters                                                                                   |
+| `--avatar-ring`                        | The ring between grouped avatars                                                                       |
+| `--avatar-more-bg`, `--avatar-more-fg` | The `+N` chip in a group                                                                               |
 
 ## Avatar groups
 
@@ -247,7 +253,7 @@ Pass `vars: { '--avatar-c1': '#7c3aed' }` to bake theme colours into the image. 
 
 <img src="docs/assets/ssr.png" alt="The server and the browser render the same bytes for the same seed" width="100%">
 
-- The same seed and options give byte-identical output in every 2.x release, on the server and in every browser. A checksum test in CI holds us to it; changing the output needs a new major version. 2.0 changed what existing seeds draw: see [Migrating to 2.0](docs/guides/migrating-to-2.md). Staying on 1.5 keeps the old avatars.
+- The same seed and options give byte-identical output in every 3.x release, on the server and in every browser. A checksum test in CI holds us to it; changing the output needs a new major version. 3.0 redrew 25 styles and retired four: see [Migrating to 3.0](docs/guides/migrating-to-3.md). Staying on 2.x keeps the old avatars.
 - Next, Nuxt, SvelteKit and Angular SSR render the same markup on both sides, and React components work in Server Components. The samples in `apps/ssr-*` check it in a real browser.
 - Faces rarely repeat in most styles, and we publish how rarely. [How many avatars?](https://opaline.inlaylab.dev/docs/how-many-avatars/) lists a measured figure for every style; `pnpm --filter @inlaylab/opaline uniqueness` measures them again.
 - The core has zero dependencies and one import per style. Initials clear WCAG AA (4.5:1) on every palette, and avatars with `alt` get `role="img"`.

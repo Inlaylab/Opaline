@@ -1,37 +1,42 @@
 # Faces
 
-A human face that fills the whole tile, with eyes, brows, a moustache, freckles and a fringe to choose from.
+Close-ups that turn to look left, right, up or down, with twenty hairstyles and eight moustaches.
 
 ```ts
 import { createAvatar } from '@inlaylab/opaline'
 import { faces } from '@inlaylab/opaline/faces'
 
-createAvatar(faces, { seed: 'ada@inlay.dev', eyes: 'wink', moustache: 'brush', hair: 'curls' })
+createAvatar(faces, { seed: 'ada@inlay.dev', view: 'left', moustache: 'walrus' })
 ```
 
 Every wrapper takes the same options: as props in React, Vue, Svelte and Angular (`look={faces}`), and as attributes on `<opaline-avatar look="faces">`.
 
 ## Options
 
-| Option      | Values                                                                                                                                                                                  | When unset                                           |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `eyes`      | `dot`, `oval`, `round`, `sleepy`, `wink`, `arc`, `star`, `heart`, `side`, `wide`, `half`, `closed`, `shine`, `lash`, `tired`, `swirl`, `button`                                         | Chosen by the seed                                   |
-| `brows`     | `arch`, `flat`, `high`, `raised`, `thick`, `none`                                                                                                                                       | Chosen by the seed                                   |
-| `mouth`     | `smile`, `soft`, `grin`, `laugh`, `bigd`, `o`, `smirk`, `tongue`, `flat`, `wavy`, `cat`, `bite`, `whistle`, `toothy`, `open`, `blep`, `pout`, `kiss`, `lopsided`, `gap`, `tiny`, `beam` | Chosen by the seed                                   |
-| `moustache` | `pencil`, `chevron`, `handlebar`, `brush`, `walrus`, `curly`, `thin`, `horseshoe`, `none`                                                                                               | Chosen by the seed, mostly `none`                    |
-| `extra`     | `freckles`, `blush`, `glasses`, `mole`, `dimples`, `bandaid`, `sweat`, `sparkle`, `heart`, `none`                                                                                       | Chosen by the seed, often `none`                     |
-| `hair`      | `fringe`, `side`, `spiky`, `wave`, `part`, `curls`, `bangs`, `buzz`, `peak`, `tuft`, `center`, `messy`, `swoop`, `flat`, `zigzag`, `none`                                               | Chosen by the seed                                   |
-| `skin`      | `porcelain`, `ivory`, `cream`, `sand`, `honey`, `almond`, `caramel`, `chestnut`, `cocoa`, `mocha`                                                                                       | Chosen by the seed                                   |
-| `haircolor` | `black`, `darkbrown`, `brown`, `auburn`, `blond`, `grey`, `white`, `copper`, `lightbrown`, `strawberry`, `platinum`, `blueblack`                                                        | Chosen by the seed                                   |
-| `palette`   | `vivid`, `pastel`, `muted`, `warm`, `cool`, `bold`, `earth`, `gray`                                                                                                                     | `vivid`: the style's own colours                     |
-| `shape`     | `circle`, `squircle`, `square`, `none`                                                                                                                                                  | `squircle`. `none` keeps the face and drops the clip |
+| Option      | Values                                                                                                                                                                               | When unset                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `view`      | `front`, `left`, `right`, `up`, `down`                                                                                                                                               | Chosen by the seed. Where the head turns                                                                  |
+| `head`      | `round`, `oval`, `square`, `heart`                                                                                                                                                   | Chosen by the seed                                                                                        |
+| `eyes`      | `open`, `round`, `wide`, `side`, `up`, `down`, `half`, `sleepy`, `happy`, `closed`, `wink`, `lash`, `squint`, `dot`, `heart`, `spark`, `tired`, `swirl`                              | Chosen by the seed                                                                                        |
+| `paint`     | `bare`, `colour`, `liner`                                                                                                                                                            | Chosen by the seed. Eyeshadow or liner                                                                    |
+| `variant`   | `plain`, `colour`                                                                                                                                                                    | Chosen by the seed, mostly `plain`                                                                        |
+| `brows`     | `arch`, `flat`, `high`, `raised`, `thick`, `soft`, `none`                                                                                                                            | Chosen by the seed                                                                                        |
+| `nose`      | `wedge`, `line`, `button`, `broad`, `long`, `hook`                                                                                                                                   | Chosen by the seed                                                                                        |
+| `mouth`     | `smile`, `soft`, `grin`, `laugh`, `beam`, `o`, `smirk`, `tongue`, `flat`, `wavy`, `cat`, `bite`, `whistle`, `open`, `blep`, `pout`, `kiss`, `lopsided`, `gap`, `tiny`, `lips`, `hum` | Chosen by the seed                                                                                        |
+| `moustache` | `none`, `pencil`, `chevron`, `handlebar`, `brush`, `walrus`, `curly`, `thin`, `horseshoe`                                                                                            | Chosen by the seed, mostly `none`                                                                         |
+| `hair`      | `fringe`, `side`, `spiky`, `wave`, `part`, `curls`, `bangs`, `buzz`, `peak`, `tuft`, `center`, `messy`, `swoop`, `zigzag`, `none`, `bob`, `long`, `afro`, `braids`, `bun`            | Chosen by the seed                                                                                        |
+| `extra`     | `none`, `freckles`, `blush`, `glasses`, `mole`, `dimples`, `bandaid`, `sparkle`, `heart`, `earring`, `shades`                                                                        | Chosen by the seed, mostly `none`                                                                         |
+| `skin`      | `porcelain`, `ivory`, `cream`, `sand`, `honey`, `almond`, `caramel`, `chestnut`, `cocoa`, `mocha`                                                                                    | Chosen by the seed                                                                                        |
+| `haircolor` | `black`, `darkbrown`, `brown`, `auburn`, `blond`, `grey`, `white`, `copper`, `lightbrown`, `strawberry`, `platinum`, `blueblack`, `own`, `mate`                                      | Chosen by the seed: mostly a natural colour. `own` and `mate` dye it in the avatar's hue or its companion |
+| `color`     | `coral`, `orange`, `gold`, `green`, `teal`, `sky`, `blue`, `periwinkle`, `purple`, `pink`                                                                                            | Chosen by the seed: the avatar's main hue                                                                 |
+| `tone`      | `pale`, `mid`, `deep`                                                                                                                                                                | Chosen by the seed: a pale, mid or deep background                                                        |
+| `palette`   | `vivid`, `pastel`, `muted`, `warm`, `cool`, `bold`, `earth`, `gray`                                                                                                                  | `vivid`: the style's own colours                                                                          |
+| `shape`     | `circle`, `squircle`, `square`, `none`                                                                                                                                               | `circle`. `none` removes the tile                                                                         |
 
-`palette` recolours the finished drawing. Skin keeps its colour, except in `gray`, which recolours everything. The other presets dye seeded hair in the seed's hue; a set `haircolor` stays natural. Presets: `vivid`, `pastel`, `muted`, `warm`, `cool`, `bold`, `earth`, `gray`.
-
-Unset, skin tone depends only on the seed. A moustache and the brows are a shade of the hair, kept clear of the skin. Seeded hair is never grey or white.
+`palette` recolours the finished drawing. Skin and natural hair keep their colours, except in `gray`, which recolours everything. Presets: `vivid`, `pastel`, `muted`, `warm`, `cool`, `bold`, `earth`, `gray`.
 
 Any option you set fixes that part; the seed fills in the rest. A value the style does not know falls back to the seeded one.
 
-Every style also takes `seed`, `size`, `status`, `title` and `alt`: see [Customize](../../README.md#customize).
+Every style also takes `seed`, `size`, `status`, `title` and `alt`: see [Options](../../README.md#options).
 
 See every value drawn on the [Faces page](https://opaline.inlaylab.dev/styles/faces/), or try it in the [playground](https://opaline.inlaylab.dev/playground/?style=faces).

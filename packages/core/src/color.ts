@@ -21,10 +21,14 @@ function oklchToLinear({ l: L, c, h }: Oklch): Rgb {
 
 const inGamut = (rgb: Rgb) => rgb.every((v) => v >= -1e-4 && v <= 1 + 1e-4)
 
-export function hexToOklch(hex: string): Oklch {
+const fromHex = (hex: string) => {
   let h = hex.replace('#', '')
   if (h.length === 3) h = h.replace(/./g, '$&$&')
-  const [r, g, b] = [0, 2, 4].map((i) => toLinear(parseInt(h.slice(i, i + 2), 16) / 255)) as Rgb
+  return [0, 2, 4].map((i) => toLinear(parseInt(h.slice(i, i + 2), 16) / 255)) as Rgb
+}
+
+export function hexToOklch(hex: string): Oklch {
+  const [r, g, b] = fromHex(hex)
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
@@ -38,21 +42,20 @@ export function hexToOklch(hex: string): Oklch {
 }
 
 /** Out-of-gamut colors keep lightness and hue; chroma drops until they fit sRGB. */
-export function oklchToHex(color: Oklch): string {
-  let rgb = oklchToLinear(color)
-  if (!inGamut(rgb)) {
-    let lo = 0
-    let hi = color.c
+export function oklchToHex({ l, c, h }: Oklch): string {
+  const at = (c: number) => oklchToLinear({ l, c, h })
+  if (!inGamut(at(c))) {
+    let hi = c
+    c = 0
     for (let i = 0; i < 16; i++) {
-      const mid = (lo + hi) / 2
-      if (inGamut(oklchToLinear({ ...color, c: mid }))) lo = mid
+      const mid = (c + hi) / 2
+      if (inGamut(at(mid))) c = mid
       else hi = mid
     }
-    rgb = oklchToLinear({ ...color, c: lo })
   }
   return (
     '#' +
-    rgb
+    at(c)
       .map((v) =>
         Math.round(Math.min(1, Math.max(0, fromLinear(v))) * 255)
           .toString(16)
@@ -73,9 +76,7 @@ export function adjust(hex: string, d: { l?: number; c?: number; h?: number }): 
 
 /** WCAG 2 relative luminance of a hex color. */
 export function luminance(hex: string): number {
-  let h = hex.replace('#', '')
-  if (h.length === 3) h = h.replace(/./g, '$&$&')
-  const [r, g, b] = [0, 2, 4].map((i) => toLinear(parseInt(h.slice(i, i + 2), 16) / 255)) as Rgb
+  const [r, g, b] = fromHex(hex)
   return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 

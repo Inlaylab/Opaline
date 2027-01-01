@@ -1,17 +1,17 @@
 # Roadmap
 
-The next release is 2.0.0, with 42 new styles (61 in all) and twelve colour presets. Shipped work is in the [CHANGELOG](CHANGELOG.md). Updated 2026-12-26.
+The next release is 3.0.0: 25 styles redrawn, five new and four retired, for 62 in all. Shipped work is in the [CHANGELOG](CHANGELOG.md). Updated 2027-01-01.
 
-Within 2.x, a seed you already use keeps drawing the same avatar, checked by `frozen-2.json`. Anything that changes an existing seed waits for 3.0.
+Within 3.x, a seed you already use keeps drawing the same avatar, checked by `frozen-3.json`. Anything that changes an existing seed waits for 4.0.
 
-## 2.x
+## 3.x
 
 - New styles and option values, each one opt-in: a seed draws it only when you ask for it, so existing avatars never change.
 - Playwright visual regression tests for every style. Exact-byte golden files already run in Chromium, Firefox and WebKit, but they cannot show how a change looks.
 
-## Moved to 3.0
+## Moved to 4.0
 
-- Smaller bundles. The shared faces, the gummy finish, Gradient forms, the status badge and, since 2.0, the preset pass ship with every style: the core is 3.0 KB gzipped and core + Morph is 9.0 KB. Splitting them so a style pays only for what it draws would change what calls such as `finish: 'gummy'` load. This was planned for 2.0 and did not make it.
+- A smaller core. The preset pass, the colour maths and the status badge ship with every style: the core is 3.0 KB gzipped. Splitting them so an app pays only for what it draws would change what existing calls load.
 
 ## Not planned
 

@@ -45,14 +45,13 @@ export type Avatar = {
 const stableStringify = (v: unknown): string =>
   v && typeof v === 'object'
     ? Array.isArray(v)
-      ? `[${v.map(stableStringify).join(',')}]`
+      ? `[${v.map(stableStringify)}]`
       : // Unset props from wrappers arrive as undefined; they must not change the IDs.
-        `{${Object.keys(v)
-          .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
-          .sort()
-          .map((k) => `${JSON.stringify(k)}:${stableStringify((v as Record<string, unknown>)[k])}`)
-          .join(',')}}`
-    : String(JSON.stringify(v))
+        `{${Object.entries(v)
+          .filter((e) => e[1] !== undefined)
+          .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+          .map(([k, w]) => JSON.stringify(k) + ':' + stableStringify(w))}}`
+    : '' + JSON.stringify(v)
 
 export function createAvatar<O extends object>(style: Style<O>, options: BaseOptions & O): Avatar {
   const { seed: rawSeed, size = 64, title: rawTitle, instance, status, ...rest } = options
@@ -61,17 +60,16 @@ export function createAvatar<O extends object>(style: Style<O>, options: BaseOpt
   if (!(Number.isFinite(size) && size > 0))
     throw new RangeError('size must be a positive finite number')
   const seed = normalizeSeed(rawSeed)
+  const asked = rest as Record<string, unknown>
   const defaults = (style.defaults ?? {}) as Record<string, unknown>
-  for (const k in defaults)
-    if ((rest as Record<string, unknown>)[k] === defaults[k])
-      delete (rest as Record<string, unknown>)[k]
+  for (const k in defaults) if (asked[k] === defaults[k]) delete asked[k]
   // Options are part of the ID scope, so the same seed with other options never shares defs.
   const id = createIds(
     hash(seed + '\u0000' + style.name + '\u0000' + stableStringify(rest)),
     instance,
   )
   let { defs = '', body, picks, keep } = style.render({ rng: createRng(seed), id, seed }, options)
-  const preset = (rest as { palette?: unknown }).palette as PaletteName
+  const preset = asked.palette as PaletteName
   if (
     preset !== 'vivid' &&
     style.options?.palette?.includes(preset) &&
@@ -85,7 +83,6 @@ export function createAvatar<O extends object>(style: Style<O>, options: BaseOpt
     ).split('\u0000') as [string, string]
     picks = { ...picks, palette: preset }
   }
-  const label = title ? escapeXml(title) : undefined
   const svg = el(
     'svg',
     {
@@ -93,11 +90,11 @@ export function createAvatar<O extends object>(style: Style<O>, options: BaseOpt
       viewBox: '0 0 100 100',
       width: size,
       height: size,
-      role: label === undefined ? undefined : 'img',
+      role: title ? 'img' : undefined,
       'aria-label': title || undefined,
-      'aria-hidden': label === undefined ? 'true' : undefined,
+      'aria-hidden': title ? undefined : 'true',
     },
-    (label === undefined ? '' : `<title>${label}</title>`) +
+    (title ? `<title>${escapeXml(title)}</title>` : '') +
       (defs ? `<defs>${defs}</defs>` : '') +
       body +
       (size >= 20 ? badge(status) : ''),

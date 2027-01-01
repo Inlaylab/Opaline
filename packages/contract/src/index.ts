@@ -123,7 +123,6 @@ export function runContract(adapter: Adapter): void {
     'contour',
     'faces',
     'automata',
-    'beasties',
     'glass',
   ] as const)
     test(`${adapter.name}: instance ids differ for the same ${look} avatar`, async () => {
@@ -139,10 +138,10 @@ export function runContract(adapter: Adapter): void {
     const props: Props = {
       seed: 'b',
       look: 'clay',
-      body: 'hood',
+      body: 'twist',
       ears: 'bunny',
-      finish: 'gloss',
-      expression: 'wink',
+      eyes: 'wink',
+      pattern: 'swirl',
     }
     const root = await adapter.render(props)
     expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
@@ -152,8 +151,8 @@ export function runContract(adapter: Adapter): void {
     for (const props of [
       { seed: 'b', look: 'plush', accessory: 'beret', expression: 'wink' },
       { seed: 'b', look: 'plush', accessory: 'glasses', palette: 'pastel', shape: 'squircle' },
-      { seed: 'b', look: 'pip', form: 'heart', finish: 'gloss' },
-      { seed: 'c', look: 'pip', form: 'drop', face: false, backdrop: 'tint' },
+      { seed: 'b', look: 'pip', form: 'heart', scheme: 'ink' },
+      { seed: 'c', look: 'pip', form: 'drop', eyes: 'wink', pattern: 'dip' },
     ] as Props[]) {
       const root = await adapter.render(props)
       expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
@@ -190,7 +189,7 @@ export function runContract(adapter: Adapter): void {
       { seed: 'b', look: 'isometric', body: 'house', topper: 'bow', pattern: 'dots', prop: 'gem' },
       { seed: 'b', look: 'contour', terrain: 'lakes', shape: 'circle' },
       // A Clay body means nothing to Isometric, which keeps its own.
-      { seed: 'b', look: 'isometric', body: 'hood' },
+      { seed: 'b', look: 'isometric', body: 'twist' },
     ] as Props[]) {
       const root = await adapter.render(props)
       expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
@@ -207,62 +206,69 @@ export function runContract(adapter: Adapter): void {
         moustache: 'brush',
         hair: 'curls',
       },
-      { seed: 'b', look: 'faces', extra: 'glasses', mouth: 'toothy', shape: 'circle' },
+      { seed: 'b', look: 'faces', extra: 'glasses', mouth: 'grin', shape: 'circle' },
       {
         seed: 'b',
         look: 'automata',
-        head: 'tv',
+        head: 'bell',
         antenna: 'dish',
         ears: 'headset',
         state: 'working',
       },
-      { seed: 'b', look: 'automata', tone: 'pro', material: 'metal', body: 'arms' },
-      { seed: 'b', look: 'beasties', eyes: 'specs', mouth: 'laugh', pattern: 'spots' },
-      { seed: 'b', look: 'glass', text: 'Northwind Labs', form: 'stained' },
+      { seed: 'b', look: 'automata', tone: 'deep', scheme: 'light', eyes: 'hearts' },
+      { seed: 'b', look: 'glass', text: 'Northwind Labs', form: 'stained', card: 'gem' },
     ] as Props[]) {
       const root = await adapter.render(props)
       expect(stripInstance(svgOf(root).outerHTML)).toBe(expectedSvg(props))
     }
   })
 
-  test(`${adapter.name}: 2.0 styles and options reach the core`, async () => {
+  test(`${adapter.name}: 3.0 styles and options reach the core`, async () => {
     for (const props of [
-      { seed: 'b', look: 'studio', eyes: 'wink', beard: 'short', jewel: 'none' },
-      { seed: 'b', look: 'offset', haircolor: 'natural' },
-      { seed: 'b', look: 'crew', skin: 'cocoa', haircolor: 'auburn' },
+      { seed: 'b', look: 'studio', hair: 'buns', glasses: 'round', skin: 'honey' },
+      { seed: 'b', look: 'offset', haircolor: 'mate', print: 'waves' },
+      { seed: 'b', look: 'crew', skin: 'cocoa', haircolor: 'auburn', beard: 'full' },
+      { seed: 'b', look: 'sketch', extra: 'pencil', backdrop: 'tape' },
+      { seed: 'b', look: 'halftone', backdrop: 'burst', eyes: 'star' },
+      { seed: 'b', look: 'vapor', glasses: 'shutter', pattern: 'palms' },
       { seed: 'b', look: 'doodle', nose: 'button', extra: 'freckles' },
       { seed: 'b', look: 'pixel', hair: 'crest', variant: '8bit' },
+      { seed: 'b', look: 'pixel', skin: 'sand', haircolor: 'copper' },
       { seed: 'b', look: 'folk', beard: 'goatee', hair: 'crest', outfit: 'muffler' },
       { seed: 'b', look: 'gradient', form: 'bean', shape: 'squircle' },
       { seed: 'b', look: 'initials', backdrop: 'band', text: 'Op' },
-      { seed: 'b', look: 'cosmos', object: 'rocket', tone: 2 },
+      { seed: 'b', look: 'cosmos', object: 'rocket', tone: 2, backdrop: 'night' },
       { seed: 'b', look: 'tiles', shape: 'circle' },
-      { seed: 'b', look: 'massing', form: 'dome', site: 'water', backdrop: 'dusk' },
+      { seed: 'b', look: 'massing', view: 'drone', material: 'brass', setting: 'night' },
+      { seed: 'b', look: 'blueprint', view: 'quarter', finish: 'exploded' },
       { seed: 'b', look: 'guild', hero: 'owl', rank: 'gold', shape: 'squircle' },
       { seed: 'b', look: 'patches', motif: 'letters', text: 'Ada Lovelace', form: 'shield' },
-      { seed: 'b', look: 'postage', subject: 'whale', mark: 'ring', value: '25', shape: 'circle' },
+      { seed: 'b', look: 'postage', mark: 'ring', card: 'oval', shape: 'square' },
       { seed: 'b', look: 'millefiori', scheme: 'rose', scale: 'fine' },
-      { seed: 'b', look: 'paws', species: 'dog', coat: 'merle', fur: 'long', wear: 'bandana' },
-      { seed: 'b', look: 'beaks', species: 'cockatiel', crest: 'up', setting: 'leaves' },
-      { seed: 'b', look: 'socks', knit: 'argyle', eyes: 'googly', wear: 'bowtie' },
-      { seed: 'b', look: 'mugs', face: 'wink', drink: 'cocoa', glaze: 'dots' },
-      { seed: 'b', look: 'sleeves', art: 'sunset', vinyl: 'marble', view: 'disc' },
+      { seed: 'b', look: 'paws', species: 'owl', coat: 'slate', mark: 'spots' },
+      { seed: 'b', look: 'beaks', species: 'pelican', crest: 'fan', plumage: 'hue' },
+      { seed: 'b', look: 'socks', eyes: 'buttons', knit: 'argyle', motion: 'idle' },
+      { seed: 'b', look: 'mugs', form: 'teacup', drink: 'matcha', tone: 'pale' },
+      { seed: 'b', look: 'automata', motion: 'idle', state: 'thinking', antenna: 'sprout' },
+      { seed: 'b', look: 'morph', body: 'ghost', color: 'teal' },
+      { seed: 'b', look: 'rovers', move: 'jet', limbs: 'wave' },
+      { seed: 'b', look: 'sleeves', art: 'moon', vinyl: 'split', view: 'tucked' },
+      { seed: 'b', look: 'beam', extra: 'plug', backdrop: 'sparks' },
+      { seed: 'b', look: 'grain', scheme: 'walnut', texture: 'rings' },
+      { seed: 'b', look: 'pockets', animal: 'sloth', material: 'denim', limbs: 'wave' },
+      { seed: 'b', look: 'softies', animal: 'koala', pattern: 'halves' },
+      { seed: 'b', look: 'minis', setting: 'books', outfit: 'raincoat' },
+      { seed: 'b', look: 'skies', terrain: 'pines', scheme: 'aurora' },
+      { seed: 'b', look: 'orbits', object: 'comet', prop: 'probe' },
       { seed: 'b', look: 'patio', view: 'stairs', plant: 'cactus' },
-      { seed: 'b', look: 'impasto', subject: 'seascape' },
-      { seed: 'b', look: 'crew', haircolor: 'teal', outfit: 'hoodie' },
+      { seed: 'b', look: 'impasto', texture: 'swirl', scheme: 'dusk' },
       { seed: 'b', look: 'botanical', pot: 'stripes', backdrop: 'sky' },
-      { seed: 'b', look: 'offset', print: 'waves' },
       { seed: 'b', look: 'pals', outfit: 'raincoat', setting: 'pond', prop: 'acorn' },
       { seed: 'b', look: 'origami', pattern: 'checks' },
       { seed: 'b', look: 'mascots', outfit: 'hoops' },
       { seed: 'b', look: 'peekers', view: 'ledge' },
-      { seed: 'b', look: 'visor', body: 'puffy', tone: 'clear' },
-      { seed: 'b', look: 'beasties', nose: 'snout' },
-      { seed: 'b', look: 'cosmos', backdrop: 'night' },
       { seed: 'b', look: 'faces', skin: 'cocoa', haircolor: 'auburn' },
-      { seed: 'b', look: 'pixel', skin: 'sand', haircolor: 'copper' },
       { seed: 'b', look: 'lids', color: 'mint' },
-      { seed: 'b', look: 'automata', motion: 'idle', state: 'thinking' },
       { seed: 'c', look: 'dinos', kind: 'sail', markings: 'spots' },
       { seed: 'd', look: 'reef', creature: 'turtle' },
       { seed: 'e', look: 'wings', wing: 'hooked', pattern: 'eyes' },

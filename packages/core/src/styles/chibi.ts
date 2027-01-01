@@ -143,6 +143,12 @@ const bumps = (cx: number, cy: number, r: number, a0: number, a1: number, n: num
     const y = cy + r * Math.sin(a)
     return `M${f1(x - br)} ${f1(y)}a${br} ${br} 0 1 0 ${2 * br} 0a${br} ${br} 0 1 0 ${-2 * br} 0Z`
   }).join('')
+/** One open twist in the middle of each bump. */
+const twirls = (cx: number, cy: number, r: number, a0: number, a1: number, n: number, t: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = ((a0 + ((a1 - a0) * i) / (n - 1)) * Math.PI) / 180
+    return `M${f1(cx + r * Math.cos(a) - t)} ${f1(cy + r * Math.sin(a))}a${t} ${t} 0 0 1 ${2 * t} 0`
+  }).join('')
 FRONT.curly =
   bumps(50, 40, 23, 180, 360, 11, 6.4) +
   'M26 46C26 32 37 25 50 25C63 25 74 32 74 46C70 38 62 34 50 34C38 34 30 38 26 46Z'
@@ -195,6 +201,8 @@ export const chibi: Style<ChibiOptions> = {
     const brow = deep ? lch(sk.l + 0.2, 0.06, sk.h) : lch(Math.min(hl, sk.l - 0.2), hc + 0.01, hh)
     const O = (d: string, f: string, w = 1.1) =>
       p(d, f, `stroke="${ink}" stroke-width="${w}" stroke-linejoin="round"`)
+    // Curls overlap, so their outline is drawn first and the fill covers what falls inside it.
+    const C = (d: string, f: string) => O(d, f, 2.2) + p(d, f)
     let s = ''
     // Back hair.
     const braid = (x: number) =>
@@ -225,7 +233,9 @@ export const chibi: Style<ChibiOptions> = {
         `<ellipse cx="19" cy="52" rx="7.4" ry="13" fill="${HB}" stroke="${ink}" stroke-width="1.1" transform="rotate(18 19 52)"/><ellipse cx="81" cy="52" rx="7.4" ry="13" fill="${HB}" stroke="${ink}" stroke-width="1.1" transform="rotate(-18 81 52)"/>`,
       braids: () => braid(27) + braid(73),
       ponytail: () => O('M64 24C80 22 88 38 86 56C85 64 82 70 77 74C78 60 77 46 68 34Z', HS),
-      curls: () => O(bumps(50, 52, 28, 140, 400, 15, 8.6), HS),
+      curls: () =>
+        C(bumps(50, 52, 28, 140, 400, 15, 8.6), HS) +
+        ln(twirls(50, 52, 28, 140, 400, 15, 3.4), HB, 1.3),
     }
     s += BACK[hair]?.() ?? ''
     // Body.
@@ -263,7 +273,10 @@ export const chibi: Style<ChibiOptions> = {
         0.9,
       ) + O(HEAD, sk.b, 1.1)
     // Front hair.
-    s += O(FRONT[hair] ?? CAP, HB)
+    s +=
+      hair === 'curly'
+        ? C(FRONT.curly!, HB) + ln(twirls(50, 40, 23, 180, 360, 11, 2.6), HH, 1.2)
+        : O(FRONT[hair] ?? CAP, HB)
     if (hair === 'beanie') {
       const h3 = (hue2 + 90) % 360
       s +=

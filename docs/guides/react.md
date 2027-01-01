@@ -1,6 +1,6 @@
 # Opaline for React: seeded avatars from end to end
 
-<img src="../assets/cover.png" alt="One name, 61 ways to draw it: seven avatars drawn from the same name" width="100%">
+<img src="../assets/cover.png" alt="One name, 62 ways to draw it: nine avatars drawn from the same name" width="100%">
 
 Most users never upload a photo. This guide shows how to give each of them their own avatar in a React app, with no hydration warnings and no extra state.
 
@@ -46,7 +46,7 @@ Props:
 | Prop        | What it does                                                                                                       |
 | ----------- | ------------------------------------------------------------------------------------------------------------------ |
 | `seed`      | The string that decides the avatar. Use a stable ID or email.                                                      |
-| `look`      | The style object, imported from `@inlaylab/opaline/<style>`: any of the 61 in the [style list](#4-choose-a-style). |
+| `look`      | The style object, imported from `@inlaylab/opaline/<style>`: any of the 62 in the [style list](#4-choose-a-style). |
 | `size`      | Width and height in pixels.                                                                                        |
 | `src`       | A photo URL. See [photo fallback](#6-photo-fallback).                                                              |
 | `alt`       | The accessible name. With `alt` the avatar is `role="img"`. Without it, the avatar is hidden from assistive tech.  |
@@ -56,51 +56,53 @@ Use the user ID rather than an email if people can change their email. Changing 
 
 ## 4. Choose a style
 
-<img src="../assets/styles.png" alt="All 61 styles in nine families, each with its name" width="100%">
+<img src="../assets/styles.png" alt="All 62 styles, each with its name" width="100%">
 
 ```tsx
-import { aura } from '@inlaylab/opaline/aura'
+import { studio } from '@inlaylab/opaline/studio'
 import { morph } from '@inlaylab/opaline/morph'
 import { gradient } from '@inlaylab/opaline/gradient'
 import { clay } from '@inlaylab/opaline/clay'
 import { initials } from '@inlaylab/opaline/initials'
 
-<Avatar seed={id} look={aura} />
+<Avatar seed={id} look={studio} />
 <Avatar seed={id} look={initials} />
 ```
 
-| Group               | Styles                                                                                                                                                                                                                                                                                                                                |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| People              | [Folk](../styles/folk.md), [Moji](../styles/moji.md), [Faces](../styles/faces.md), [Lids](../styles/lids.md), [Chibi](../styles/chibi.md), [Crew](../styles/crew.md), [Studio](../styles/studio.md), [Vapor](../styles/vapor.md)                                                                                                      |
-| Crafted people      | [Pixel](../styles/pixel.md), [Monoline](../styles/monoline.md), [Inkwell](../styles/inkwell.md), [Halftone](../styles/halftone.md), [Offset](../styles/offset.md), [Sketch](../styles/sketch.md)                                                                                                                                      |
-| Animals             | [Critters](../styles/critters.md), [Plush](../styles/plush.md), [Origami](../styles/origami.md), [Pals](../styles/pals.md), [Mascots](../styles/mascots.md), [Paws](../styles/paws.md), [Beaks](../styles/beaks.md), [Dinos](../styles/dinos.md), [Reef](../styles/reef.md), [Wings](../styles/wings.md)                              |
-| Creatures           | [Beasties](../styles/beasties.md), [Peekers](../styles/peekers.md), [Botanical](../styles/botanical.md), [Snacks](../styles/snacks.md), [Clay](../styles/clay.md), [Guild](../styles/guild.md), [Socks](../styles/socks.md)                                                                                                           |
-| Robots              | [Automata](../styles/automata.md), [Visor](../styles/visor.md), [Rovers](../styles/rovers.md), [Isometric](../styles/isometric.md)                                                                                                                                                                                                    |
-| Shapes with faces   | [Morph](../styles/morph.md), [Gradient](../styles/gradient.md), [Pip](../styles/pip.md), [Shapelings](../styles/shapelings.md), [Blocks](../styles/blocks.md), [Beam](../styles/beam.md), [Mood](../styles/mood.md), [Doodle](../styles/doodle.md), [Grain](../styles/grain.md), [Reel](../styles/reel.md), [Mugs](../styles/mugs.md) |
-| Letters & marks     | [Initials](../styles/initials.md), [Glass](../styles/glass.md), [Patches](../styles/patches.md)                                                                                                                                                                                                                                       |
-| Patterns & line art | [Aura](../styles/aura.md), [Tiles](../styles/tiles.md), [Blueprint](../styles/blueprint.md), [Millefiori](../styles/millefiori.md), [Sleeves](../styles/sleeves.md)                                                                                                                                                                   |
-| Scenes              | [Cosmos](../styles/cosmos.md), [Contour](../styles/contour.md), [Massing](../styles/massing.md), [Postage](../styles/postage.md), [Patio](../styles/patio.md), [Impasto](../styles/impasto.md), [Rides](../styles/rides.md)                                                                                                           |
+| Group               | Styles                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| People              | [Folk](../styles/folk.md), [Moji](../styles/moji.md), [Faces](../styles/faces.md), [Lids](../styles/lids.md), [Chibi](../styles/chibi.md), [Crew](../styles/crew.md), [Studio](../styles/studio.md), [Vapor](../styles/vapor.md), [Minis](../styles/minis.md)                                                                                                              |
+| Crafted people      | [Pixel](../styles/pixel.md), [Monoline](../styles/monoline.md), [Inkwell](../styles/inkwell.md), [Halftone](../styles/halftone.md), [Offset](../styles/offset.md), [Sketch](../styles/sketch.md)                                                                                                                                                                           |
+| Animals             | [Critters](../styles/critters.md), [Plush](../styles/plush.md), [Origami](../styles/origami.md), [Pals](../styles/pals.md), [Mascots](../styles/mascots.md), [Paws](../styles/paws.md), [Beaks](../styles/beaks.md), [Dinos](../styles/dinos.md), [Reef](../styles/reef.md), [Wings](../styles/wings.md), [Pockets](../styles/pockets.md), [Softies](../styles/softies.md) |
+| Creatures           | [Peekers](../styles/peekers.md), [Botanical](../styles/botanical.md), [Snacks](../styles/snacks.md), [Clay](../styles/clay.md), [Guild](../styles/guild.md), [Socks](../styles/socks.md)                                                                                                                                                                                   |
+| Robots              | [Automata](../styles/automata.md), [Rovers](../styles/rovers.md), [Isometric](../styles/isometric.md)                                                                                                                                                                                                                                                                      |
+| Shapes with faces   | [Morph](../styles/morph.md), [Gradient](../styles/gradient.md), [Pip](../styles/pip.md), [Shapelings](../styles/shapelings.md), [Beam](../styles/beam.md), [Doodle](../styles/doodle.md), [Grain](../styles/grain.md), [Reel](../styles/reel.md), [Mugs](../styles/mugs.md), [Skies](../styles/skies.md)                                                                   |
+| Letters & marks     | [Initials](../styles/initials.md), [Glass](../styles/glass.md), [Patches](../styles/patches.md)                                                                                                                                                                                                                                                                            |
+| Patterns & line art | [Aura](../styles/aura.md), [Tiles](../styles/tiles.md), [Blueprint](../styles/blueprint.md), [Millefiori](../styles/millefiori.md), [Sleeves](../styles/sleeves.md)                                                                                                                                                                                                        |
+| Scenes              | [Cosmos](../styles/cosmos.md), [Contour](../styles/contour.md), [Massing](../styles/massing.md), [Postage](../styles/postage.md), [Patio](../styles/patio.md), [Impasto](../styles/impasto.md), [Rides](../styles/rides.md), [Orbits](../styles/orbits.md)                                                                                                                 |
+
+**Best at small sizes**, such as lists, comments and chat: [Pip](../styles/pip.md), [Initials](../styles/initials.md), [Morph](../styles/morph.md), [Faces](../styles/faces.md), [Studio](../styles/studio.md), [Moji](../styles/moji.md) and [Folk](../styles/folk.md). All seven still read at 24px.
 
 ## 5. Customize Clay and Initials
 
-### Clay finishes, bodies and ears
+### Clay bodies, ears and eyes
 
-<img src="../assets/finishes.png" alt="Clay avatars in flat, soft, gloss and gummy finishes" width="100%">
+<img src="../assets/clay.png" alt="Four Clay puppets, each with a different body, ears and eyes" width="100%">
 
 ```tsx
-<Avatar seed={id} look={clay} body="hood" ears="bunny" finish="gloss" />
+<Avatar seed={id} look={clay} body="twist" ears="bunny" eyes="sleepy" />
 ```
 
-- `body`: `jelly`, `hood` or `mochi`
-- `ears`: `cat`, `bear`, `bunny`, `fox`, `mouse` or `horn`. Seeds put ears on the hood only; set `ears` and any body wears them
-- `finish`: `flat`, `soft`, `gloss` or `gummy`
-- `expression`: 32 faces, such as `beam`, `wink` or `sleepy`. Clay always has a face
+- `body`: `lump`, `pear`, `tall`, `wide`, `twist`, `boulder`, `cone` or `stack`
+- `ears`: 11 kinds, such as `bunny`, `horns` or `curl`, or `none`
+- `eyes`: 9 pairs that never quite match, such as `uneven`, `sleepy` or `wink`
+- `color` and `tone`: the clay, and how deep the background is
 
 Any option you set fixes that part. The seed fills in everything else.
 
 ### Initials and shapes
 
-<img src="../assets/new-in-1-1.png" alt="Initials, avatar groups, and PNG and JPEG export" width="100%">
+<img src="../assets/new-in-1-1.png" alt="What is built in: photo fallback, groups, status badges, initials, bot states, and PNG and JPEG export" width="100%">
 
 ```tsx
 <Avatar seed="ada.lovelace@inlay.dev" look={initials} shape="squircle" /> {/* AL */}
@@ -123,14 +125,14 @@ import { folk } from '@inlaylab/opaline/folk'
 <Avatar seed={id} look={critters} animal="fox" coat="palette" />
 <Avatar seed={id} look={cosmos} object="ufo" shape="circle" />
 <Avatar seed={id} look={folk} expression="smug" scheme="sunrise" shape="circle" />
-<Avatar seed={id} look={clay} finish="gummy" status="online" alt="Ada" /> {/* reads "Ada (online)" */}
+<Avatar seed={id} look={critters} finish="gummy" status="online" alt="Ada" /> {/* reads "Ada (online)" */}
 ```
 
 - **Moji**: `hair`, `beard`, `skin`, `haircolor`, `outfit` and `expression`. Most people styles take a similar set. Folk has no `skin`; its `scheme` picks one of 11 colour looks.
-- **Automata**: `head`, `antenna`, `ears`, `body`, `tone` (`friendly` or `pro`) and `material`. `state` (`idle`, `thinking`, `working`, `done`, `alert` or `offline`) changes only the colour of the face and lamp, so an AI agent keeps its look while it works. `motion: 'idle'` adds a gentle loop, here and in Visor and Socks.
+- **Automata**: `head`, `eyes`, `mouth`, `antenna`, `ears` and `scheme`. `state` (`idle`, `thinking`, `working`, `done`, `alert` or `offline`) changes only the colour of the face and lamp, so an AI agent keeps its look while it works. `motion: 'idle'` adds a gentle loop, here and in Socks.
 - **Critters**: `animal` (28) and `coat` (`natural` or `palette`).
 - **Cosmos**: `object` (24) and `tone`. A `shape` or `backdrop: 'night'` adds a night sky.
-- **Glass**: `text`, a team or company name, shown as its first and last initials. `form` picks the glass texture.
+- **Glass**: `text`, a team or company name, shown as its first and last initials. `form` sets how the panes are cut, and `card` and `variant` the plate behind the letters.
 - **Plush**: `material` (`gummy`, `flat` or `soft`). Plush ignores `finish`.
 
 Every style also takes `status` (`online`, `away`, `busy` or `offline`). With `alt`, it is read out, e.g. `Ada (online)`. The badge is not drawn below 20px.
@@ -171,13 +173,14 @@ Colors are CSS variables, so a parent element can restyle every avatar below it.
 ```css
 .team {
   --avatar-c1: #7c3aed; /* the body */
+  --avatar-bg: #ece9ff; /* the background */
   --avatar-ring: #0b0b14; /* ring between grouped avatars: your background */
   --avatar-more-bg: #1f1f2e; /* the +N chip */
   --avatar-more-fg: #e5e5f0;
 }
 ```
 
-For Initials, `--avatar-fg` sets the letter color. For Clay, `--avatar-c2` is the second clay (arms, feet and hood rim) and `--avatar-c3` is the hood opening. Ears take the body colour.
+`--avatar-c1` colours the body in 19 styles whose body is one colour, such as Clay, Morph, Automata and Socks. `--avatar-bg` colours the background in every style with a `tone` option except Cosmos, and in Critters, Plush and Gradient. For Initials, `--avatar-fg` sets the letter colour; for Plush, `--avatar-c2` is the light gummy centre.
 
 ## 9. Server Components and Next.js
 
@@ -200,7 +203,7 @@ export default function Page() {
 }
 ```
 
-The repo's `apps/ssr-next` sample does exactly this and checks in a browser that hydration changes nothing. The same seed gives the same bytes on the server, in every browser and in every 2.x release.
+The repo's `apps/ssr-next` sample does exactly this and checks in a browser that hydration changes nothing. The same seed gives the same bytes on the server, in every browser and in every 3.x release.
 
 ## 10. Export a PNG
 

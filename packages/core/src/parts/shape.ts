@@ -37,7 +37,7 @@ const SPEC: Record<Family, [number, number, number, number?]> = {
   gem: [4, 0.07, 0.1, 0],
 }
 /** Every family: the seeded pool and what a `family` option accepts (2.0: all twelve are seeded). */
-export const ALL_FAMILIES = Object.keys(SPEC) as readonly Family[]
+export const ALL_FAMILIES = /* @__PURE__ */ Object.keys(SPEC) as readonly Family[]
 export const FAMILIES = ALL_FAMILIES
 
 /** Seeded blob: a radial lobe wave plus low wobble, fit into 8..92. */

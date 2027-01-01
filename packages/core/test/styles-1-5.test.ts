@@ -1,26 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { createAvatar, hexToOklch, type LookOptions, type Style } from '../src/index.ts'
+import { createAvatar, hexToOklch, type Style } from '../src/index.ts'
+import { contrast } from '../src/color.ts'
 import { beardOf, hairTone, skinTone } from '../src/parts/people.ts'
-import {
-  AUTOMATA_BODIES,
-  AUTOMATA_HEADS,
-  AUTOMATA_STATES,
-  automata,
-} from '../src/styles/automata.ts'
-import {
-  BEASTIES_EYES,
-  BEASTIES_MOUTHS,
-  BEASTIES_PATTERNS,
-  beasties,
-} from '../src/styles/beasties.ts'
-import {
-  FACES_EYES,
-  FACES_HAIR,
-  FACES_MOUSTACHES,
-  FACES_MOUTHS,
-  faces,
-} from '../src/styles/faces.ts'
-import { GLASS_FORMS, glass, glassMark } from '../src/styles/glass.ts'
+import { automata } from '../src/styles/automata.ts'
+import { faces } from '../src/styles/faces.ts'
+import { glass, glassMark } from '../src/styles/glass.ts'
 import { letters } from '../src/styles/initials.ts'
 
 const seeds = (n: number, p = 's') => Array.from({ length: n }, (_, i) => `${p}-${i}`)
@@ -33,7 +17,6 @@ const ids = (svg: string) => [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]
 const ALL: [string, Style<any>][] = [
   ['faces', faces],
   ['automata', automata],
-  ['beasties', beasties],
   ['glass', glass],
 ]
 const ODD_SEEDS = [
@@ -95,11 +78,11 @@ describe.each(ALL)('%s', (name, style) => {
 
 describe('faces', () => {
   test('every eyes × mouth × moustache and hair draws clean', () => {
-    for (const eyes of FACES_EYES)
-      for (const mouth of FACES_MOUTHS)
-        for (const moustache of FACES_MOUSTACHES)
+    for (const eyes of faces.options!.eyes!)
+      for (const mouth of faces.options!.mouth!)
+        for (const moustache of faces.options!.moustache!)
           clean(svgOf(faces, { seed: 'f', eyes, mouth, moustache }))
-    for (const hair of FACES_HAIR) clean(svgOf(faces, { seed: 'f', hair }))
+    for (const hair of faces.options!.hair!) clean(svgOf(faces, { seed: 'f', hair }))
   })
 
   test('a set option keeps every other pick', () => {
@@ -118,22 +101,14 @@ describe('faces', () => {
         expect(hexToOklch(beardOf(hairTone(h), sk)).l).toBeLessThan(hexToOklch(sk.b).l)
       }
   })
-
-  test('the skin fills the tile, with no sticker rim', () => {
-    for (const shape of ['squircle', 'none']) {
-      const svg = svgOf(faces, { seed: 'f', shape })
-      expect(svg).toMatch(/<rect width="100" height="100" fill="url\(#[^"]*sk\)"\/>/)
-      expect(svg).not.toContain('stroke-width="7"')
-    }
-  })
 })
 
 describe('automata', () => {
-  test('every head × body × state draws clean', () => {
-    for (const head of AUTOMATA_HEADS)
-      for (const body of AUTOMATA_BODIES)
-        for (const state of Object.keys(AUTOMATA_STATES))
-          clean(svgOf(automata, { seed: 'a', head, body, state }))
+  test('every head × scheme × state draws clean', () => {
+    for (const head of automata.options!.head!)
+      for (const scheme of automata.options!.scheme!)
+        for (const state of automata.options!.state!)
+          clean(svgOf(automata, { seed: 'a', head, scheme, state }))
   })
 
   test('state changes only colours, never the face or the picks', () => {
@@ -142,21 +117,12 @@ describe('automata', () => {
       const idle = json(automata, { seed, state: 'idle' })
       const done = json(automata, { seed, state: 'done' })
       expect({ ...done, state: 'idle' }).toEqual(idle)
-      for (const state of Object.keys(AUTOMATA_STATES).slice(1)) {
+      for (const state of automata.options!.state!.slice(1)) {
         const svg = svgOf(automata, { seed, state })
         expect(svg).not.toBe(svgOf(automata, { seed }))
         expect(shapes(svg), `${seed} ${state}`).toBe(shapes(svgOf(automata, { seed })))
       }
     }
-  })
-})
-
-describe('beasties', () => {
-  test('every eyes × mouth × pattern draws clean', () => {
-    for (const eyes of BEASTIES_EYES)
-      for (const mouth of BEASTIES_MOUTHS)
-        for (const pattern of BEASTIES_PATTERNS)
-          clean(svgOf(beasties, { seed: 'b', eyes, mouth, pattern }))
   })
 })
 
@@ -173,35 +139,25 @@ describe('glass', () => {
   })
 
   test('every form draws clean, text is escaped, no text never leaves the mark empty', () => {
-    for (const form of GLASS_FORMS) clean(svgOf(glass, { seed: 'g', form }))
+    for (const form of glass.options!.form!) clean(svgOf(glass, { seed: 'g', form }))
     const svg = svgOf(glass, { seed: 'g', text: '<b>&' })
     expect(svg).toContain('&lt;')
     expect(svg).not.toContain('<b>')
     expect(svgOf(glass, { seed: '  ' })).toContain('>·</text>')
   })
-})
 
-test('LookOptions takes every 1.5 option beside the older ones', () => {
-  const all: LookOptions[] = [
-    {
-      eyes: 'heart',
-      brows: 'arch',
-      mouth: 'bigd',
-      moustache: 'brush',
-      extra: 'mole',
-      hair: 'curls',
-    },
-    { head: 'tv', eyes: 'visor', mouth: 'wave', antenna: 'dish', ears: 'headset', body: 'arms' },
-    { state: 'thinking', tone: 'pro', material: 'metal' },
-    {
-      body: 'ghost',
-      top: 'horns',
-      eyes: 'googly',
-      mouth: 'fangs',
-      pattern: 'spots',
-    },
-    { form: 'liquid', text: 'Northwind Labs' },
-    { tone: 1, material: 'flat', ears: 'bunny', mouth: 'wide', hair: 'afro', form: 'heart' },
-  ]
-  expect(all).toHaveLength(6)
+  test('the letters reach 4.5:1 on their card with every preset and colour', () => {
+    const o = glass.options as Record<string, string[]>
+    for (const key of ['variant', 'scheme', 'palette', 'color', 'tone', 'card'])
+      for (const v of o[key]!)
+        for (const seed of seeds(12, key)) {
+          const svg = svgOf(glass, { seed, [key]: v })
+          const ink = /<text[^>]*fill="(#[0-9a-f]{6})"/.exec(svg)![1]!
+          const card =
+            /fill="var\(--avatar-c1, (#[0-9a-f]{6})\)" stroke="[^"]*" stroke-width="2.6"[^>]*\/><text/.exec(
+              svg,
+            )![1]!
+          expect(contrast(ink, card), `${key}=${v} ${seed}`).toBeGreaterThan(4.5)
+        }
+  })
 })

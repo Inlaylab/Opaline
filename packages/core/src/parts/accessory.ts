@@ -45,7 +45,7 @@ export const ACCESSORIES: Record<Accessory, true> = {
   propeller: true,
 }
 /** Every accessory is drawn from the seed (2.0). */
-export const SEEDED_ACCESSORIES = Object.keys(ACCESSORIES) as readonly Accessory[]
+export const SEEDED_ACCESSORIES = /* @__PURE__ */ Object.keys(ACCESSORIES) as readonly Accessory[]
 /** Worn on the face, so they need one. */
 export const EYEWEAR: Partial<Record<Accessory, true>> = { glasses: true, shades: true }
 

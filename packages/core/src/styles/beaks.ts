@@ -1,382 +1,363 @@
-import type { Rendered, Style } from '../create.ts'
-import { luminance as lum } from '../color.ts'
-import {
-  ci,
-  ell,
-  framed,
-  lch,
-  ln,
-  mir,
-  mixHex as mix,
-  p,
-  rr,
-  shapeOf,
-  SHAPE_NAMES,
-  two,
-} from '../parts/kit.ts'
-import { PRESETS, type PaletteName } from '../parts/palette.ts'
-import type { Shape } from '../parts/tile.ts'
-import { PET_BG, PET_COLLAR } from './paws.ts'
+import type { Style } from '../create.ts'
+import { col, family, type FamilyOptions, type Lch } from '../parts/family.ts'
+import { ci, ell, ln, p as path } from '../parts/kit.ts'
+import { PRESETS } from '../parts/palette.ts'
+import { lch } from './paint.ts'
 
-export type BeaksSpecies =
-  'budgie' | 'cockatiel' | 'lovebird' | 'macaw' | 'cockatoo' | 'canary' | 'finch' | 'grey'
-export type BeaksPlumage =
-  | 'green'
-  | 'sky'
-  | 'violet'
-  | 'yellow'
-  | 'silver'
-  | 'lutino'
-  | 'peach'
-  | 'masked'
-  | 'lime'
-  | 'scarlet'
-  | 'bluegold'
-  | 'snow'
-  | 'galah'
-  | 'lemon'
-  | 'orange'
-  | 'zebra'
-  | 'fawn'
-  | 'congo'
-export type BeaksCrest = 'up' | 'down'
-export type BeaksWear = 'bandana' | 'bow' | 'muffler' | 'none'
-export type BeaksSetting = 'plain' | 'leaves' | 'ring'
-export type BeaksOptions = {
-  /** A plumage only one bird has picks that bird too. */
-  species?: BeaksSpecies
-  plumage?: BeaksPlumage
-  /** Cockatiels and cockatoos raise or lower their crest. */
-  crest?: BeaksCrest
-  wear?: BeaksWear
-  setting?: BeaksSetting
-  palette?: PaletteName
-  shape?: Shape | 'none'
-}
+/** Head colour, bib colour, beak colour and the beak's second colour. */
+type Bird = readonly [Lch, Lch, Lch, Lch]
+const BIRDS = {
+  toucan: [
+    [0.27, 0.03, 280],
+    [0.98, 0.02, 95],
+    [0.8, 0.17, 72],
+    [0.58, 0.2, 30],
+  ],
+  puffin: [
+    [0.27, 0.02, 270],
+    [0.98, 0.008, 90],
+    [0.66, 0.2, 38],
+    [0.84, 0.14, 90],
+  ],
+  pelican: [
+    [0.92, 0.04, 30],
+    [0.99, 0.006, 85],
+    [0.84, 0.14, 82],
+    [0.77, 0.14, 48],
+  ],
+  flamingo: [
+    [0.78, 0.13, 10],
+    [0.86, 0.09, 15],
+    [0.95, 0.03, 60],
+    [0.25, 0.02, 20],
+  ],
+  kingfisher: [
+    [0.6, 0.15, 240],
+    [0.75, 0.16, 58],
+    [0.3, 0.03, 260],
+    [0.5, 0.06, 240],
+  ],
+  hornbill: [
+    [0.3, 0.03, 60],
+    [0.96, 0.03, 90],
+    [0.86, 0.14, 88],
+    [0.68, 0.19, 45],
+  ],
+  duck: [
+    [0.5, 0.12, 155],
+    [0.98, 0.01, 90],
+    [0.83, 0.15, 88],
+    [0.7, 0.15, 65],
+  ],
+  hummingbird: [
+    [0.66, 0.15, 160],
+    [0.62, 0.21, 10],
+    [0.28, 0.02, 280],
+    [0.4, 0.03, 280],
+  ],
+  heron: [
+    [0.78, 0.035, 245],
+    [0.97, 0.01, 245],
+    [0.82, 0.13, 80],
+    [0.66, 0.1, 70],
+  ],
+  spoonbill: [
+    [0.93, 0.04, 10],
+    [0.84, 0.1, 10],
+    [0.68, 0.04, 200],
+    [0.5, 0.04, 210],
+  ],
+  macaw: [
+    [0.58, 0.21, 27],
+    [0.85, 0.16, 92],
+    [0.95, 0.02, 85],
+    [0.27, 0.02, 30],
+  ],
+  crow: [
+    [0.3, 0.03, 275],
+    [0.42, 0.04, 275],
+    [0.24, 0.02, 275],
+    [0.42, 0.03, 275],
+  ],
+} as const satisfies Record<string, Bird>
+const PARTS = {
+  species: /* @__PURE__ */ Object.keys(BIRDS) as readonly (keyof typeof BIRDS)[],
+  eyes: ['bright', 'happy', 'sleepy', 'look', 'wide', 'proud', 'lash'],
+  plumage: ['natural', 'hue', 'mate', 'snow'],
+  crest: ['own', 'curl', 'fan', 'tuft', 'sweep', 'none'],
+  prop: ['none', 'berry', 'flower', 'letter', 'fish', 'twig', 'note'],
+  wear: ['none', 'muffler', 'bow', 'medal', 'cap', 'beads'],
+} as const
+const NECK =
+  'M6 108C6 84 14 74 18 60C10 50 10 26 30 18C52 10 70 24 68 46C67 62 56 68 52 76C52 88 62 96 64 108Z'
 
-/** Body, wing, head, face, beak and one extra colour. */
-type Coat = readonly [string, string, string, string, string, string]
-const COAT: Record<BeaksSpecies, Partial<Record<BeaksPlumage, Coat>>> = {
-  budgie: {
-    green: ['#8cc152', '#4f8a35', '#8cc152', '#f7de5b', '#e9b354', '#c98a77'],
-    sky: ['#6fb3de', '#3a7fb0', '#6fb3de', '#f6f8fa', '#e9b354', '#5a86c9'],
-    violet: ['#9b86dc', '#6650ad', '#9b86dc', '#fbf8ff', '#e9b354', '#5a62c9'],
-    yellow: ['#f6dc5c', '#d3a93a', '#f6dc5c', '#fdf3b4', '#e9b354', '#c98a77'],
-  },
-  cockatiel: {
-    silver: ['#a9adb5', '#7a7f89', '#a9adb5', '#f5e27a', '#c9b9a6', '#ea7f45'],
-    lutino: ['#fbf1cf', '#e6cf93', '#fbf1cf', '#f8e27c', '#e8c3a4', '#f0905a'],
-  },
-  lovebird: {
-    peach: ['#93c35c', '#5b9440', '#f2936b', '#f2936b', '#f3dfc6', '#f7b98f'],
-    masked: ['#63aede', '#33719f', '#2f2d38', '#2f2d38', '#e8583f', '#f4f1e4'],
-    lime: ['#a8cf52', '#6e9a35', '#f0b23e', '#f0b23e', '#e8583f', '#fbe39a'],
-  },
-  macaw: {
-    scarlet: ['#d8392f', '#2c62b8', '#d8392f', '#fbf3ea', '#f0dfc4', '#f2bf3a'],
-    bluegold: ['#f5b52e', '#2478c4', '#2f8fd4', '#fbf6ee', '#33303c', '#4f9a4a'],
-  },
-  cockatoo: {
-    snow: ['#f8f5ee', '#dcd6ca', '#f8f5ee', '#f8f5ee', '#4a4752', '#f7d64a'],
-    galah: ['#ec8fa6', '#a3a6b4', '#ec8fa6', '#ec8fa6', '#e6dccb', '#fbd9dd'],
-  },
-  canary: {
-    lemon: ['#f9d63f', '#dda92a', '#f9d63f', '#fbe37a', '#f0b6a0', '#fdf0a8'],
-    orange: ['#f08a3c', '#c65f2a', '#f08a3c', '#f6a55c', '#f0c9b4', '#f9bd84'],
-  },
-  finch: {
-    zebra: ['#f6efe2', '#8d8f99', '#a4a7b1', '#e98a45', '#e4502f', '#26262e'],
-    fawn: ['#f9f1e2', '#b9946f', '#d0b08c', '#eda063', '#ee7a4a', '#6b4a35'],
-  },
-  grey: { congo: ['#9aa0ac', '#6f7683', '#a9afba', '#eceef2', '#2b2a32', '#d63d3d'] },
-}
-export const BEAKS_SPECIES = Object.keys(COAT) as readonly BeaksSpecies[]
-export const BEAKS_PLUMAGES = [
-  ...new Set(Object.values(COAT).flatMap((c) => Object.keys(c))),
-] as readonly BeaksPlumage[]
-export const BEAKS_CRESTS: readonly BeaksCrest[] = ['up', 'down']
-export const BEAKS_WEARS: readonly BeaksWear[] = ['bandana', 'bow', 'muffler', 'none']
-export const BEAKS_SETTINGS: readonly BeaksSetting[] = ['plain', 'leaves', 'ring']
+export type BeaksOptions = FamilyOptions<typeof PARTS>
 
-const at = <T>(l: readonly T[], r: number): T => l[Math.floor(r * l.length)]!
-const R0 = 'M50 19C66 19 73 31 73 46C73 62 66 76 50 76S27 62 27 46C27 31 34 19 50 19Z'
-const R1 = 'M50 22C68 22 76 34 76 48C76 64 66 75 50 75S24 64 24 48C24 34 32 22 50 22Z'
-
-/** Portraits of pet birds, from budgies to macaws. */
-export const beaks: Style<BeaksOptions> = {
+/** Beaks: birds side-on, because the beak is the best bit. One eye, and often something to carry. */
+export const beaks: Style<BeaksOptions> = /* @__PURE__ */ family({
   name: 'beaks',
-  options: {
-    species: BEAKS_SPECIES,
-    plumage: BEAKS_PLUMAGES,
-    crest: BEAKS_CRESTS,
-    wear: BEAKS_WEARS,
-    setting: BEAKS_SETTINGS,
-    palette: PRESETS.all,
-    shape: SHAPE_NAMES,
-  },
-  render({ rng, id }, opts): Rendered {
-    // Every draw is always taken, in this order, so a set option never shifts the others.
-    const g = rng.fork('beaks')
-    const s0 = g.pick(BEAKS_SPECIES)
-    const r = Array.from({ length: 6 }, () => g.next()) as [
-      number,
-      number,
-      number,
-      number,
-      number,
-      number,
-    ]
-    const tone = g.float(-0.09, 0.09)
-    const tilt = g.float(-9, 9).toFixed(1)
-    const askP = BEAKS_PLUMAGES.includes(opts.plumage as BeaksPlumage) ? opts.plumage! : undefined
-    const sp = BEAKS_SPECIES.includes(opts.species as BeaksSpecies)
-      ? opts.species!
-      : ((askP && BEAKS_SPECIES.find((s) => COAT[s][askP])) ?? s0)
-    const plumages = Object.keys(COAT[sp]) as BeaksPlumage[]
-    // The seed draws from this bird's own plumages; a set plumage from any bird draws too.
-    const ck = askP ?? at(plumages, r[0])
-    const wear = BEAKS_WEARS.includes(opts.wear as BeaksWear)
-      ? opts.wear!
-      : at(['bandana', 'bow', 'muffler', 'none', 'none', 'none'] as const, r[1])
-    const crest = BEAKS_CRESTS.includes(opts.crest as BeaksCrest)
-      ? opts.crest!
-      : at(['up', 'up', 'down'] as const, r[2])
-    const up = crest === 'up'
-    const place = BEAKS_SETTINGS.includes(opts.setting as BeaksSetting)
-      ? opts.setting!
-      : at(['plain', 'plain', 'leaves', 'ring'] as const, r[3])
-    const tn = (c: string) => mix(c, tone < 0 ? '#000000' : '#ffffff', Math.abs(tone))
-    const coat =
-      COAT[sp][ck] ??
-      Object.values(COAT)
-        .map((c) => c[ck])
-        .find(Boolean)!
-    const [B, Wg, H, F, K, X] = coat.map((c, i) => (i < 4 ? tn(c) : c)) as unknown as Coat
-    const [wh, wl, wc] = at(PET_COLLAR, r[4])
-    const W = lch(wl, wc, wh)
-    const WD = lch(wl - 0.12, wc, wh)
-    let [bh, bl, bc] = at(PET_BG, r[5])
-    const L = lum(B)
-    if (L > 0.45 && bl > 0.7) bl -= 0.17
-    if (L <= 0.3 && bl < 0.6) bl += 0.2
-    const bg = lch(bl, bc, bh)
-    const bg2 = lch(bl - 0.05, bc, bh)
-    const lf = lch(bl - 0.13, Math.min(0.12, bc + 0.02), 150)
-    const CL = id('bk')
-
-    const wing =
-      p('M24 104C22 88 25 76 33 70C39 84 37 96 39 104Z', Wg) +
-      ln('M29 88Q32 92 36 90M28 96Q32 100 37 98', mix(Wg, '#000000', 0.22), 1.6)
-    const body = p('M23 104C22 82 30 66 50 66S78 82 77 104Z', B)
-    const back =
-      (place === 'leaves'
-        ? two(
-            ln('M8 96C10 70 14 50 26 30', lf, 2) +
-              [
-                [11, 78, -50],
-                [13, 62, 40],
-                [17, 47, -46],
-                [22, 36, 34],
-                [27, 28, 0],
-              ]
-                .map(
-                  ([x, y, a]) =>
-                    `<g transform="translate(${x} ${y}) rotate(${a})">${p('M0 0C-6 -5 -6 -13 0 -18C6 -13 6 -5 0 0Z', lf)}</g>`,
-                )
-                .join(''),
+  parts: PARTS,
+  rare: { plumage: 0.35, crest: 0.45, prop: 0.55, wear: 0.45 },
+  palettes: PRESETS.characters,
+  draw({ p, h, m, o, deep, form }) {
+    const s = p.species
+    const [c0, bib, beak, tip] = BIRDS[s] as Bird
+    const c: Lch = {
+      natural: c0,
+      hue: [Math.min(0.8, Math.max(0.5, c0[0])), 0.15, h],
+      mate: [0.74, 0.14, o],
+      snow: [0.97, 0.012, 85],
+    }[p.plumage] as Lch
+    const T = col(tip)
+    const B = col(bib)
+    const second = col([c[0] > 0.5 ? c[0] - 0.13 : c[0] + 0.14, c[1], c[2]])
+    const mouthLine = (d: string) =>
+      ln(d, lch(beak[0] > 0.5 ? beak[0] - 0.24 : beak[0] + 0.22, beak[1] * 0.7, beak[2]), 1.9)
+    const low = (d: string) => path(d, lch(beak[0] - 0.1, beak[1], beak[2] - 8))
+    // [beak art, where a carried thing hangs]. Each joins the head near x 62, y 44.
+    const [bill, at]: [string, [number, number]] = (
+      {
+        toucan: () => [
+          low('M60 52C74 56 90 60 98 70C86 70 70 66 58 62Z') +
+            form(
+              'M58 32C84 18 108 40 100 72C94 60 78 56 56 56Z',
+              beak,
+              path('M84 20H110V80H92C98 58 94 40 80 30Z', T),
+            ) +
+            mouthLine('M60 55C78 54 92 60 98 70'),
+          [92, 68],
+        ],
+        puffin: () => [
+          form(
+            'M58 28C80 26 94 42 96 54C90 66 74 72 58 66Z',
+            beak,
+            path('M50 24H66C72 38 72 56 66 70H50Z', lch(0.42, 0.06, 250)) +
+              ln('M68 28C74 42 74 54 69 68', T, 4),
+          ) + mouthLine('M60 50Q78 50 95 54'),
+          [84, 60],
+        ],
+        pelican: () => [
+          form('M56 46C62 84 84 82 100 50Z', tip) +
+            form('M56 36C74 34 92 40 104 48L100 54C84 52 70 54 56 54Z', beak),
+          [88, 60],
+        ],
+        flamingo: () => [
+          form(
+            'M58 34C76 34 88 44 88 58C88 68 82 76 74 78C76 68 70 60 56 58Z',
+            beak,
+            path('M96 50H76C78 62 76 70 70 82H100Z', T),
+          ) + mouthLine('M60 48C70 48 78 54 80 62'),
+          [78, 72],
+        ],
+        kingfisher: () => [
+          low('M60 49L102 50L58 60Z') + form('M58 36L104 48L58 51Z', beak) + mouthLine('M60 50H98'),
+          [90, 50],
+        ],
+        hornbill: () => [
+          low('M58 52C76 54 90 62 96 76C82 72 70 66 56 62Z') +
+            form('M58 34C80 30 100 46 98 78C90 62 76 56 56 54Z', beak) +
+            form('M50 30C54 12 78 10 88 24C80 24 70 28 62 36Z', tip),
+          [90, 70],
+        ],
+        duck: () => [
+          low('M58 54C72 56 84 60 92 60C90 68 70 68 58 62Z') +
+            form('M58 38C70 38 78 48 94 48C100 50 100 58 92 60C78 60 68 58 56 56Z', beak) +
+            ci(70, 46, 1.6, T) +
+            mouthLine('M60 56C72 58 84 60 94 58'),
+          [88, 60],
+        ],
+        hummingbird: () => [
+          form('M58 42C76 38 92 34 108 24L109 27C94 40 78 48 58 50Z', beak),
+          [90, 38],
+        ],
+        heron: () => [
+          low('M58 48L106 54L58 57Z') + form('M58 38C76 40 92 46 108 54L58 50Z', beak),
+          [90, 53],
+        ],
+        spoonbill: () => [
+          form(
+            'M58 38C70 42 80 46 86 42C98 38 106 48 102 58C98 68 84 66 78 56C72 52 64 54 58 54Z',
+            beak,
+            ci(95, 52, 6, T),
+          ) + mouthLine('M60 47C72 50 80 54 88 54'),
+          [90, 62],
+        ],
+        macaw: () => [
+          low('M62 58C72 58 76 64 74 72C66 74 60 68 58 62Z') +
+            form(
+              'M58 26C82 22 96 46 82 76C80 64 74 58 58 58Z',
+              beak,
+              path('M84 40H104V84H70C80 66 84 54 80 42Z', T),
+            ),
+          [76, 72],
+        ],
+        crow: () => [
+          low('M58 50L92 52L58 60Z') +
+            form('M58 36C76 34 90 44 98 54C84 52 72 52 58 52Z', beak) +
+            mouthLine('M60 52H92'),
+          [84, 53],
+        ],
+      } satisfies Record<(typeof PARTS.species)[number], () => [string, [number, number]]>
+    )[s]()
+    const art = {
+      toucan:
+        path('M70 30C50 34 40 50 42 70C44 84 54 92 62 96H90V30Z', B) +
+        ell(46, 38, 15, 14, lch(0.78, 0.13, 220)),
+      puffin: ell(48, 42, 21, 19, B) + path('M40 76C34 86 36 98 38 108H80V70H56Z', B),
+      pelican: path('M30 76C24 88 26 100 26 108H10Z', second),
+      flamingo: path('M14 90C26 84 40 86 52 82V108H4Z', B),
+      kingfisher:
+        path('M36 56C48 50 58 52 70 50V60C60 64 50 66 40 66Z', B) +
+        path('M34 76C30 90 36 100 38 108H80V72Z', B) +
+        ell(24, 54, 7, 9, '#fffaf0') +
+        ln('M22 26H24M32 22H34M42 20H44M18 36H20M28 32H30M40 29H42', lch(0.85, 0.09, 220), 3.4),
+      hornbill: path('M28 60C40 58 54 62 58 70V80C44 76 34 80 24 86Z', B),
+      duck:
+        path('M12 74C26 82 44 82 56 74L57 82C44 90 24 90 10 82Z', B) +
+        path('M8 86C26 92 46 92 58 84L70 108H4Z', lch(0.5, 0.08, 45)),
+      hummingbird:
+        path('M68 54C56 54 40 58 30 68C28 82 44 90 58 84Z', B) +
+        ln('M36 70H37M44 66H45M52 62H53M42 76H43M50 72H51', lch(0.82, 0.12, 20), 3),
+      heron:
+        path('M14 30C26 20 44 18 58 30C44 30 30 34 16 44Z', lch(0.32, 0.04, 260)) +
+        path('M42 78C38 90 42 100 44 108H70V74Z', B),
+      spoonbill: path('M10 92C26 84 42 88 54 82V108H4Z', B),
+      macaw:
+        path('M70 30C56 28 46 36 46 48C48 60 58 64 72 62Z', '#fffaf0') +
+        ln('M52 54C58 58 64 58 68 56M50 49C56 53 62 53 66 51', lch(0.5, 0.15, 27), 1.3) +
+        path('M6 92C22 84 42 88 56 84V94C40 98 22 96 4 102Z', B) +
+        path('M4 100C22 94 42 98 60 92V112H0Z', lch(0.58, 0.16, 245)),
+      crow: ln('M18 84Q26 78 34 84M28 92Q36 86 44 92M14 98Q22 92 30 98', B, 2.6),
+    }[s] as string
+    const crestKind =
+      p.crest === 'own'
+        ? ((
+            {
+              heron: 'sweep',
+              kingfisher: 'tuft',
+              macaw: 'none',
+              hummingbird: 'none',
+              spoonbill: 'none',
+              flamingo: 'none',
+              pelican: 'sweep',
+              hornbill: 'tuft',
+              duck: 'curl',
+            } as Record<string, string>
+          )[s] ?? 'none')
+        : p.crest
+    const k2 = s === 'heron' && p.plumage === 'natural' ? lch(0.32, 0.04, 260) : second
+    const crest =
+      {
+        curl: ln('M34 20C30 6 46 0 48 10C48 16 40 16 41 11', k2, 4.4),
+        fan: [-44, -24, -4, 16]
+          .map(
+            (a, i) =>
+              `<g transform="rotate(${a} 40 34)">${path('M36 22C34 10 38 2 40 0C42 2 46 10 44 22Z', i % 2 ? k2 : col([0.78, 0.15, o]))}</g>`,
           )
-        : place === 'ring'
-          ? `<circle cx="50" cy="46" r="37" fill="none" stroke="#c98f55" stroke-width="4.4"/><path d="M50 -4V9" stroke="#c98f55" stroke-width="3"/>`
-          : '') +
-      body +
-      wing +
-      mir(wing)
-    const hd = sp === 'lovebird' || sp === 'canary' || sp === 'finch' ? R1 : R0
-    const DARK = '#1f1d22'
-    const ey = (x: number, y: number, w: string, c = DARK) =>
-      ci(x, y, 5.2, w) +
-      ci(x, y, 3.6, c) +
-      (c === DARK ? '' : ci(x, y, 1.9, DARK)) +
-      ci(x + 1.2, y - 1.3, 1.2, '#ffffff')
-    const eyes = (x: number, y: number, w: string, c?: string) =>
-      ey(50 - x, y, w, c) + ey(50 + x, y, w, c)
-    const dkK = mix(K, '#000000', 0.22)
-    const hook = (y: number, w: number, h: number, c = K, c2 = dkK) =>
-      p(
-        `M${50 - w} ${y + h * 0.24}Q50 ${y - h * 0.2} ${50 + w} ${y + h * 0.24}Q${50 + w * 1.04} ${y + h * 0.72} 50 ${y + h}Q${50 - w * 1.04} ${y + h * 0.72} ${50 - w} ${y + h * 0.24}Z`,
-        c,
-      ) +
-      p(
-        `M50 ${y + 0.02 * h}Q${50 + w * 0.94} ${y + h * 0.04} ${50 + w} ${y + h * 0.24}Q${50 + w * 1.04} ${y + h * 0.72} 50 ${y + h}Z`,
-        c2,
-        'opacity=".55"',
-      )
-    const cone = (y: number, w: number, h: number) =>
-      p(
-        `M${50 - w} ${y}Q50 ${y - h * 0.5} ${50 + w} ${y}Q${50 + w * 0.5} ${y + h * 0.62} 50 ${y + h}Q${50 - w * 0.5} ${y + h * 0.62} ${50 - w} ${y}Z`,
-        K,
-      ) + ln(`M${50 - w + 1} ${y + 0.6}Q50 ${y + h * 0.3} ${50 + w - 1} ${y + 0.6}`, dkK, 1.3)
-    const plume = (l: number, c: string, n: readonly (readonly [number, number])[]) =>
-      n
-        .map(
-          ([a, k]) =>
-            `<g transform="translate(50 25) rotate(${a})">${p(`M-3 2C-7 ${-l * k * 0.5} -4 ${-l * k * 0.9} 1 ${-l * k}C5 ${-l * k * 0.7} 5 ${-l * k * 0.3} 3 2Z`, c)}</g>`,
-        )
-        .join('')
-    let behind = ''
-    let face = ''
-    let front = ''
-    // Birds without a crest grow a small tuft only when `crest: 'up'` is set.
-    if (sp !== 'cockatiel' && sp !== 'cockatoo' && opts.crest === 'up')
-      behind = plume(20, H, [
-        [-20, 0.86],
-        [0, 1],
-        [20, 0.86],
-      ])
-    if (sp === 'budgie') {
-      face =
-        p('M50 19C60 19 62 30 62 40C70 50 68 70 50 74C32 70 30 50 38 40C38 30 40 19 50 19Z', F) +
-        `<g stroke="${mix(Wg, '#1b1b20', 0.62)}" stroke-width="2.1" fill="none" stroke-linecap="round"><path d="M27 34Q33 33 36 29M26 40Q33 39.6 37 35.6M26 46Q32 46 35.6 42.4M27 52Q31 52.4 34 49.4M73 34Q67 33 64 29M74 40Q67 39.6 63 35.6M74 46Q68 46 64.4 42.4M73 52Q69 52.4 66 49.4"/></g>` +
-        [
-          [40, 65],
-          [46.6, 68.6],
-          [53.4, 68.6],
-          [60, 65],
-        ]
-          .map(([x, y]) => ci(x!, y!, 1.9, '#26262e'))
-          .join('')
-      front = eyes(12.6, 42.6, '#ffffff') + ell(50, 46.4, 6, 3.4, X) + hook(47, 6.6, 15)
+          .join(''),
+        tuft: path('M20 30L8 16L22 20L18 4L32 16L36 2L46 18Z', k2),
+        sweep: path('M44 18C24 8 6 14 -2 30C10 24 20 26 26 32Z', k2),
+        none: '',
+      }[crestKind as 'curl'] ?? ''
+
+    const X = 46
+    const Y = 40
+    const ringC =
+      s === 'macaw'
+        ? ''
+        : col(p.plumage === 'snow' || c[0] > 0.85 ? [0.8, 0.12, h] : [0.96, 0.03, 90])
+    const ring = ringC ? ci(X, Y, 10, ringC) : ''
+    const INK = '#17100f'
+    const iris = lch(0.72, 0.16, s === 'crow' ? 85 : o)
+    const orb = (r: number, dx = 0) =>
+      ci(X, Y, r + 1, '#fffaf0') +
+      ci(X + dx, Y, r * 0.82, iris) +
+      ci(X + dx, Y, r * 0.54, INK) +
+      ci(X + dx - r * 0.24, Y - r * 0.26, r * 0.22, '#ffffff')
+    const eyes = {
+      bright: () => ring + orb(6.6),
+      happy: () => ring + ln(`M${X - 6} ${Y + 2}Q${X} ${Y - 7} ${X + 6} ${Y + 2}`, INK, 3.2),
+      sleepy: () => ring + ln(`M${X - 6} ${Y - 1}Q${X} ${Y + 6} ${X + 6} ${Y - 1}`, INK, 3.2),
+      look: () => ring + orb(6.6, 2.2),
+      wide: () => ci(X, Y, 12.6, ringC || '#fffaf0') + orb(9),
+      proud: () =>
+        ring + orb(6.8) + path(`M${X - 9} ${Y - 1}A9 9 0 0 1 ${X + 9} ${Y - 1}Z`, second),
+      lash: () =>
+        ring +
+        orb(6.6) +
+        ln(
+          `M${X - 7} ${Y - 5}L${X - 12} ${Y - 9}M${X - 3} ${Y - 8}L${X - 6} ${Y - 14}M${X + 2} ${Y - 9}L${X + 2} ${Y - 15}`,
+          c[0] < 0.5 ? '#fffaf0' : INK,
+          2.2,
+        ),
+    }[p.eyes]()
+    const [x, y] = at
+    const green = lch(0.62, 0.14, 142)
+    const prop = {
+      none: '',
+      berry:
+        ln(`M${x} ${y}V${y + 7}M${x} ${y + 2}L${x - 7} ${y + 9}`, green, 1.9) +
+        ci(x, y + 11, 4.8, lch(0.58, 0.21, 20)) +
+        ci(x - 9, y + 12, 4.8, lch(0.58, 0.21, 20)) +
+        ci(x - 1.6, y + 9.4, 1.3, '#ffffff'),
+      flower:
+        ln(`M${x - 14} ${y + 4}Q${x - 4} ${y - 2} ${x} ${y + 6}`, green, 2.4) +
+        [0, 72, 144, 216, 288]
+          .map(
+            (a) =>
+              `<g transform="rotate(${a} ${x} ${y + 11})">${ell(x, y + 5.6, 3.4, 4.8, lch(0.95, 0.04, o))}</g>`,
+          )
+          .join('') +
+        ci(x, y + 11, 3, lch(0.83, 0.16, 85)),
+      letter:
+        path(`M${x - 11} ${y + 1}h19v13h-19Z`, '#fffaf0') +
+        ln(`M${x - 11} ${y + 1}l9.5 7l9.5 -7`, lch(0.66, 0.08, h), 1.8) +
+        ci(x - 1.5, y + 8, 2.4, lch(0.6, 0.2, 22)),
+      fish:
+        path(
+          `M${x - 9} ${y + 6}C${x - 4} ${y - 1} ${x + 4} ${y - 1} ${x + 8} ${y + 6}L${x + 13} ${y + 1}V${y + 11}L${x + 8} ${y + 6}C${x + 4} ${y + 13} ${x - 4} ${y + 13} ${x - 9} ${y + 6}Z`,
+          lch(0.72, 0.1, 225),
+        ) + ci(x - 4, y + 5, 1.3, INK),
+      twig:
+        ln(`M${x - 16} ${y + 1}L${x + 12} ${y + 6}`, lch(0.48, 0.07, 55), 2.8) +
+        path(
+          `M${x + 2} ${y + 4}C${x + 2} ${y - 5} ${x + 9} ${y - 7} ${x + 13} ${y - 5}C${x + 12} ${y + 1} ${x + 8} ${y + 4} ${x + 2} ${y + 4}ZM${x - 6} ${y + 3}C${x - 6} ${y + 10} ${x} ${y + 13} ${x + 4} ${y + 12}C${x + 3} ${y + 7} ${x} ${y + 3} ${x - 6} ${y + 3}Z`,
+          green,
+        ),
+      note:
+        ln('M80 30V16L92 13V26', deep ? '#fffaf0' : lch(0.34, 0.08, h), 2.8) +
+        ell(77.4, 30, 3.6, 2.8, deep ? '#fffaf0' : lch(0.34, 0.08, h)) +
+        ell(89.4, 26.6, 3.6, 2.8, deep ? '#fffaf0' : lch(0.34, 0.08, h)),
+    }[p.prop]
+    const K = col(deep ? [0.82, 0.13, m] : [0.56, 0.17, m])
+    const K2 = col(deep ? [0.72, 0.13, m] : [0.46, 0.16, m])
+    const wear = {
+      none: '',
+      muffler:
+        path('M14 68C26 76 42 76 54 68L54 79C42 87 24 87 11 79Z', K) +
+        path('M20 82L32 84L28 104H16Z', K2),
+      bow: path('M44 78L30 70V88ZM44 78L58 70V88Z', K) + ci(44, 78, 4, K2),
+      medal:
+        ln('M14 74Q34 92 53 74', K, 4) +
+        ci(35, 92, 7.4, lch(0.84, 0.15, 88)) +
+        ci(35, 92, 4, lch(0.74, 0.14, 78)),
+      cap:
+        path('M16 28C18 6 54 2 62 24Q38 20 16 28Z', K) +
+        path('M52 20C64 14 76 18 80 24C70 28 62 28 54 26Z', K2),
+      beads: [
+        [16, 72],
+        [23, 77],
+        [31, 80],
+        [39, 80],
+        [47, 77],
+        [53, 72],
+      ]
+        .map(([a, b], i) => ci(a!, b!, 4, i % 2 ? K : '#fffaf0'))
+        .join(''),
+    }[p.wear]
+    return {
+      body:
+        crest + form(NECK, c, art, 'M-4 -4H14C2 30 20 60 18 108H-4Z') + bill + eyes + prop + wear,
     }
-    if (sp === 'cockatiel') {
-      behind = up
-        ? p('M46 24C40 14 42 5 34 1C46 0 52 8 53 14C55 9 60 5 64 5C60 11 58 18 56 24Z', F)
-        : p('M44 24C46 14 56 10 68 12C62 15 60 19 58 25Z', F)
-      face =
-        p('M50 17C66 18 72 34 68 50C64 62 36 62 32 50C28 34 34 18 50 17Z', F) +
-        ci(34.6, 55.6, 6.6, X) +
-        ci(65.4, 55.6, 6.6, X)
-      front = eyes(12.6, 42.6, mix(F, '#ffffff', 0.55)) + hook(46.6, 6.2, 14)
-    }
-    if (sp === 'lovebird') {
-      face =
-        p('M50 18C70 19 79 40 75 56C70 74 30 74 25 56C21 40 30 19 50 18Z', F) +
-        (ck === 'masked'
-          ? p('M24 64Q50 84 76 64V80H24Z', X)
-          : p('M50 20C60 20 66 26 68 33Q50 27 32 33C34 26 40 20 50 20Z', mix(F, '#d6452f', 0.42)))
-      front =
-        ci(35.6, 43.6, 7.4, '#fbf8f2') +
-        ci(64.4, 43.6, 7.4, '#fbf8f2') +
-        eyes(14.4, 43.6, '#fbf8f2') +
-        hook(45, 8.4, 19)
-    }
-    if (sp === 'macaw') {
-      const scarlet = ck === 'scarlet'
-      face =
-        p('M28 42C30 34 40 34 44 41C46 52 44 62 38 64C30 62 26 52 28 42Z', F) +
-        p('M72 42C70 34 60 34 56 41C54 52 56 62 62 64C70 62 74 52 72 42Z', F) +
-        `<g stroke="${scarlet ? '#c9453c' : '#33303c'}" stroke-width="1.1" fill="none" stroke-linecap="round" opacity=".7"><path d="M31 53Q36 55 41 53M32 57.4Q37 59 41 57.4M69 53Q64 55 59 53M68 57.4Q63 59 59 57.4"/></g>` +
-        (scarlet ? '' : p('M30 30Q50 14 70 30Q50 24 30 30Z', X))
-      front =
-        eyes(14, 44.4, '#ffffff', '#e8cf6a') +
-        p('M42 62Q50 58 58 62Q57 74 50 75Q43 74 42 62Z', '#2b2a32') +
-        hook(40, 10, 31, K, scarlet ? '#c9a87c' : '#15141b') +
-        (scarlet ? p('M44.6 62.6Q50 73 55.4 62.6Q53 69.4 50 71Q47 69.4 44.6 62.6Z', '#2b2a32') : '')
-    }
-    if (sp === 'cockatoo') {
-      behind = up
-        ? plume(25, X, [
-            [-44, 0.8],
-            [-22, 0.96],
-            [24, 0.94],
-            [46, 0.76],
-            [0, 1.02],
-          ]) +
-          plume(15, H, [
-            [-34, 0.9],
-            [-12, 1],
-            [12, 1],
-            [34, 0.9],
-          ])
-        : p('M36 25C40 12 56 8 72 13C66 16 64 21 62 27Z', X) +
-          p('M36 26C42 16 54 14 64 18C60 21 58 24 57 28Z', H)
-      const blush = mix(F, ck === 'snow' ? '#f7d64a' : '#d85f80', 0.3)
-      face = ci(33, 57, 7, blush) + ci(67, 57, 7, blush)
-      front = eyes(13, 43, mix(H, '#8fa3b8', 0.45)) + hook(44.6, 8.6, 20)
-    }
-    if (sp === 'canary') {
-      face =
-        ell(50, 64, 19, 13, F) +
-        p('M50 21C58 21 63 24 66 29Q50 24 34 29C37 24 42 21 50 21Z', X, 'opacity=".7"')
-      front = eyes(15.6, 45, mix(H, '#ffffff', 0.4)) + cone(51, 6.4, 10)
-    }
-    if (sp === 'finch') {
-      face =
-        ell(31, 57, 9.6, 8.6, F) +
-        ell(69, 57, 9.6, 8.6, F) +
-        ln('M37 49Q39.6 56 37.6 64M63 49Q60.4 56 62.4 64', X, 2.5) +
-        p('M30 72Q50 82 70 72V82H30Z', X)
-      front = eyes(14.4, 43.6, mix(H, '#ffffff', 0.4)) + cone(49, 7.6, 13)
-    }
-    if (sp === 'grey') {
-      face =
-        p('M50 30C60 28 72 34 72 44C72 54 62 58 56 54H44C38 58 28 54 28 44C28 34 40 28 50 30Z', F) +
-        `<g stroke="${mix(H, '#000000', 0.22)}" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M34 26q3 3 6 0q3 3 6 0q4 3 8 0q3 3 6 0q3 3 6 0M31 62q3 3.4 6.4 0q3 3.4 6 0M56.6 62q3 3.4 6 0q3.4 3.4 6.4 0M36 68q4 3.4 7 0M57 68q3 3.4 7 0"/></g>`
-      front = eyes(13.4, 43.4, '#ffffff', '#f0d25a') + hook(43.6, 8.8, 21)
-    }
-    const chest =
-      sp === 'finch'
-        ? `<g stroke="${X}" stroke-width="1.8" fill="none" opacity=".75"><path d="M38 80Q50 86 62 80M37 86Q50 92 63 86M37 92Q50 98 63 92"/></g>`
-        : sp === 'grey'
-          ? `<g stroke="${mix(B, '#000000', 0.2)}" stroke-width="1.5" fill="none" stroke-linecap="round"><path d="M40 82q3.4 4 6.8 0q3.4 4 6.8 0q3.4 4 6.8 0M42 90q3.4 4 6.8 0q3.4 4 6.8 0M40 97q3.4 4 6.8 0q3.4 4 6.8 0q3.4 4 6.8 0"/></g>`
-          : sp === 'macaw' && ck === 'scarlet'
-            ? p('M25 90C25 80 28 74 33 70C36 77 37 84 37 90Z', X) +
-              p('M75 90C75 80 72 74 67 70C64 77 63 84 63 90Z', X)
-            : ''
-    const y = 74
-    const worn =
-      wear === 'bandana'
-        ? p(`M32 ${y}Q50 ${y + 13} 68 ${y}Q62 ${y + 21} 50 ${y + 27}Q38 ${y + 21} 32 ${y}Z`, W) +
-          [
-            [-10, 10],
-            [0, 14],
-            [10, 10],
-            [-4, 20],
-            [5, 20],
-          ]
-            .map(([dx, dy]) => ci(50 + dx!, y + dy!, 1.5, '#ffffff', 'opacity=".85"'))
-            .join('')
-        : wear === 'bow'
-          ? p(
-              `M50 ${y + 9}L37 ${y + 1.5}Q34.5 ${y + 9} 37 ${y + 17}ZM50 ${y + 9}L63 ${y + 1.5}Q65.5 ${y + 9} 63 ${y + 17}Z`,
-              W,
-            ) + p(rr(46.4, y + 5.2, 7.2, 7.8, 3), WD)
-          : wear === 'muffler'
-            ? p(`M58 ${y + 5}L68 ${y + 7}L70 102H59Z`, WD) +
-              p(`M29 ${y - 4}Q50 ${y + 10} 71 ${y - 4}L72 ${y + 5}Q50 ${y + 20} 28 ${y + 5}Z`, W) +
-              ln(
-                `M36 ${y + 3}L35 ${y + 9}M45 ${y + 6}V${y + 12}M55 ${y + 6}V${y + 12}M64 ${y + 3}L65 ${y + 9}`,
-                '#ffffff',
-                1.8,
-                'opacity=".7"',
-              )
-            : ''
-    const scarf = wear === 'muffler'
-    const picks: Record<string, unknown> = { species: sp, plumage: ck, wear, setting: place }
-    if (sp === 'cockatiel' || sp === 'cockatoo' || opts.crest === 'up') picks.crest = crest
-    return framed(
-      id,
-      shapeOf(opts.shape, 'circle'),
-      bg,
-      [`<clipPath id="${CL}"><path d="${hd}"/></clipPath>`],
-      ci(50, 56, 43, bg2) +
-        back +
-        chest +
-        (scarf ? worn : '') +
-        `<g transform="rotate(${tilt} 50 74)">${behind}${p(hd, H)}<g clip-path="url(#${CL})">${face}<path d="M66 18C82 34 76 62 58 77H82V18Z" fill="#000000" opacity=".09"/></g>${front}</g>` +
-        (scarf ? '' : worn),
-      picks,
-      undefined,
-      'circle',
-    )
   },
-}
+})

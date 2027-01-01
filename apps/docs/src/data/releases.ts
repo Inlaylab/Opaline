@@ -7,6 +7,32 @@ export type Notes = { New?: string[]; Improved?: string[]; Changed?: string[]; F
 export type Human = { title: string; summary: string; date?: string; notes: Notes }
 
 export const RELEASES: Record<string, Human> = {
+  '3.0.0': {
+    title: '25 styles redrawn and five new ones',
+    summary:
+      'New art for 25 styles, five new styles and four retired, for 62 in all. Existing seeds draw new avatars in the redrawn styles; stay on 2.x to keep the old ones.',
+    notes: {
+      New: [
+        'Pockets, Softies, Minis, Skies and Orbits: animals in pockets, hand-sewn toys, tiny people on stands, skies in a shape, and space with a visitor.',
+        'Critters, Plush, Gradient and Cosmos take `eyes`, for eyes only that style has.',
+        '`--avatar-bg` colours the background of the redrawn and new styles.',
+      ],
+      Improved: [
+        'People: Studio, Crew, Faces, Vapor, Halftone, Offset and Sketch each have a look and eyes of their own.',
+        'Paws mixes five pets and four birds with any coat and marking. Beaks draws twelve birds side-on, and Mascots eighteen fans with a sticker edge.',
+        'Clay is stop-motion puppets, Automata has lit screens and still takes `state`, and Rovers look through camera lenses.',
+        'Morph, Beam, Grain, Mugs and Socks have new shapes, eyes and colours.',
+        'Pip keeps its shapes and pill eyes, and gains a background, eye moods and two-colour patterns.',
+        'Glass sets a monogram into leaded panes. Blueprint and Massing are worked out in 3D, with a `view`.',
+        'The npm package is 309 KB, down from 368 KB, and most redrawn styles are smaller.',
+      ],
+      Changed: [
+        'Every redrawn style takes `color` and `tone`. Many of their other options changed: the migration guide lists them.',
+        'Beasties, Blocks, Mood and Visor are retired. Try Clay, Shapelings, Doodle and Automata.',
+        'Reel, Moji, Chibi and Botanical get a small touch-up. The other 28 styles draw exactly the same bytes.',
+      ],
+    },
+  },
   '2.0.0': {
     title: '42 new styles and colour presets',
     date: '2026-12-26',

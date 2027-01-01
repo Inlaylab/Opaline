@@ -30,6 +30,6 @@ Skin tone depends only on the seed.
 
 Any option you set fixes that part; the seed fills in the rest. A value the style does not know falls back to the seeded one.
 
-Every style also takes `seed`, `size`, `status`, `title` and `alt`: see [Customize](../../README.md#customize).
+Every style also takes `seed`, `size`, `status`, `title` and `alt`: see [Options](../../README.md#options).
 
 See every value drawn on the [Moji page](https://opaline.inlaylab.dev/styles/moji/), or try it in the [playground](https://opaline.inlaylab.dev/playground/?style=moji).

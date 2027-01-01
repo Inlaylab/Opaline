@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { createAvatar } from '../src/index.ts'
 import { dinos } from '../src/styles/dinos.ts'
-import { pip } from '../src/styles/pip.ts'
+import { plush } from '../src/styles/plush.ts'
 
 const seeds = Array.from({ length: 50 }, (_, i) => `dino-${i}`)
 const opts = dinos.options as Record<string, readonly unknown[]>
@@ -45,14 +45,14 @@ test('the seed keeps its hue and body colour across styles', () => {
   const c1 = (svg: string) => /--avatar-c1, (#[0-9a-f]{6})/.exec(svg)?.[1]
   for (const seed of seeds) {
     expect(createAvatar(dinos, { seed }).toJSON().hue).toBe(
-      createAvatar(pip, { seed }).toJSON().hue,
+      createAvatar(plush, { seed }).toJSON().hue,
     )
     for (const palette of ['warm', 'mono'] as const)
       expect(createAvatar(dinos, { seed, palette }).toJSON().hue).toBe(
-        createAvatar(pip, { seed, palette }).toJSON().hue,
+        createAvatar(plush, { seed, palette }).toJSON().hue,
       )
     expect(c1(createAvatar(dinos, { seed }).svg)).toBe(
-      c1(createAvatar(pip, { seed, face: false }).svg),
+      c1(createAvatar(plush, { seed, face: false }).svg),
     )
   }
 })

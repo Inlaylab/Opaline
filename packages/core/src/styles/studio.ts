@@ -1,566 +1,513 @@
-import type { Rendered, Style } from '../create.ts'
+import type { Style } from '../create.ts'
+import { contrast } from '../color.ts'
+import { box, col, family, lineOn, type FamilyOptions, type Lch } from '../parts/family.ts'
+import { ci, ell, ln, p as path } from '../parts/kit.ts'
+import { PRESETS } from '../parts/palette.ts'
 import {
-  BU,
-  BUST_MOUTHS,
-  BUST_OUTFITS,
-  type BustOptions,
-  bustParts,
-  hairShade,
-  seedHair,
-} from '../parts/bust.ts'
-import { cast8, cutsOf, frame8, type CastSpec } from '../parts/bust8.ts'
-import * as C8 from '../parts/cuts8.ts'
-import {
-  ci,
-  clip,
-  ell,
-  f1,
-  framed,
-  hueOf,
-  keepOf,
-  lch,
-  ln,
-  p,
-  pk,
-  rr,
-  shapeOf,
-  SHAPE_NAMES,
-  skinOf,
-  smooth,
-  two,
+  beardOf,
+  drawSkin,
+  HAIR_DRAW,
   HAIR_NAMES,
+  hairTone,
+  isGrey,
+  SKIN_LCH,
+  SKIN_NAMES,
   SKIN_OPTION,
+  skinTone,
   type HairName,
   type SkinName,
-} from '../parts/kit.ts'
-import { PRESETS, type PaletteName } from '../parts/palette.ts'
-import type { PersonaShape } from '../parts/persona.ts'
+} from '../parts/people.ts'
+import { lch } from './paint.ts'
 
-export type StudioHair =
-  | 'lob'
-  | 'waves'
-  | 'curtains'
-  | 'sleek'
-  | 'sidebraid'
-  | 'cornrows'
-  | 'bulky'
-  | 'short'
-  | 'fade'
-  | 'swoopfade'
-  | 'cloudfro'
-  | 'shoulder'
-  | 'centerpart'
-  | 'sweepfringe'
-export type StudioOutfit =
-  | 'boat'
-  | 'cowl'
-  | 'ruffle'
-  | 'shawl'
-  | 'doublebreast'
-  | 'henley'
-  | 'hoodie'
-  | 'scoop'
-  | 'overalls'
-  | 'zip'
-  | 'blazer'
-  | 'crew'
-  | 'turtle'
-  | 'shirt'
-export type StudioBeard =
-  'none' | 'stubble' | 'boxed' | 'goatee' | 'moustache' | 'circle' | 'curled' | 'long' | 'short'
-export type StudioBackdrop = 'sage' | 'sand' | 'mist' | 'blush'
-export type StudioPattern =
-  | 'plain'
-  | 'stripes'
-  | 'pinstripe'
-  | 'plaid'
-  | 'gingham'
-  | 'dots'
-  | 'confetti'
-  | 'petals'
-  | 'arcs'
-  | 'waves'
-  | 'leaves'
-  | 'terrazzo'
-  | 'chevron'
-  | 'rib'
-export type StudioJewel = 'none' | 'hoops' | 'studs' | 'necklace'
-export type StudioExtra = 'none' | 'sunhat' | 'bucket' | 'beret' | 'headband'
-export type StudioEyes = 'open' | 'lashes' | 'happy' | 'wink' | 'sleepy'
-export type StudioMouth =
-  | 'smile'
-  | 'full'
-  | 'dimple'
-  | 'side'
-  | 'beam'
-  | 'flat'
-  | 'laugh'
-  | 'lopsided'
-  | 'grin'
-  | 'smirk'
-  | 'calm'
-  | 'o'
-export type StudioOptions = Pick<BustOptions, 'glasses'> & {
-  hair?: StudioHair
-  /** Skin tone; the seed picks one when unset. */
-  skin?: SkinName
-  /** Natural hair colour; the seed picks one when unset. */
-  haircolor?: HairName
-  outfit?: StudioOutfit
-  mouth?: StudioMouth
-  /** Never seeded on women, cuts women also wear, or grey or white hair; set it to have one anyway. */
-  beard?: StudioBeard
-  eyes?: StudioEyes
-  backdrop?: StudioBackdrop
-  /** A print on the top. */
-  pattern?: StudioPattern
-  /** A necklace hides under a turtleneck. */
-  jewel?: StudioJewel
-  /** A hat. */
-  extra?: StudioExtra
-  palette?: PaletteName
-  /** Default `circle`. */
-  shape?: PersonaShape
+const PARTS = {
+  hair: [
+    'crop',
+    'quiff',
+    'afro',
+    'curls',
+    'bob',
+    'long',
+    'locs',
+    'buns',
+    'bald',
+    'ponytail',
+    'braids',
+    'wavy',
+    'flattop',
+    'fringe',
+    'fade',
+    'sidepart',
+    'topknot',
+    'cap',
+    'beanie',
+    'headband',
+  ],
+  head: ['oval', 'round', 'square', 'long'],
+  eyes: ['open', 'soft', 'smile', 'wink', 'side', 'lashes', 'wide'],
+  brows: ['soft', 'flat', 'arched', 'bold'],
+  nose: ['soft', 'button', 'long', 'wide'],
+  mouth: ['smile', 'closed', 'grin', 'lips', 'side', 'flat', 'laugh', 'beam', 'oh'],
+  beard: ['none', 'stubble', 'moustache', 'goatee', 'full', 'curled'],
+  glasses: ['none', 'round', 'square', 'cateye', 'half'],
+  outfit: [
+    'crew',
+    'collar',
+    'hoodie',
+    'rollneck',
+    'vneck',
+    'stripes',
+    'blazer',
+    'dungarees',
+    'cardigan',
+    'dots',
+  ],
+  extra: ['none', 'freckles', 'earrings', 'studs', 'necklace'],
+} as const
+/** The seed's own hue, or its companion, as a hair dye. */
+type Dye = 'own' | 'mate'
+const MORE = {
+  skin: SKIN_OPTION,
+  haircolor: /* @__PURE__ */ [...HAIR_NAMES, 'own', 'mate'] as readonly (HairName | Dye)[],
 }
+export type StudioOptions = FamilyOptions<
+  typeof PARTS & { skin: readonly SkinName[]; haircolor: readonly (HairName | Dye)[] }
+>
 
-const CAST: CastSpec = {
-  key: 'cast-studio',
-  cuts: {
-    lob: C8.lob,
-    sleek: C8.sleek,
-    sidebraid: C8.sidebraid,
-    cornrows: C8.cornrows,
-    swoopfade: C8.swoopfade,
-    cloudfro: C8.cloudfro,
-    shoulder: C8.shoulder,
-    centerpart: C8.centerpart,
-    sweepfringe: C8.sweepfringe,
-  },
-  w: ['waves', 'curtains', 'sleek', 'sidebraid', 'cornrows', 'bulky', 'lob'],
-  m: ['short', 'fade', 'swoopfade', 'cloudfro', 'shoulder', 'centerpart', 'sweepfringe'],
-  heads: ['long', 'heart', 'diamond', 'egg', 'square'],
-  eyes: ['almond', 'cat', 'narrow', 'hooded'],
-  brows: ['arch', 'high', 'soft', 'one'],
-  mouths: ['smile', 'full', 'dimple', 'side', 'beam', 'flat'],
-  outs: ['boat', 'cowl', 'ruffle', 'shawl', 'doublebreast', 'henley'],
-  noses: ['long', 'line', 'hook'],
+/** The short cuts a seeded beard may come with. */
+export const STUDIO_BEARDABLE: readonly string[] = [
+  'crop',
+  'quiff',
+  'afro',
+  'curls',
+  'bald',
+  'flattop',
+  'fade',
+  'sidepart',
+  'cap',
+  'beanie',
+  'locs',
+]
+const HEADS = {
+  oval: 'M25 47C25 30 34 21 50 21C66 21 75 30 75 47C75 67 64 83 50 83C36 83 25 67 25 47Z',
+  round: 'M23 50C23 31 34 21 50 21C66 21 77 31 77 50C77 70 66 81 50 81C34 81 23 70 23 50Z',
+  square: 'M25 46C25 30 34 21 50 21C66 21 75 30 75 46V60C75 74 65 82 50 82C35 82 25 74 25 60Z',
+  long: 'M27 46C27 30 36 20 50 20C64 20 73 30 73 46C73 68 62 86 50 86C38 86 27 68 27 46Z',
 }
-export const STUDIO_HAIR = cutsOf(CAST) as readonly StudioHair[]
-const uniq = <T>(...l: (readonly T[])[]): T[] => [...new Set(l.flat())]
-export const STUDIO_OUTFITS = uniq(CAST.outs, BUST_OUTFITS) as readonly StudioOutfit[]
-export const STUDIO_MOUTHS = uniq<string>(CAST.mouths!, BUST_MOUTHS, [
-  'o',
-]) as readonly StudioMouth[]
-export const STUDIO_BEARDS: readonly StudioBeard[] = [
-  'none',
-  'stubble',
-  'boxed',
-  'goatee',
-  'moustache',
-  'circle',
-  'curled',
-  'long',
-  'short',
+const WHITE = '#ffffff'
+const LID = '#170a05'
+/** Irises from nature; the first three also read on deep skin. */
+const IRISES: readonly Lch[] = [
+  [0.3, 0.05, 45],
+  [0.36, 0.07, 50],
+  [0.45, 0.08, 60],
+  [0.5, 0.08, 120],
+  [0.55, 0.09, 235],
+  [0.52, 0.03, 250],
 ]
-export const STUDIO_BACKDROPS: readonly StudioBackdrop[] = ['sage', 'sand', 'mist', 'blush']
-export const STUDIO_PATTERNS: readonly StudioPattern[] = [
-  'plain',
-  'stripes',
-  'pinstripe',
-  'plaid',
-  'gingham',
-  'dots',
-  'confetti',
-  'petals',
-  'arcs',
-  'waves',
-  'leaves',
-  'terrazzo',
-  'chevron',
-  'rib',
-]
-export const STUDIO_JEWELS: readonly StudioJewel[] = ['none', 'hoops', 'studs', 'necklace']
-export const STUDIO_EXTRAS: readonly StudioExtra[] = [
-  'none',
-  'sunhat',
-  'bucket',
-  'beret',
-  'headband',
-]
-export const STUDIO_EYES: readonly StudioEyes[] = ['open', 'lashes', 'happy', 'wink', 'sleepy']
-const ARC = ['M39.6 48Q43 44.6 46.4 48', 'M53.6 48Q57 44.6 60.4 48'] as const
-/** Cuts that rise high or wide: no beret, headband or sunhat over them. */
-const BIG = ['bulky', 'cloudfro']
-const BG: Record<StudioBackdrop, readonly [number, number, number]> = {
-  sage: [0.9, 0.035, 150],
-  sand: [0.92, 0.04, 75],
-  mist: [0.92, 0.025, 240],
-  blush: [0.92, 0.035, 20],
-}
-const IRIS: readonly (readonly [number, number, number])[] = [
-  [0.38, 0.07, 50],
-  [0.45, 0.09, 75],
-  [0.5, 0.09, 150],
-  [0.52, 0.1, 240],
-  [0.32, 0.05, 40],
-]
+/** Long hair parted in the middle, shared by three cuts. */
+const PARTED = 'M21 56C17 26 30 11 50 11C70 11 83 26 79 56C76 42 62 36 50 22C38 36 24 42 21 56Z'
 
-/** A cloth print as a tile: `a` the ground, `b` the print, `c` a third colour. */
-function print(k: StudioPattern, id: string, a: string, b: string, c: string): string {
-  const T = (w: number, h: number, x: string) =>
-    `<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${w}" height="${h}" fill="${a}"/>${x}</pattern>`
-  const S = (d: string, col: string, w: number, x = '') =>
-    `<path d="${d}" stroke="${col}" stroke-width="${w}"${x ? ' ' + x : ''}/>`
-  switch (k) {
-    case 'stripes':
-      return T(9, 9, S('M0 2.6H9', b, 3))
-    case 'pinstripe':
-      return T(3.4, 9, S('M1.7 0V9', b, 0.55))
-    case 'plaid':
-      return T(
-        12,
-        12,
-        S('M3 0V12M0 3H12', b, 2.4, 'opacity=".6"') + S('M8.6 0V12M0 8.6H12', c, 0.7),
-      )
-    case 'gingham':
-      return T(6, 6, S('M0 1.5H6M1.5 0V6', b, 3, 'opacity=".5"'))
-    case 'dots':
-      return T(6.4, 6.4, ci(1.6, 1.6, 1.1, b) + ci(4.8, 4.8, 1.1, b))
-    case 'confetti':
-      return T(13, 13, ln('M2 3L4.6 4.4M9 2V5M6 8.4L8.4 7M2.6 10.6L4 12.4M11 9.4H12.6', b, 1.2))
-    case 'petals':
-      return T(
-        15,
-        15,
-        [
-          [4, 4],
-          [11.6, 11.4],
-        ]
+/** People: calm drawn eyes under a lid, with brows and mouth for the mood. */
+export const studio: Style<StudioOptions> = /* @__PURE__ */ family({
+  name: 'studio',
+  parts: PARTS,
+  more: MORE,
+  rare: { glasses: 0.28, beard: 0.55, extra: 0.45 },
+  palettes: PRESETS.people,
+  draw({ rng, g, p, opts, h, m, o, deep, inside, form }) {
+    // Skin has its own fork, so it is never tied to hair, clothes or expression.
+    const drawnSkin = drawSkin(rng)
+    const asked = SKIN_NAMES.indexOf(opts.skin as SkinName)
+    const at = asked < 0 ? drawnSkin : asked
+    const tone = skinTone(at)
+    const skin: Lch = SKIN_LCH[at]!
+    const L = skin[0]
+
+    const drawnHair = g.pick(HAIR_DRAW)
+    const dyed = g.next() < 0.13
+    const dyeTo = g.pick(['own', 'mate'] as const)
+    const irisAt = g.next()
+    const wornOwn = g.next() < 0.3
+    const known = (MORE.haircolor as readonly unknown[]).includes(opts.haircolor)
+    const dye: unknown = known ? opts.haircolor : dyed ? dyeTo : 0
+    const isDye = dye === 'own' || dye === 'mate'
+    const natural = known && !isDye ? HAIR_NAMES.indexOf(opts.haircolor as HairName) : drawnHair
+    const nt = hairTone(natural)
+    const hair: Lch = isDye ? [0.6, 0.16, dye === 'own' ? h : o] : [nt.l, nt.c, nt.h]
+    const H = col(hair)
+    const shine = lch(hair[0] + (hair[0] < 0.35 ? 0.14 : 0.07), hair[1], hair[2])
+    const under = lch(hair[0] - 0.06, hair[1], hair[2])
+
+    const cut = p.hair
+    // A seeded beard only comes with short cuts, and never with grey or white hair.
+    if (
+      !PARTS.beard.includes(opts.beard!) &&
+      (!STUDIO_BEARDABLE.includes(cut) || (!isDye && isGrey(natural)))
+    )
+      p.beard = 'none'
+
+    const line = lineOn(tone.b)
+    // Light lines on deep skin look heavier than dark ones on light skin, so they are drawn finer.
+    const fine = L < 0.5 ? 2.2 : 3
+    const top = (d: string) => form(d, hair)
+    const glint = (d: string, w = 2.6) => ln(d, shine, w)
+    const cap = (low: string) =>
+      top(`M22 50C18 27 31 12 50 12C69 12 82 27 78 50C76 47 75 43 74 39${low}C25 43 24 47 22 50Z`) +
+      glint('M29 29C32 21 39 17 46 16.6')
+    const cloth: Lch = deep ? [0.84, 0.1, m] : [0.5, 0.14, m]
+    const band = lch(cloth[0] + (deep ? -0.1 : 0.12), cloth[1], m)
+    const curl = (xs: number[], ys: number[], r: number) =>
+      xs.map((x, i) => ci(x, ys[i]!, r, H)).join('')
+    const tufts = path('M24 44H76V62H24Z', H)
+    // Behind the head, then in front of it.
+    const [back, front] = {
+      bald: () => ['', ''],
+      crop: () => ['', cap('C66 30 34 30 26 39')],
+      fade: () => [
+        '',
+        top('M28 33C28 18 38 13 50 13C62 13 72 18 72 33C64 27 36 27 28 33Z') +
+          path(
+            'M24 46C23 38 25 32 28 29L29 38C27 40 26 43 25 47ZM76 46C77 38 75 32 72 29L71 38C73 40 74 43 75 47Z',
+            lch((hair[0] + L) / 2, hair[1], hair[2]),
+          ),
+      ],
+      quiff: () => [
+        '',
+        cap('C70 33 62 31 56 33C44 36 32 33 26 39') +
+          top('M29 25C30 7 58 2 73 13C67 14 65 18 67 26C54 20 41 20 29 25Z') +
+          glint('M36 17C42 11 51 9 58 10', 2.4),
+      ],
+      sidepart: () => [
+        '',
+        top(
+          'M22 50C17 26 31 11 51 11C70 11 83 27 78 50C76 44 74 38 69 33C56 35 44 31 38 23C35 31 27 38 22 50Z',
+        ) + glint('M43 19C50 15 60 16 67 22', 2.4),
+      ],
+      flattop: () => [
+        '',
+        top(
+          'M24 44C22 32 23 20 25 11C40 7 60 7 75 11C77 20 78 32 76 44C74 38 73 34 71 32C58 28 42 28 29 32C27 34 26 38 24 44Z',
+        ),
+      ],
+      afro: () => [
+        top('M50 1C75 1 91 17 91 38C91 55 82 65 73 67H27C18 65 9 55 9 38C9 17 25 1 50 1Z') +
+          glint('M20 29C23 18 31 11 41 8.5', 2.8),
+        path('M21 50C18 28 32 17 50 17C68 17 82 28 79 50C75 39 67 34 50 34C33 34 25 39 21 50Z', H),
+      ],
+      curls: () => [
+        curl([22, 29, 41, 55, 68, 77], [36, 23, 15, 14, 20, 33], 12),
+        path('M24 43C28 27 72 27 76 43C73 23 62 16 50 16C38 16 27 23 24 43Z', H) +
+          curl([30, 41, 53, 65], [31, 27, 26, 30], 7) +
+          glint('M23 20Q27 15 31 20M37 11Q41 6 45 11M52 11Q56 6 60 11', 2),
+      ],
+      bob: () => [
+        path(
+          'M50 9C78 9 86 28 85 50V70C85 78 80 80 75 80H25C20 80 15 78 15 70V50C14 28 22 9 50 9Z',
+          H,
+        ),
+        top(
+          'M21 52C17 26 30 11 50 11C70 11 83 26 79 52C77 46 76 42 75 38.5C60 40 40 40 25 38.5C24 42 23 46 21 52Z',
+        ) + glint('M29 26C32 20 38 16.6 45 16'),
+      ],
+      fringe: () => [
+        path('M50 9C76 9 83 28 82 48C82 58 80 64 78 68H22C20 64 18 58 18 48C17 28 24 9 50 9Z', H),
+        top(
+          'M20 54C17 26 30 11 50 11C70 11 83 26 80 54C78 48 77 44 76 40C72 41 69 39 66 35C60 41 52 41 47 36C41 42 31 42 25 40C23 44 22 48 20 54Z',
+        ) + glint('M29 26C32 20 38 16.6 45 16'),
+      ],
+      long: () => [
+        path('M50 8C80 8 86 30 87 54C88 74 92 88 94 104H6C8 88 12 74 13 54C14 30 20 8 50 8Z', H),
+        top(PARTED) + glint('M28 27C31 20 37 16.4 43 15.4'),
+      ],
+      wavy: () => [
+        path(
+          'M50 7C78 7 87 24 86 40C92 48 86 56 90 66C96 76 88 84 92 94V104H8V94C12 84 4 76 10 66C14 56 8 48 14 40C13 24 22 7 50 7Z',
+          H,
+        ),
+        top('M21 56C16 26 32 10 52 10C72 10 84 28 79 56C77 46 74 36 62 28C52 38 30 36 21 56Z') +
+          glint('M28 27C31 20 37 16.4 43 15.4'),
+      ],
+      ponytail: () => [
+        top('M70 14C90 10 96 30 90 46C87 56 91 64 84 72C78 66 78 56 79 46C80 34 76 26 66 24Z'),
+        cap('C60 26 40 26 26 39') + ci(74, 18, 4.2, lch(0.7, 0.15, h)),
+      ],
+      topknot: () => [
+        ci(50, 9, 10.5, H) + glint('M43 6Q46 1.6 51 1.8', 2.2),
+        cap('C62 27 38 27 26 39') + ln('M43 16Q50 19 57 16', lch(0.7, 0.15, h), 3.4),
+      ],
+      buns: () => [
+        ci(24, 18, 11.5, H) + ci(76, 18, 11.5, under) + glint('M17 17Q18 12 23 10.6', 2.4),
+        cap('C60 27 54 27 50 20C46 27 40 27 26 39'),
+      ],
+      braids: () => [
+        [21, 79]
           .map(
-            ([x, y]) =>
-              Array.from({ length: 5 }, (_, i) => {
-                const q = (i / 5) * 6.283
-                return ci(x! + 1.9 * Math.cos(q), y! + 1.9 * Math.sin(q), 1.35, b)
-              }).join('') + ci(x!, y!, 1.1, c),
+            (x) =>
+              [56, 66, 76, 86]
+                .map((y, i) => ell(x + (i % 2 ? 1.2 : -1.2), y, 6.2, 6.6, i % 2 ? under : H))
+                .join('') + box(x - 3.4, 91, 6.8, 4, 2, lch(0.72, 0.15, h)),
           )
           .join(''),
-      )
-    case 'arcs':
-      return T(
-        12,
-        12,
-        ln(
-          'M1.6 5.6A2.4 2.8 0 0 1 6.4 5.6M3.2 5.6A.8 1.1 0 0 1 4.8 5.6M7.4 11.4A2.2 2.8 0 0 1 11.8 11.4M8.8 11.4A.8 1.1 0 0 1 10.4 11.4',
-          b,
-          0.85,
-        ),
-      )
-    case 'waves':
-      return T(10, 6, ln('M0 3Q2.5 0 5 3T10 3', b, 1.1))
-    case 'leaves':
-      return T(
-        12,
-        14,
-        p('M3 1Q6 4 3 8Q0 4 3 1ZM9 7Q12 10 9 14Q6 10 9 7Z', b) + ln('M3 2V7M9 8V13', a, 0.45),
-      )
-    case 'terrazzo':
-      return T(
-        16,
-        16,
-        p('M2 3L5 2L6 5L3 6ZM10 1L13 3L11 5ZM8 9L12 8L13 12L9 12ZM2 11L5 10L4 14Z', b) +
-          p('M13 14L15 13L15.4 15ZM7 6L8.4 7L7 7.6Z', c),
-      )
-    case 'chevron':
-      return T(8, 6, ln('M0 4.6L4 1.4L8 4.6', b, 1.4))
-    case 'rib':
-      return T(3, 6, S('M1 0V6', b, 0.9, 'opacity=".7"'))
-    default:
-      return ''
-  }
-}
+        top(PARTED) + glint('M28 27C31 20 37 16.4 43 15.4', 2.4),
+      ],
+      locs: () => [
+        [11, 16.5, 22, 27.5, 72.5, 78, 83.5, 89]
+          .map((x, i) =>
+            ln(
+              `M${50 + (x - 50) * 0.72} 26Q${x} 34 ${x} ${[62, 78, 88, 80, 82, 90, 76, 64][i]}`,
+              i > 3 ? under : H,
+              5.6,
+            ),
+          )
+          .join(''),
+        top('M20 50C16 26 30 11 50 11C70 11 84 26 80 50C76 42 69 35 50 32C31 35 24 42 20 50Z') +
+          glint('M50 12V31M41 13Q35 20 34 34M59 13Q65 20 66 34', 1.6),
+      ],
+      beanie: () => [
+        tufts,
+        form('M23 36C22 16 34 8 50 8C66 8 78 16 77 36Z', cloth) +
+          box(20, 30, 60, 11, 5.5, band) +
+          ci(50, 7, 6, lch(0.95, 0.02, h)),
+      ],
+      cap: () => [
+        tufts,
+        form('M23 36C22 17 34 9 50 9C66 9 78 17 77 36Z', cloth) +
+          path(
+            'M18 37C32 27 68 27 82 37C84 41 82 43.6 78 42.4C62 36.4 38 36.4 22 42.4C18 43.6 16 41 18 37Z',
+            band,
+          ) +
+          ci(50, 9.4, 2.4, band),
+      ],
+      headband: () => [
+        top('M50 2C74 2 90 18 90 38C90 54 82 64 72 66H28C18 64 10 54 10 38C10 18 26 2 50 2Z'),
+        path('M21 48C18 28 32 17 50 17C68 17 82 28 79 48C75 39 67 34 50 34C33 34 25 39 21 48Z', H) +
+          ln('M24 37C34 25 66 25 76 37', col(cloth), 6.5),
+      ],
+    }[cut]()
 
-/** An editorial bust in soft flat colour: prints, jewellery and hats on a quiet ground. */
-export const studio: Style<StudioOptions> = {
-  name: 'studio',
-  defaults: { shape: 'circle' },
-  options: {
-    hair: STUDIO_HAIR,
-    skin: SKIN_OPTION,
-    haircolor: HAIR_NAMES,
-    outfit: STUDIO_OUTFITS,
-    mouth: STUDIO_MOUTHS,
-    glasses: ['none', 'round', 'square'],
-    beard: STUDIO_BEARDS,
-    eyes: STUDIO_EYES,
-    backdrop: STUDIO_BACKDROPS,
-    pattern: STUDIO_PATTERNS,
-    jewel: STUDIO_JEWELS,
-    extra: STUDIO_EXTRAS,
-    palette: PRESETS.people,
-    shape: SHAPE_NAMES,
-  },
-  render({ rng, id }, opts): Rendered {
-    // Every draw is always taken, in this order, so a set option never shifts the others.
-    const g = rng.fork('studio')
-    const h = hueOf(rng)
-    const sk = skinOf(rng, opts.skin)
-    const t = seedHair(g, opts.haircolor)
-    // The bust still draws whether the cut is a woman's or a man's (for the beard rules) and the glasses; the cast draws the rest.
-    const P = bustParts(g, { glasses: opts.glasses } as BustOptions, t)
-    const men = P.variant === 'men'
-    const C = cast8(
-      rng,
-      CAST,
-      opts,
-      { mouth: STUDIO_MOUTHS, outfit: STUDIO_OUTFITS, beard: STUDIO_BEARDS },
-      men,
-      t.grey,
-    )
-    const backdrop = pk(g, opts.backdrop, STUDIO_BACKDROPS)
-    const B = BG[backdrop]
-    const ink = lch(0.24, 0.03, 260)
-    const cloth = lch(0.56 + g.float(0, 0.14), 0.13, (h + 200) % 360)
-    const clothS = lch(0.42 + g.float(0, 0.08), 0.12, (h + 200) % 360)
-    const shirt = lch(0.95, 0.01, 90)
-    // Jewellery and hats come from their own fork, prints and the iris from another.
-    const g2 = rng.fork('studio-detail')
-    const W = !men
-    g2.pick(['plain', 'plain', 'stripes', 'dots', 'check']) // the lab's line print, kept so later draws stay in place
-    const drawnJewel = g2.pick<StudioJewel>(
-      W ? ['none', 'hoops', 'studs', 'necklace', 'hoops'] : ['none', 'none', 'none', 'studs'],
-    )
-    const jewel = STUDIO_JEWELS.includes(opts.jewel!) ? opts.jewel! : drawnJewel
-    const big = BIG.includes(C.hair) || C.tall
-    const drawnHat = g2.pick<StudioExtra>([
-      'none',
-      'none',
-      'none',
-      'none',
-      W && !big ? 'sunhat' : 'none',
-      !W && ['short', 'fade'].includes(C.hair) ? 'bucket' : 'none',
-      big ? 'none' : 'beret',
-      W && !big ? 'headband' : 'none',
-    ])
-    const extra = STUDIO_EXTRAS.includes(opts.extra!) ? opts.extra! : drawnHat
-    const hatC = lch(0.62 + g2.float(0, 0.2), 0.08, (h + 40) % 360)
-    const hatS = lch(0.42, 0.07, (h + 40) % 360)
-    const eyes = pk(g2, opts.eyes, ['open', 'open', 'lashes', 'happy', 'wink', 'sleepy'])
-    const drawnMouth = g2.pick([
-      C.mouth,
-      C.mouth,
-      C.mouth,
-      C.mouth,
-      C.mouth,
-      C.mouth,
-      C.mouth,
-      C.mouth,
-      'laugh',
-      'o',
-    ])
-    const mouth = (STUDIO_MOUTHS.includes(opts.mouth!) ? opts.mouth! : drawnMouth) as StudioMouth
-    const blush = g2.next() < 0.6
-    const g3 = rng.fork('studio-cloth')
-    const pattern = pk(g3, opts.pattern, ['plain', 'plain', 'plain', ...STUDIO_PATTERNS.slice(1)])
-    const iris = lch(...IRIS[g3.int(0, 4)]!)
-    // A small turn of the head and lean of the shoulders, from a fork of their own.
-    const pose = rng.fork('studio-pose')
-    const HT = `rotate(${f1(pose.float(-5, 5))} 50 72)`
-    const BT = `rotate(${f1(pose.float(-2.5, 2.5))} 50 104)`
-    const pc = lch(0.88, 0.05, (h + 200) % 360)
-    const gold = lch(0.78, 0.12, 82)
-    const ey = id('ey')
-    const defs: string[] = [clip(ey, C.eyes), clip(id('pr'), C.OUT.base)]
-    let prt = ''
-    if (pattern !== 'plain') {
-      defs.push(print(pattern, id('tp'), cloth, pc, lch(0.74, 0.12, (h + 30) % 360)))
-      prt = p(C.OUT.base, `url(#${id('tp')})`)
-    }
-    let s = p(
-      smooth([
-        [16, 30],
-        [30, 14],
-        [56, 10],
-        [80, 22],
-        [90, 46],
-        [84, 70],
-        [70, 62],
-        [54, 46],
-        [34, 44],
-        [20, 52],
-      ]),
-      lch(B[0] - 0.06, B[1] + 0.02, B[2]),
-      'opacity=".7"',
-    )
-    // Under a hat, no hair shows above its brim.
-    const hatY = { sunhat: 26, bucket: 30, beret: 27 }[extra as string]
-    if (hatY) defs.push(clip(id('hat'), `M0 ${hatY}H100V110H0Z`))
-    const under = (x: string) => (hatY && x ? `<g clip-path="url(#${id('hat')})">${x}</g>` : x)
-    const back = C.hb ? under(p(C.hb, t.s)) : ''
-    let body =
-      p(BU.neck, sk.s) +
-      p(C.OUT.base, cloth) +
-      prt +
-      // Folds: the far side and under the collar fall into shade.
-      `<g clip-path="url(#${id('pr')})">${ell(76, 100, 17, 22, clothS, 'opacity=".45"')}${p('M40 78Q50 88 60 78Q50 83 40 78Z', clothS, 'opacity=".5"')}</g>` +
-      (C.out === 'blazer' ? p('M40 78L50 104L60 78Z', shirt) : '') +
-      (C.OUT.over ? p(C.OUT.over, C.out === 'turtle' ? cloth : clothS) : '') +
-      ln(C.OUT.line, pattern !== 'plain' ? lch(0.24, 0.05, (h + 200) % 360) : clothS, 0.8)
-    let s2 =
-      ell(33.4, 48, 3, 5, sk.b) +
-      ell(66.6, 48, 3, 5, sk.s) +
-      ln(
-        'M32.8 45.6Q34.6 47.6 33.4 50.6M67.2 45.6Q65.4 47.6 66.6 50.6',
-        sk.line,
-        0.6,
-        'opacity=".45"',
-      ) +
-      p(C.head, sk.b)
-    defs.push(clip(id('h'), C.head))
-    // One lit side and one shadow side, split down the cheek.
-    s2 +=
-      `<g clip-path="url(#${id('h')})">` +
-      ell(41, 42, 8, 13, sk.hi, 'opacity=".7"') +
-      p('M55 22C63 36 63 56 53 74H70V22Z', sk.s, 'opacity=".85"') +
-      p('M36 60Q50 76 64 60V72H36Z', sk.s, 'opacity=".35"') +
-      (C.hf ? p(C.hf, sk.s, 'opacity=".6" transform="translate(0 1.8)"') : '') +
-      (blush
-        ? ell(40.6, 54.6, 3.6, 2.1, sk.lip, 'opacity=".3"') +
-          ell(59.4, 54.6, 3.6, 2.1, sk.lip, 'opacity=".3"')
-        : '') +
-      `</g>`
-    // The backdrop blob stays put; everything after this belongs to the head.
-    const blob = s
-    s = s2
-    if (C.hx) s += under(p(C.hx, t.b, 'opacity=".42"'))
-    if (C.beardD)
-      s += p(
-        C.beardD,
-        hairShade(t, sk),
-        'fill-rule="evenodd"' + (C.beard === 'stubble' ? ' opacity=".55"' : ''),
-      )
-    if (C.hf) {
-      defs.push(clip(id('hf'), C.hf))
-      s += under(
-        p(C.hf, t.b) +
-          `<g clip-path="url(#${id('hf')})">${p('M28 25Q50 15 74 27L73 31.6Q50 20 28 30Z', t.hi, 'opacity=".34"')}</g>`,
-      )
-    }
-    const [eL, eR] = C.eyes.split(/(?=M)/) as [string, string]
-    const [lL, lR] = C.lid.split(/(?=M)/) as [string, string]
-    const r = 1.5
-    /** One open eye: white, coloured iris, pupil, catchlight and a firm upper lid; `sleepy` lowers the lid. */
-    const eye = (i: 0 | 1, sleepy = false) => {
-      const [x, y] = C.iris[i]!
+    const wear: Lch = deep ? [0.8, 0.1, wornOwn ? h : m] : [0.47, 0.13, wornOwn ? h : m]
+    const K = col(wear)
+    const trim = deep ? lch(0.94, 0.03, m) : lch(0.9, 0.05, h)
+    const dusk = lch(wear[0] - 0.12, wear[1], wear[2])
+    const torso = (art = '', c = wear) =>
+      form('M8 106C10 90 24 84 38 82C42 90 58 90 62 82C76 84 90 90 92 106Z', c, art)
+    const open = path('M40 82L50 98L60 82Z', tone.s)
+    const body = {
+      crew: () => torso(),
+      stripes: () => torso([88, 96, 104].map((y) => box(0, y, 100, 3.6, 0, trim)).join('')),
+      dots: () =>
+        torso(
+          [20, 32, 68, 80, 26, 50, 74, 14, 38, 62, 86]
+            .map((x, i) => ci(x, i < 4 ? 91 : i < 7 ? 97 : 103, 1.9, trim))
+            .join(''),
+        ),
+      collar: () => torso() + path('M37 80L50 92L42 99L31 84ZM63 80L50 92L58 99L69 84Z', trim),
+      hoodie: () =>
+        form('M6 106C6 88 20 80 34 78C40 88 60 88 66 78C80 80 94 88 94 106Z', wear) +
+        ln('M44 90V99M56 90V99', trim, 2.2),
+      rollneck: () => torso() + form('M36 77H64L66 90C58 95 42 95 34 90Z', wear),
+      vneck: () => torso() + open + ln('M39 83L50 99L61 83', trim, 2.4),
+      blazer: () =>
+        torso() +
+        path('M39 82L50 106L61 82Q50 90 39 82Z', trim) +
+        path('M38 81L30 86L36 92L33 95L47 106H50ZM62 81L70 86L64 92L67 95L53 106H50Z', dusk),
+      dungarees: () =>
+        torso('', deep ? [0.94, 0.03, m] : [0.9, 0.05, h]) +
+        path('M30 84L35 83L39 94H61L65 83L70 84L67 106H33Z', K) +
+        ci(38, 95, 1.7, trim) +
+        ci(62, 95, 1.7, trim),
+      cardigan: () =>
+        torso() +
+        path('M39 82L50 104L61 82Q50 90 39 82Z', trim) +
+        ln('M50 104V107', dusk, 2) +
+        ln('M38 82L49 104M62 82L51 104', dusk, 2.4),
+    }[p.outfit]()
+
+    const gold = lch(0.82, 0.13, 88)
+    const jewel = {
+      none: () => '',
+      freckles: () => '',
+      earrings: () =>
+        ln('M23 61V66M77 61V66', gold, 2.2) + ci(23, 67, 2.6, gold) + ci(77, 67, 2.6, gold),
+      studs: () => ci(23, 59.5, 2, lch(0.95, 0.02, 90)) + ci(77, 59.5, 2, lch(0.95, 0.02, 90)),
+      necklace: () => ln('M39 84Q50 97 61 84', gold, 1.8) + ci(50, 91, 2.4, gold),
+    }[p.extra]()
+
+    const k = p.eyes
+    const y = 50
+    const iris = col(IRISES[Math.floor(irisAt * (L < 0.55 ? 3 : 6))]!)
+    const lid = (x: number, d: number) =>
+      ln(`M${x - 6.8} ${y - 0.4}Q${x + d} ${y - 7.6} ${x + 6.8} ${y - 0.6}`, LID, 2.6) +
+      (k === 'lashes' ? ln(`M${x + d * 7} ${y - 1}L${x + d * 9.4} ${y - 3.6}`, LID, 2.2) : '')
+    const eye = (x: number, d: number) => {
+      const s = k === 'wide' ? 1.25 : 1
+      const almond = `M${x - 6.8} ${y}Q${x} ${y - 7.6 * s} ${x + 6.8} ${y}Q${x} ${y + 6.6 * s} ${x - 6.8} ${y}Z`
+      const dx = k === 'side' ? 2.3 : 0
+      const soft = k === 'soft'
       return (
-        p(i ? eR : eL, '#fbf8f2') +
-        `<g clip-path="url(#${ey})">${ci(x, y, r, iris)}${ci(x, y, 0.7, '#1c1512')}${ci(x + 0.5, y - 0.5, 0.45, '#fff')}${
-          sleepy ? p(`M${x - 4.4} 40H${x + 4.4}V47.2Q${x} 46.2 ${x - 4.4} 47.2Z`, sk.b) : ''
-        }</g>` +
-        ln(sleepy ? `M${x - 3.6} 47.2Q${x} 46.2 ${x + 3.6} 47.2` : i ? lR : lL, ink, 1)
+        path(almond, WHITE) +
+        inside(
+          almond,
+          ci(x + dx, y - 0.2, 3.6, iris) +
+            ci(x + dx, y - 0.2, 2, LID) +
+            (soft ? path(`M${x - 8} ${y - 8}H${x + 8}V${y - 1.3}H${x - 8}Z`, tone.s) : ''),
+        ) +
+        ci(x + dx - 1.2, y - 1.6, 1, WHITE) +
+        (soft ? ln(`M${x - 6.4} ${y - 1.4}H${x + 6.4}`, LID, 2.4) : lid(x, d))
       )
     }
-    const lashes = ln('M39.4 46.6L37.6 45M60.6 46.6L62.4 45', ink, 0.9)
-    // `lashes` is the full set: three flicks an eye, where `open` gives women only the outer one.
-    const full = ln(
-      'M40.6 46.1L39.4 44.1M42 45.6L41.5 43.5M59.4 46.1L60.6 44.1M58 45.6L58.5 43.5',
-      ink,
-      0.8,
-    )
-    s += {
-      open: () => eye(0) + eye(1) + (W ? lashes : ''),
-      lashes: () => eye(0) + eye(1) + lashes + full,
-      happy: () => ln(ARC[0] + ARC[1], ink, 1.1),
-      wink: () => eye(0) + ln(ARC[1], ink, 1.1),
-      sleepy: () => eye(0, true) + eye(1, true),
-    }[eyes]()
-    s +=
-      ln(C.brows, hairShade(t, sk), 1.3) +
-      ln(C.nose, sk.line, 0.8) +
-      ci(51.2, 54.8, 0.7, '#fff', 'opacity=".35"')
-    const dark = lch(0.3, 0.08, 20)
-    s +=
-      mouth === 'laugh'
-        ? p('M44.2 59.8Q50 61 55.8 59.8Q54.6 66.4 50 66.6Q45.4 66.4 44.2 59.8Z', dark) +
-          p('M45 60.4Q50 61.4 55 60.4L54.6 62Q50 63 45.4 62Z', '#fbf8f2') +
-          p('M46.8 65Q50 62.8 53.2 65Q51.6 66.4 50 66.5Q48.4 66.4 46.8 65Z', sk.lip)
-        : mouth === 'o'
-          ? ell(50, 62, 2.2, 2.6, dark) +
-            ln('M47.6 62a2.4 2.8 0 1 0 4.8 0a2.4 2.8 0 1 0-4.8 0Z', sk.lip, 0.8)
-          : p(C.M[1], sk.lip) +
-            (C.teeth ? p(C.teeth, '#fbf8f2') : '') +
-            (mouth === 'grin'
-              ? p('M45.6 60.6Q50 61.6 54.4 60.6Q50 62.6 45.6 60.6Z', '#fbf8f2')
-              : '') +
-            ln(C.M[0], sk.line, 0.8)
-    s +=
-      under(C.hl ? ln(C.hl, t.hi, 0.7, 'opacity=".55"') : '') +
-      (C.ht ? p(C.ht, t.b) : '') +
-      (C.ha ? p(C.ha, hatC) : '')
-    if (jewel === 'necklace' && C.out !== 'turtle')
-      body += ln('M42.6 78.6Q50 87 57.4 78.6', gold, 0.7) + ci(50, 83.6, 1.3, gold)
-    if (jewel === 'hoops')
-      s += [33.4, 66.6]
-        .map((x) => ci(x, 54.6, 2, 'none', `stroke="${gold}" stroke-width=".8"`))
-        .join('')
-    if (jewel === 'studs') s += [33.4, 66.6].map((x) => ci(x, 52.8, 0.95, gold)).join('')
-    if (extra === 'sunhat')
-      s +=
-        ell(50, 29, 27, 5.2, hatC) +
-        p('M36.4 29C36.4 18 42 12.6 50 12.6C58 12.6 63.6 18 63.6 29Z', hatC) +
-        p('M36.4 25.4H63.6V29H36.4Z', hatS) +
-        ln('M24 29.4Q50 35 76 29.4', hatS, 0.6, 'opacity=".6"')
-    if (extra === 'bucket')
-      s +=
-        p('M34.6 33L38 18Q50 13.4 62 18L65.4 33Z', hatC) +
-        p('M28 34Q50 26.6 72 34Q72 38 66 37.4Q50 33.4 34 37.4Q28 38 28 34Z', hatS) +
-        ln('M37 23Q50 19.6 63 23', hatS, 0.6)
-    if (extra === 'beret')
-      s +=
-        p('M32.6 35Q29 25 41 20.4Q53 16.4 64.6 22Q71 27 67 34Q50 30.4 32.6 35Z', hatC) +
-        p('M32.6 35Q50 30.4 67 34L67.4 36Q50 32.6 32.8 37Z', hatS) +
-        ci(52, 18.2, 1.5, hatS)
-    if (extra === 'headband')
-      s +=
-        ln('M33.8 40C34 30 41 24.4 50 24.4C59 24.4 66 30 66.2 40', hatC, 3) +
-        ln('M35.4 36Q42 27 50 26.6', '#fff', 0.7, 'opacity=".35"')
-    if (P.gl !== 'none')
-      s +=
-        P.gl === 'round'
-          ? ln(
-              'M39 47.4A4.6 4.6 0 1 1 48.2 47.4A4.6 4.6 0 1 1 39 47.4ZM51.8 47.4A4.6 4.6 0 1 1 61 47.4A4.6 4.6 0 1 1 51.8 47.4ZM48.2 46.8Q50 45.6 51.8 46.8',
-              ink,
-              0.9,
-            )
-          : ln(
-              rr(38.6, 43.6, 9.8, 7.4, 2) +
-                rr(51.6, 43.6, 9.8, 7.4, 2) +
-                'M48.4 46.6Q50 45.6 51.6 46.6',
-              ink,
-              0.9,
-            )
-    const picks = {
-      variant: P.variant,
-      hair: C.hair,
-      outfit: C.out,
-      mouth,
-      eyes,
-      glasses: P.gl,
-      beard: C.beard,
-      backdrop,
-      pattern,
-      jewel,
-      extra,
-      skin: sk.i,
+    const arc = (x: number) => ln(`M${x - 6} ${y + 1.6}Q${x} ${y - 5} ${x + 6} ${y + 1.6}`, line, 3)
+    const eyes =
+      k === 'smile'
+        ? arc(38.5) + arc(61.5)
+        : eye(38.5, -1) + (k === 'wink' ? arc(61.5) : eye(61.5, 1))
+
+    const b = y - 12.5
+    const brow = {
+      soft: `M32.2 ${b + 1}Q37.6 ${b - 2.6} 43.8 ${b + 0.2}M56.2 ${b + 0.2}Q62.4 ${b - 2.6} 67.8 ${b + 1}`,
+      flat: `M32.4 ${b}H43.4M56.6 ${b}H67.6`,
+      arched: `M32 ${b + 1.6}Q38 ${b - 5} 44 ${b + 0.6}M56 ${b + 0.6}Q62 ${b - 5} 68 ${b + 1.6}`,
+      bold: `M32.2 ${b + 1}Q37.6 ${b - 2} 43.8 ${b + 0.2}M56.2 ${b + 0.2}Q62.4 ${b - 2} 67.8 ${b + 1}`,
+    }[p.brows]
+    const brows = ln(brow, contrast(H, tone.b) < 3.2 ? line : H, p.brows === 'bold' ? 4 : 3)
+
+    const edge = lch(L + (L < 0.45 ? 0.1 : -0.13), skin[1], skin[2] - 6)
+    const nose = {
+      soft: () =>
+        path(
+          'M50 55C52.6 58 54.2 60 53.4 61.6C52.6 63 48.6 63 47.4 61.8C49.6 61 50.4 58.4 50 55Z',
+          edge,
+        ),
+      button: () => ell(50, 60.4, 3.6, 2.3, edge),
+      long: () =>
+        path(
+          'M50 51C53 57 55 60.6 53.8 62.4C52.8 63.6 48.4 63.4 47.2 62.2C49.6 61 50.4 57 50 51Z',
+          edge,
+        ),
+      wide: () => path('M44.6 61.6C45 58.6 55 58.6 55.4 61.6C53 64 47 64 44.6 61.6Z', edge),
+    }[p.nose]()
+
+    // The hair colour, but always darker than the skin.
+    const B = beardOf({ ...nt, l: hair[0], c: hair[1], h: hair[2] }, tone)
+    const beard = {
+      none: () => '',
+      moustache: () => '',
+      curled: () => '',
+      stubble: () =>
+        inside(
+          HEADS[p.head],
+          path(
+            'M20 54C28 62 34 70 42 67C46 65 54 65 58 67C66 70 72 62 80 54V90H20Z',
+            B,
+            'fill-opacity=".15"',
+          ),
+        ),
+      goatee: () => path('M42 74C45 72 55 72 58 74C58 84 54 87.4 50 87.4C46 87.4 42 84 42 74Z', B),
+      full: () =>
+        path(
+          'M25 53C28 59 33 61 38 62C44 60 56 60 62 62C67 61 72 59 75 53C76 72 65 88 50 88C35 88 24 72 25 53Z',
+          B,
+        ),
+    }[p.beard]()
+    const full = p.beard === 'full'
+    const lip = full ? lineOn(B) : line
+    const tache =
+      p.beard === 'curled'
+        ? ln('M36 63Q38 69 44 67Q48 65.6 50 64.6Q52 65.6 56 67Q62 69 64 63', B, 3.4)
+        : full || p.beard === 'moustache' || p.beard === 'goatee'
+          ? ln('M41.5 66.6Q46 63.4 50 65.4Q54 63.4 58.5 66.6', B, 4)
+          : ''
+    const teeth = '#2c0b12'
+    const mark = (d: string) => ln(d, lip, fine)
+    const mouth = {
+      smile: () => mark('M42.5 70.4Q50 76.4 57.5 70.4'),
+      closed: () => mark('M44.5 71.4Q50 74.4 55.5 71.4'),
+      beam: () => mark('M40 69.4Q50 79 60 69.4'),
+      side: () => mark('M44 73Q52 74.4 57 69.4'),
+      flat: () => mark('M44.5 72H55.5'),
+      grin: () =>
+        path('M41.5 69H58.5Q57 76.4 50 76.4Q43 76.4 41.5 69Z', teeth) +
+        path('M43 69.4H57L56.4 72H43.6Z', WHITE),
+      laugh: () =>
+        path('M41 68H59Q58 78.6 50 78.6Q42 78.6 41 68Z', teeth) +
+        path('M43 69.4H57L56.4 72H43.6Z', WHITE) +
+        ell(50, 77, 4, 2, lch(0.62, 0.15, 20)),
+      oh: () => ell(50, 72.6, 3.6, 4.2, teeth) + ell(50, 75, 2.2, 1.5, lch(0.62, 0.15, 20)),
+      lips: () =>
+        path(
+          'M42 71Q46.4 67.6 50 69.4Q53.6 67.6 58 71Q50 77 42 71Z',
+          lch(Math.max(0.2, L - 0.16), 0.12, 20),
+        ) + ln('M43 71Q50 72.6 57 71', lch(Math.max(0.1, L - 0.34), 0.07, 20), 1.6),
+    }[p.mouth]()
+
+    const wire =
+      contrast(lch(0.25, 0.04, m), tone.b) >= 2.6 ? lch(0.25, 0.04, m) : lch(0.85, 0.1, 88)
+    const pane = `fill-opacity=".14" stroke="${wire}" stroke-width="2.3" stroke-linejoin="round"`
+    const frames = (f: (x: number) => string) =>
+      f(38.5) + f(61.5) + ln(`M47.8 ${y - 1.4}Q50 ${y - 3} 52.2 ${y - 1.4}`, wire, 2.3)
+    const glasses = {
+      none: () => '',
+      round: () => frames((x) => ci(x, y, 9.4, WHITE, pane)),
+      square: () =>
+        frames((x) =>
+          path(
+            `M${x - 6} ${y - 7.4}h12q3.6 0 3.6 3.6v7.8q0 3.6 -3.6 3.6h-12q-3.6 0 -3.6 -3.6v-7.8q0 -3.6 3.6 -3.6Z`,
+            WHITE,
+            pane,
+          ),
+        ),
+      cateye: () =>
+        frames(
+          (x) =>
+            path(
+              `M${x - 9} ${y - 5}Q${x} ${y - 8} ${x + 9} ${y - 5}Q${x + 9} ${y + 8} ${x} ${y + 8}Q${x - 9} ${y + 8} ${x - 9} ${y - 5}Z`,
+              WHITE,
+              pane,
+            ) +
+            ln(
+              x < 50
+                ? `M${x - 9} ${y - 5}L${x - 11} ${y - 9}`
+                : `M${x + 9} ${y - 5}L${x + 11} ${y - 9}`,
+              wire,
+              2.3,
+            ),
+        ),
+      half: () =>
+        frames((x) =>
+          ln(
+            `M${x - 9} ${y - 1}Q${x - 8} ${y + 8} ${x} ${y + 8}Q${x + 8} ${y + 8} ${x + 9} ${y - 1}`,
+            wire,
+            2.3,
+          ),
+        ),
+    }[p.glasses]()
+    const freckles =
+      p.extra === 'freckles'
+        ? [31, 35, 38, 62, 65, 69]
+            .map((x, i) => ci(x, [59, 61.5, 58.6][i < 3 ? i : 5 - i]!, 1.1, edge))
+            .join('')
+        : ''
+
+    return {
+      keep: [tone.b, tone.s, tone.hi, edge, ...(isDye ? [] : [H, shine, under, B])],
+      picks: { skin: at, haircolor: isDye ? (dye as string) : HAIR_NAMES[natural] },
+      body:
+        back +
+        path('M39 74H61V88C58 93 42 93 39 88Z', tone.s) +
+        body +
+        ci(24, 53, 5.8, tone.b) +
+        ci(76, 53, 5.8, tone.s) +
+        jewel +
+        form(HEADS[p.head], skin) +
+        beard +
+        freckles +
+        nose +
+        brows +
+        eyes +
+        tache +
+        mouth +
+        glasses +
+        front,
     }
-    return framed(
-      id,
-      shapeOf(opts.shape, 'circle'),
-      lch(...B),
-      defs,
-      `<g transform="${frame8(C, 1.22)}">${blob}<g transform="${HT}">${back}</g><g transform="${BT}">${body}</g><g transform="${HT}">${s}</g></g>`,
-      picks,
-      [...keepOf(sk, t), hairShade(t, sk)],
-      'circle',
-    )
   },
-}
+})

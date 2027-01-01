@@ -47,7 +47,7 @@ export const BODY_COLORS = {
   pink: 335,
 } as const
 export type BodyColor = keyof typeof BODY_COLORS
-export const BODY_COLOR_NAMES = Object.keys(BODY_COLORS) as readonly BodyColor[]
+export const BODY_COLOR_NAMES = /* @__PURE__ */ Object.keys(BODY_COLORS) as readonly BodyColor[]
 
 /** The body colour: a set `color` names the hue, the palette keeps its lightness and chroma. */
 export function pickBase(
@@ -69,9 +69,9 @@ export const PRESETS = {
   /** `inverted` and `duo` hide the face; `gray` drains them (art review). */
   characters: ['vivid', 'pastel', 'electric', 'muted', 'warm', 'cool', 'mono', 'bold', 'earth'],
   /** Line, print and abstract styles with no skin: everything but `gray`, which flattens them. */
-  all: PALETTE_NAMES.filter((p) => p !== 'gray'),
+  all: /* @__PURE__ */ PALETTE_NAMES.filter((p) => p !== 'gray'),
   /** Soft glows turn to mud on `inverted` and `gray`. */
-  glow: PALETTE_NAMES.filter((p) => p !== 'inverted' && p !== 'gray'),
+  glow: /* @__PURE__ */ PALETTE_NAMES.filter((p) => p !== 'inverted' && p !== 'gray'),
   /** Styles whose own colours are the point. */
   scene: ['vivid', 'gray', 'muted', 'bold'],
 } as const satisfies Record<string, readonly PaletteName[]>

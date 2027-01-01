@@ -28,6 +28,8 @@ export const FRAMEWORK_PAGES: [string, string][] = [
   ['angular', 'Angular'],
   ['web-components', 'Web Components'],
 ]
+/** Guides that are not about a framework, listed in the sidebar under Understand. */
+export const OTHER_GUIDES: [string, string][] = [['migrating-to-3', 'Migrate to 3.0']]
 /** The sections of the reference page. */
 export const REFERENCE: [string, string][] = [
   ['options', 'Options'],

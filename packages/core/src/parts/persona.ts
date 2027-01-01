@@ -109,7 +109,7 @@ export const PERSONA: Record<PersonaExpression, Spec> = {
   eek: { mood: 'surprised', eyes: ['wide', 'wide'], brows: 'worried', mouth: 'oh' },
   dizzy: { mood: 'surprised', eyes: ['spiral', 'spiral'], brows: 'high', mouth: 'wobble' },
 }
-const NAMES = Object.keys(PERSONA) as PersonaExpression[]
+const NAMES = /* @__PURE__ */ Object.keys(PERSONA) as PersonaExpression[]
 export const PERSONA_MOODS: Record<PersonaMood, true> = {
   happy: true,
   playful: true,

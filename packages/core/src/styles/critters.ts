@@ -12,6 +12,7 @@ import {
   outline,
   type Finish,
 } from '../parts/finish.ts'
+import { natural } from '../parts/eyes.ts'
 import { known } from '../parts/known.ts'
 import {
   PALETTES,
@@ -20,7 +21,6 @@ import {
   type NativePalette,
   type PaletteName,
 } from '../parts/palette.ts'
-import type { Point } from '../parts/shape.ts'
 import { backdrop, SHAPES, type Shape } from '../parts/tile.ts'
 import { el, num, type Attrs } from '../svg.ts'
 import { lch } from './paint.ts'
@@ -65,6 +65,8 @@ export type CrittersOptions = {
   face?: boolean
   mood?: Mood
   expression?: Expression
+  /** `classic` (default) is the shared set. `natural`: each animal has the iris and pupil it really has. */
+  eyes?: 'classic' | 'natural'
   /** Default `soft`: the vinyl light. */
   finish?: Finish
   backdrop?: 'none' | 'tint'
@@ -408,6 +410,7 @@ export const critters: Style<CrittersOptions> = {
     face: [true, false],
     // `mood` is left out: it filters `expression`, so it moves that pick by design.
     expression: ALL_EXPRESSIONS,
+    eyes: ['classic', 'natural'],
     finish: Object.keys(FINISHES),
     backdrop: ['none', 'tint'],
     shape: Object.keys(SHAPES),
@@ -916,10 +919,13 @@ export const critters: Style<CrittersOptions> = {
       const f = face(
         rng,
         { ...faceAt, hue: h },
-        { mood: opts.mood, expression: opts.expression, pool: JOLLY, blush: true },
+        { mood: opts.mood, expression: opts.expression, eyes: opts.eyes, pool: JOLLY, blush: true },
+        undefined,
+        { own: natural(animal) },
       )
       out += f.svg
       picks.expression = f.expression
+      if (f.eyes) picks.eyes = f.eyes
     }
     return { defs, body: out, picks }
   },

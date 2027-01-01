@@ -24,10 +24,8 @@ export { OPTION_NAMES, type OptionName } from './options.ts'
 export { el, escapeXml, num, type Attrs } from './svg.ts'
 export type { BlobOptions } from './styles/blob.ts'
 export type { AuraOptions } from './styles/aura.ts'
-export type { ClayOptions } from './styles/clay.ts'
 export type { InitialsOptions } from './styles/initials.ts'
 export type { PlushOptions } from './styles/plush.ts'
-export type { PipForm, PipOptions } from './styles/pip.ts'
 export type { GradientForm, GradientOptions } from './styles/gradient.ts'
 export type { Critter, CrittersOptions } from './styles/critters.ts'
 export type { CosmosObject, CosmosOptions } from './styles/cosmos.ts'
@@ -57,34 +55,7 @@ export type {
   IsoTopper,
 } from './styles/isometric.ts'
 export type { Terrain, ContourOptions } from './styles/contour.ts'
-export type {
-  FacesBrows,
-  FacesExtra,
-  FacesEyes,
-  FacesHair,
-  FacesMoustache,
-  FacesMouth,
-  FacesOptions,
-} from './styles/faces.ts'
-export type {
-  AutomataAntenna,
-  AutomataBody,
-  AutomataEars,
-  AutomataEyes,
-  AutomataHead,
-  AutomataMaterial,
-  AutomataMouth,
-  AutomataOptions,
-  AutomataState,
-  AutomataTone,
-} from './styles/automata.ts'
-export type {
-  BeastiesEyes,
-  BeastiesMouth,
-  BeastiesOptions,
-  BeastiesPattern,
-} from './styles/beasties.ts'
-export type { GlassForm, GlassOptions } from './styles/glass.ts'
+export type { GlassOptions } from './styles/glass.ts'
 export type { CastExpression } from './parts/cast.ts'
 export type { PersonaExpression, PersonaMood, PersonaShape, Scheme } from './parts/persona.ts'
 export { statusLabel, type Status } from './parts/status.ts'
@@ -103,6 +74,37 @@ export {
 } from './parts/palette.ts'
 export type { HairName, SkinName } from './parts/people.ts'
 
+// A style's options hold its value lists too: the hair styles of Crew are `CrewOptions['hair']`.
+export type { AutomataOptions } from './styles/automata.ts'
+export type { BeaksOptions } from './styles/beaks.ts'
+export type { BeamOptions } from './styles/beam.ts'
+export type { BlueprintOptions } from './styles/blueprint.ts'
+export type { ClayOptions } from './styles/clay.ts'
+export type { CrewOptions } from './styles/crew.ts'
+export type { FacesOptions } from './styles/faces.ts'
+export type { GrainOptions } from './styles/grain.ts'
+export type { HalftoneOptions } from './styles/halftone.ts'
+export type { ImpastoOptions } from './styles/impasto.ts'
+export type { MascotsOptions } from './styles/mascots.ts'
+export type { MassingOptions } from './styles/massing.ts'
+export type { MinisOptions } from './styles/minis.ts'
+export type { MorphOptions } from './styles/morph.ts'
+export type { MugsOptions } from './styles/mugs.ts'
+export type { OffsetOptions } from './styles/offset.ts'
+export type { OrbitsOptions } from './styles/orbits.ts'
+export type { PawsOptions } from './styles/paws.ts'
+export type { PipOptions } from './styles/pip.ts'
+export type { PocketsOptions } from './styles/pockets.ts'
+export type { PostageOptions } from './styles/postage.ts'
+export type { RoversOptions } from './styles/rovers.ts'
+export type { SketchOptions } from './styles/sketch.ts'
+export type { SkiesOptions } from './styles/skies.ts'
+export type { SleevesOptions } from './styles/sleeves.ts'
+export type { SocksOptions } from './styles/socks.ts'
+export type { SoftiesOptions } from './styles/softies.ts'
+export type { StudioOptions } from './styles/studio.ts'
+export type { VaporOptions } from './styles/vapor.ts'
+
 import type { STYLES } from './all.ts'
 import type { Style as _Style } from './create.ts'
 import type { Status as _Status } from './parts/status.ts'
@@ -117,23 +119,6 @@ type ValuesOf<T, K extends PropertyKey> = T extends unknown
   : never
 export type { PixelOptions } from './styles/pixel.ts'
 export type {
-  HalftoneBackdrop,
-  HalftoneHair,
-  HalftoneOptions,
-  HalftoneScheme,
-  HalftoneOutfit,
-  HalftoneMouth,
-  HalftoneBeard,
-} from './styles/halftone.ts'
-export type {
-  StudioBackdrop,
-  StudioExtra,
-  StudioHair,
-  StudioJewel,
-  StudioOptions,
-  StudioPattern,
-} from './styles/studio.ts'
-export type {
   MonolineBeard,
   MonolineExtra,
   MonolineEyes,
@@ -145,32 +130,6 @@ export type {
   MonolineScheme,
   MonolineWomenHair,
 } from './styles/monoline.ts'
-export type {
-  VaporBeard,
-  VaporGlasses,
-  VaporHair,
-  VaporHaircolor,
-  VaporJewel,
-  VaporMenHair,
-  VaporMouth,
-  VaporOptions,
-  VaporOutfit,
-  VaporPattern,
-  VaporScheme,
-  VaporVariant,
-  VaporWomenHair,
-} from './styles/vapor.ts'
-export type {
-  OffsetBeard,
-  OffsetEyes,
-  OffsetHair,
-  OffsetHaircolor,
-  OffsetBright,
-  OffsetMenHair,
-  OffsetMouth,
-  OffsetOptions,
-  OffsetWomenHair,
-} from './styles/offset.ts'
 export type {
   LidsColor,
   LidsExtra,
@@ -187,27 +146,6 @@ export type {
   ChibiOptions,
   ChibiOutfit,
 } from './styles/chibi.ts'
-export type {
-  SketchBeard,
-  SketchExtra,
-  SketchHair,
-  SketchMouth,
-  SketchOptions,
-  SketchOutfit,
-} from './styles/sketch.ts'
-export type {
-  CrewBackdrop,
-  CrewBeard,
-  CrewEyes,
-  CrewGlasses,
-  CrewHair,
-  CrewMouth,
-  CrewOptions,
-  CrewOutfit,
-  CrewOffice,
-  CrewCasual,
-  CrewDye,
-} from './styles/crew.ts'
 export type {
   OrigamiAnimal,
   OrigamiEyes,
@@ -242,9 +180,7 @@ export type {
   ShapelingsScheme,
   ShapelingsTexture,
 } from './styles/shapelings.ts'
-export type { BlocksBackdrop, BlocksColor, BlocksEyes, BlocksOptions } from './styles/blocks.ts'
 export type { SnacksFinish, SnacksObject, SnacksOptions } from './styles/snacks.ts'
-export type { MascotsAnimal, MascotsOptions, MascotsProp } from './styles/mascots.ts'
 export type {
   PeekersBody,
   PeekersMouth,
@@ -253,15 +189,6 @@ export type {
   PeekersTop,
   PeekersView,
 } from './styles/peekers.ts'
-export type {
-  GrainBackdrop,
-  GrainBody,
-  GrainEyes,
-  GrainMouth,
-  GrainOptions,
-  GrainScheme,
-  GrainTexture,
-} from './styles/grain.ts'
 export type {
   ReelBackdrop,
   ReelBrows,
@@ -272,48 +199,12 @@ export type {
   ReelOptions,
 } from './styles/reel.ts'
 export type {
-  VisorEyes,
-  VisorHead,
-  VisorMouth,
-  VisorOptions,
-  VisorScheme,
-  VisorTop,
-} from './styles/visor.ts'
-export type {
-  RoversBackdrop,
-  RoversBody,
-  RoversEyes,
-  RoversHead,
-  RoversLimbs,
-  RoversMouth,
-  RoversMove,
-  RoversOptions,
-  RoversTop,
-} from './styles/rovers.ts'
-export type {
-  BeamBody,
-  BeamExtra,
-  BeamEyes,
-  BeamMouth,
-  BeamOptions,
-  BeamScheme,
-} from './styles/beam.ts'
-export type { MoodExpression, MoodOptions, MoodScheme, MoodVariant } from './styles/mood.ts'
-export type { BlueprintBackdrop, BlueprintObject, BlueprintOptions } from './styles/blueprint.ts'
-export type {
   TilesCount,
   TilesOptions,
   TilesPattern,
   TilesScheme,
   TilesWeight,
 } from './styles/tiles.ts'
-export type {
-  MassingBackdrop,
-  MassingForm,
-  MassingOptions,
-  MassingScheme,
-  MassingSite,
-} from './styles/massing.ts'
 export type {
   GuildEyes,
   GuildHero,
@@ -323,12 +214,6 @@ export type {
   GuildScheme,
 } from './styles/guild.ts'
 export type { PatchesForm, PatchesMotif, PatchesOptions, PatchesScheme } from './styles/patches.ts'
-export type {
-  PostageMark,
-  PostageOptions,
-  PostageScheme,
-  PostageSubject,
-} from './styles/postage.ts'
 export type { MillefioriOptions, MillefioriScale, MillefioriScheme } from './styles/millefiori.ts'
 export type {
   DinosEyes,
@@ -362,50 +247,7 @@ export type {
   RidesScheme,
   RidesSetting,
 } from './styles/rides.ts'
-export type {
-  HLC,
-  PawsCoat,
-  PawsEars,
-  PawsFur,
-  PawsOptions,
-  PawsSpecies,
-  PawsWear,
-} from './styles/paws.ts'
-export type {
-  BeaksCrest,
-  BeaksOptions,
-  BeaksPlumage,
-  BeaksSetting,
-  BeaksSpecies,
-  BeaksWear,
-} from './styles/beaks.ts'
-export type {
-  SocksEyes,
-  SocksKnit,
-  SocksMouth,
-  SocksNose,
-  SocksOptions,
-  SocksScheme,
-  SocksTop,
-  SocksWear,
-} from './styles/socks.ts'
-export type {
-  MugsDrink,
-  MugsFace,
-  MugsForm,
-  MugsGlaze,
-  MugsOptions,
-  MugsScheme,
-} from './styles/mugs.ts'
-export type {
-  SleevesArt,
-  SleevesOptions,
-  SleevesScheme,
-  SleevesView,
-  SleevesVinyl,
-} from './styles/sleeves.ts'
 export type { PatioOptions, PatioPlant, PatioScheme, PatioView } from './styles/patio.ts'
-export type { ImpastoOptions, ImpastoScheme, ImpastoSubject } from './styles/impasto.ts'
 
 /**
  * Every option of every style, for wrappers that take any style: each option takes the union of its

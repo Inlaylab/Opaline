@@ -1,6 +1,6 @@
 {
   "name": "@inlaylab/opaline",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Seeded, deterministic SVG avatars. Zero dependencies.",
   "keywords": [
     "avatar",
@@ -109,10 +109,6 @@
       "types": "./dist/automata.d.ts",
       "import": "./dist/automata.js"
     },
-    "./beasties": {
-      "types": "./dist/beasties.d.ts",
-      "import": "./dist/beasties.js"
-    },
     "./glass": {
       "types": "./dist/glass.d.ts",
       "import": "./dist/glass.js"
@@ -173,10 +169,6 @@
       "types": "./dist/shapelings.d.ts",
       "import": "./dist/shapelings.js"
     },
-    "./blocks": {
-      "types": "./dist/blocks.d.ts",
-      "import": "./dist/blocks.js"
-    },
     "./snacks": {
       "types": "./dist/snacks.d.ts",
       "import": "./dist/snacks.js"
@@ -197,10 +189,6 @@
       "types": "./dist/reel.d.ts",
       "import": "./dist/reel.js"
     },
-    "./visor": {
-      "types": "./dist/visor.d.ts",
-      "import": "./dist/visor.js"
-    },
     "./rovers": {
       "types": "./dist/rovers.d.ts",
       "import": "./dist/rovers.js"
@@ -208,10 +196,6 @@
     "./beam": {
       "types": "./dist/beam.d.ts",
       "import": "./dist/beam.js"
-    },
-    "./mood": {
-      "types": "./dist/mood.d.ts",
-      "import": "./dist/mood.js"
     },
     "./blueprint": {
       "types": "./dist/blueprint.d.ts",
@@ -284,6 +268,26 @@
     "./rides": {
       "types": "./dist/rides.d.ts",
       "import": "./dist/rides.js"
+    },
+    "./pockets": {
+      "types": "./dist/pockets.d.ts",
+      "import": "./dist/pockets.js"
+    },
+    "./softies": {
+      "types": "./dist/softies.d.ts",
+      "import": "./dist/softies.js"
+    },
+    "./minis": {
+      "types": "./dist/minis.d.ts",
+      "import": "./dist/minis.js"
+    },
+    "./skies": {
+      "types": "./dist/skies.d.ts",
+      "import": "./dist/skies.js"
+    },
+    "./orbits": {
+      "types": "./dist/orbits.d.ts",
+      "import": "./dist/orbits.js"
     },
     "./raster": {
       "types": "./dist/raster.d.ts",

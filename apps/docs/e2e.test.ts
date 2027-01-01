@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net'
 import { fileURLToPath } from 'node:url'
 import { createAvatar, type Style } from '@inlaylab/opaline'
 import { STYLES } from '@inlaylab/opaline/all'
-import { CATALOG, GROUPS } from './src/data/catalog'
+import { CATALOG, GROUPS, REDRAWN_3 } from './src/data/catalog'
 import { LOOK_IDS } from './src/scripts/looks'
 import { chromium, type Browser, type BrowserContextOptions, type Page } from 'playwright'
 import { afterAll, beforeAll, expect, test } from 'vitest'
@@ -108,12 +108,12 @@ test('the playground shows the core output for the chosen options', async () => 
   const page = await newPage()
   await page.goto(PG)
   await page.fill('#pg-seed', 'grace@inlay.dev')
-  await pick(page, 'style', 'morph')
+  await pick(page, 'style', 'critters')
   await pick(page, 'finish', 'gloss')
   await pick(page, 'face', 'false')
   await previewMatches(
     page,
-    createAvatar(look('morph'), {
+    createAvatar(look('critters'), {
       seed: 'grace@inlay.dev',
       finish: 'gloss',
       face: false,
@@ -301,20 +301,20 @@ test('the address bar follows the controls, and Copy link copies it', async () =
   expect(new URL(page.url()).search).toBe('')
   await page.fill('#pg-seed', 'a&b c')
   await pick(page, 'style', 'clay')
-  await pick(page, 'finish', 'gloss')
+  await pick(page, 'body', 'twist')
   await expect
     .poll(() => Object.fromEntries(new URL(page.url()).searchParams))
-    .toEqual({ seed: 'a&b c', style: 'clay', finish: 'gloss' })
+    .toEqual({ seed: 'a&b c', style: 'clay', body: 'twist' })
   await press(page, '#pg-link')
   const shared = new URL(await page.evaluate(() => navigator.clipboard.readText()))
   expect(shared.pathname).toBe('/playground/')
   // The copied link restores the same state in a fresh page.
   const again = await ctx.newPage()
   await again.goto(shared.href)
-  expect(await picked(again, 'finish')).toBe('gloss')
+  expect(await picked(again, 'body')).toBe('twist')
   await previewMatches(
     again,
-    createAvatar(look('clay'), { seed: 'a&b c', finish: 'gloss', size: 256, instance: 'p256' }).svg,
+    createAvatar(look('clay'), { seed: 'a&b c', body: 'twist', size: 256, instance: 'p256' }).svg,
   )
   await ctx.close()
 })
@@ -412,12 +412,12 @@ test('the hand draws the typed name in every card and hands it to the playground
   const page = await newPage()
   await page.goto(URL_)
   const cards = page.locator('#hero-hand [data-face]')
-  expect(await cards.count()).toBe(7)
+  expect(await cards.count()).toBe(9)
   const card = (id: string, seed: string, size = 240) =>
     createAvatar(look(id), { seed, size, shape: 'square', instance: `${id}${size}` } as never).svg
   const first = (await cards.first().getAttribute('data-face'))!
-  await sameSvg(page, '#hero-hand [data-face]', card(first, 'Mira Okafor'))
-  expect(await page.textContent('#hero-tag')).toBe('@miraokafor')
+  await sameSvg(page, '#hero-hand [data-face]', card(first, 'Ada Lovelace'))
+  expect(await page.textContent('#hero-tag')).toBe('@adalovelace')
   await page.fill('#hero-seed', 'Zoë N')
   await sameSvg(page, '#hero-hand [data-face]', card(first, 'Zoë N'))
   const inline = (await page.locator('#hero-inline [data-face]').first().getAttribute('data-face'))!
@@ -528,13 +528,18 @@ test('the changelog lists every release, newest first, with its notes', async ()
   const page = await newPage()
   await page.goto(`${URL_}changelog/`)
   const versions = await page.locator('.release-version').allTextContents()
-  expect(versions[0]).toBe('2.0.0')
+  expect(versions[0]).toBe('3.0.0')
   expect(versions).toContain('0.1.0')
+  expect(await page.locator('#v3-0-0 .release-faces [role="img"]').count()).toBe(
+    CATALOG.filter((s) => s.since === '3.0').length,
+  )
   expect(await page.locator('#v2-0-0 .release-group li').count()).toBeGreaterThan(3)
   expect(await page.locator('#v2-0-0 .release-faces [role="img"]').count()).toBe(
     CATALOG.filter((s) => s.since === '2.0').length,
   )
-  expect(await page.locator('#v1-5-0 .release-faces [role="img"]').count()).toBe(4)
+  expect(await page.locator('#v1-5-0 .release-faces [role="img"]').count()).toBe(
+    CATALOG.filter((s) => s.since === '1.5').length,
+  )
   // No raw markdown left in the text.
   expect(await page.locator('.releases').textContent()).not.toMatch(/\*\*|`/)
 })
@@ -672,6 +677,17 @@ test('a guide outside the sidebar groups still lists its sections', async () => 
   const page = await newPage()
   await page.goto(`${URL_}docs/migrating-to-2/`)
   expect(await page.locator('.dn-sub').count()).toBeGreaterThan(1)
+})
+
+test('the move to 3.0 has a guide in the sidebar, with its own title and drawings', async () => {
+  const page = await newPage()
+  await page.goto(`${URL_}docs/migrating-to-3/`)
+  expect(await page.title()).toBe('Migrating to Opaline 3.0 | Opaline')
+  expect(await page.locator('.dn-pages a[aria-current="page"]').textContent()).toBe(
+    'Migrate to 3.0',
+  )
+  // One live drawing for each redrawn style.
+  expect(await page.locator('.new-art svg').count()).toBe(REDRAWN_3.length)
 })
 
 test('the skill is served and names only real imports', async () => {

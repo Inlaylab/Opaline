@@ -19,17 +19,17 @@ const face = (look: Look, seed: string, size: number, opts: Record<string, unkno
   createAvatar(STYLES[look], { seed, size, instance: `x${n++}`, ...inCrowd(STYLES[look]), ...opts } as never).svg
 
 const COMMENTS = [
-  ['Grace Hopper', '2h', 'Shipped the fix. The flaky test was a timezone, as always.'],
-  ['Alan Turing', '1h', 'Confirmed on staging. Closing the ticket.'],
-  ['Katherine Johnson', '12m', 'Numbers check out on my side too.'],
+  ['Nadia Haddad', '2h', 'Shipped the fix. The flaky test was a timezone, as always.'],
+  ['Tomas Berg', '1h', 'Confirmed on staging. Closing the ticket.'],
+  ['Yuki Tanaka', '12m', 'Numbers check out on my side too.'],
 ]
 const TEAM: [string, string, string][] = [
-  ['Ada Lovelace', 'Engineering', 'online'],
-  ['Kofi Mensah', 'Design', 'away'],
-  ['Hana Sato', 'Product', 'busy'],
-  ['Mateo Ruiz', 'Support', 'offline'],
+  ['Yuki Tanaka', 'Engineering', 'online'],
+  ['Sam Okoro', 'Design', 'away'],
+  ['Rosa Lindqvist', 'Product', 'busy'],
+  ['Leo Martins', 'Support', 'offline'],
 ]
-const MEMBERS = ['ada@inlay.dev', 'grace@inlay.dev', 'linus@inlay.dev', 'katherine@inlay.dev', 'kofi@inlay.dev', 'hana@inlay.dev', 'mateo@inlay.dev']
+const MEMBERS = ['Dev Patel', 'Mateo Ruiz', 'Elena Rossi', 'Aiko Mori', 'Maya Chen', 'Nadia Haddad', 'Chloe Martin']
 const CHAT: [string, boolean, string][] = [
   ['Priya', false, 'Is the deploy still on for 4pm?'],
   ['You', true, 'Yes. Migrations are done.'],
@@ -40,6 +40,13 @@ const AGENTS: [string, string, string][] = [
   ['Release bot', 'Writes the changelog', 'away'],
   ['Docs bot', 'Checks broken links', 'online'],
 ]
+// Six seeds from one user id: the app saves the number the person picks.
+const PICKS = ['tess-1', 'tess-2', 'tess-3', 'tess-4', 'tess-5', 'tess-6']
+const WORKSPACES: [string, number][] = [
+  ['Design Guild', 24],
+  ['Harbour Labs', 8],
+  ['Mobile Team', 13],
+]
 const BOARD: [string, number][] = [
   ['Zoë', 2410],
   ['Olu', 2280],
@@ -49,21 +56,23 @@ const BOARD: [string, number][] = [
 
 // One app, three surfaces: invented people, plain workplace talk.
 const APP_CHAT: [seed: string, name: string, time: string, text: string][] = [
-  ['ada@inlay.dev', 'Ada', '9:41', 'Pushed the new onboarding flow. Thoughts before standup?'],
-  ['kofi@inlay.dev', 'Kofi', '9:43', 'Step two reads much better. The skip link could be bigger.'],
-  ['hana@inlay.dev', 'Hana', '9:44', 'Agreed. Ship it after lunch?'],
+  ['Ada Park', 'Ada', '9:41', 'Pushed the new onboarding flow. Thoughts before standup?'],
+  ['Mateo Ruiz', 'Mateo', '9:43', 'Step two reads much better. The skip link could be bigger.'],
+  ['Noor Rahman', 'Noor', '9:44', 'Agreed. Ship it after lunch?'],
 ]
 const APP_THREAD: [seed: string, name: string, text: string, reply?: boolean][] = [
-  ['grace@inlay.dev', 'Grace', 'Can we move the changelog link above the fold?'],
-  ['mateo@inlay.dev', 'Mateo', 'Done in the latest preview.', true],
-  ['priya@inlay.dev', 'Priya', 'Looks right on mobile too.', true],
+  ['Noor Rahman', 'Noor', 'Can we move the changelog link above the fold?'],
+  ['Tomas Berg', 'Tomas', 'Done in the latest preview.', true],
+  ['Ada Park', 'Ada', 'Looks right on mobile too.', true],
 ]
 const APP_TEAM: [seed: string, name: string, role: string, status: string][] = [
-  ['linus@inlay.dev', 'Linus', 'Engineering', 'online'],
-  ['katherine@inlay.dev', 'Katherine', 'Research', 'away'],
-  ['aiko@inlay.dev', 'Aiko', 'Design', 'busy'],
-  ['soren@inlay.dev', 'Søren', 'Support', 'offline'],
+  ['Ada Park', 'Ada', 'Engineering', 'online'],
+  ['Mateo Ruiz', 'Mateo', 'Research', 'away'],
+  ['Noor Rahman', 'Noor', 'Design', 'busy'],
+  ['Tomas Berg', 'Tomas', 'Support', 'offline'],
 ]
+// The same people in the same style on all three surfaces: that is the point being made.
+const APP_STYLE = 'studio'
 // Shapelings changes the most from one palette to the next, and no other demo here draws it.
 const PRESET_STYLE = 'shapelings'
 const preset = (size: number, palette: string, instance: string) =>
@@ -74,7 +83,7 @@ const SHA = createHash('sha256').update(proof.svg).digest('hex').slice(0, 16)
 const BYTES = Buffer.byteLength(proof.svg).toLocaleString('en')
 
 // The pill nav: the app, each example by a short name, then palettes and the proof.
-const SHORT: Record<string, string> = { comments: 'Comments', team: 'Presence', group: 'Groups', chat: 'Chat', agents: 'Bots', board: 'Leaderboard', profile: 'Profile', initials: 'Initials' }
+const SHORT: Record<string, string> = { comments: 'Comments', team: 'Presence', group: 'Groups', chat: 'Chat', agents: 'Bots', board: 'Leaderboard', profile: 'Profile', initials: 'Initials', workspaces: 'Workspaces', picker: 'Picker' }
 
 const EXAMPLES = [
   {
@@ -96,27 +105,27 @@ import { folk } from '@inlaylab/opaline/folk'
     title: 'Team list with presence',
     text: 'Pass status and the avatar draws the dot, with a shape per status and a label screen readers hear.',
     code: `import { Avatar } from '@inlaylab/opaline-react'
-import { moji } from '@inlaylab/opaline/moji'
+import { faces } from '@inlaylab/opaline/faces'
 
-<Avatar seed={user.id} look={moji} size={48} status={user.status} alt={user.name} />`,
+<Avatar seed={user.id} look={faces} size={48} status={user.status} alt={user.name} />`,
   },
   {
     id: 'group',
     title: 'Project members',
     text: 'AvatarGroup overlaps the faces and folds the rest into a +N chip.',
     code: `import { AvatarGroup } from '@inlaylab/opaline-react'
-import { plush } from '@inlaylab/opaline/plush'
+import { morph } from '@inlaylab/opaline/morph'
 
-<AvatarGroup look={plush} members={project.memberIds} max={4} size={48} alt="Project members" />`,
+<AvatarGroup look={morph} members={project.memberIds} max={4} size={48} alt="Project members" />`,
   },
   {
     id: 'chat',
     title: 'Chat',
-    text: 'Small sizes stay readable: every style is drawn to hold up at 32px.',
+    text: 'Pick a style made for small sizes, such as Moji, Faces or Pip: its faces still read at 24px.',
     code: `import { Avatar } from '@inlaylab/opaline-react'
-import { critters } from '@inlaylab/opaline/critters'
+import { moji } from '@inlaylab/opaline/moji'
 
-<Avatar seed={message.sender.id} look={critters} size={32} />`,
+<Avatar seed={message.sender.id} look={moji} size={32} />`,
   },
   {
     id: 'agents',
@@ -132,18 +141,18 @@ import { automata } from '@inlaylab/opaline/automata'
     title: 'Leaderboard',
     text: 'A simple shape with a face reads at a glance in a ranked list, without a full portrait.',
     code: `import { Avatar } from '@inlaylab/opaline-react'
-import { gradient } from '@inlaylab/opaline/gradient'
+import { pip } from '@inlaylab/opaline/pip'
 
-<Avatar seed={player.id} look={gradient} size={40} shape="circle" />`,
+<Avatar seed={player.id} look={pip} size={40} />`,
   },
   {
     id: 'profile',
     title: 'Profile card',
     text: 'One large avatar and a colour preset that matches your brand.',
     code: `import { Avatar } from '@inlaylab/opaline-react'
-import { clay } from '@inlaylab/opaline/clay'
+import { minis } from '@inlaylab/opaline/minis'
 
-<Avatar seed={user.id} look={clay} size={120} palette="pastel" alt={user.name} />`,
+<Avatar seed={player.id} look={minis} size={120} palette="pastel" alt={player.name} />`,
   },
   {
     id: 'initials',
@@ -154,12 +163,34 @@ import { initials } from '@inlaylab/opaline/initials'
 
 <Avatar seed={org.name} look={initials} size={56} shape="squircle" />`,
   },
+  {
+    id: 'workspaces',
+    title: 'Workspace switcher',
+    text: 'Glass sets a monogram in leaded panes, so a team or workspace never looks like a person.',
+    code: `import { Avatar } from '@inlaylab/opaline-react'
+import { glass } from '@inlaylab/opaline/glass'
+
+<Avatar seed={workspace.name} look={glass} size={48} alt={workspace.name} />`,
+  },
+  {
+    id: 'picker',
+    title: 'Pick your avatar',
+    text: 'Add a number to the seed and the same person gets a fresh set to choose from. Save only the number.',
+    code: `import { Avatar } from '@inlaylab/opaline-react'
+import { pockets } from '@inlaylab/opaline/pockets'
+
+{[1, 2, 3, 4, 5, 6].map((n) => (
+  <button key={n} aria-pressed={n === picked} onClick={() => pick(n)}>
+    <Avatar seed={\`\${user.id}-\${n}\`} look={pockets} size={64} alt={\`Avatar \${n}\`} />
+  </button>
+))}`,
+  },
 ]
 const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): [string, string] => [ex.id, SHORT[ex.id]!]), ['palettes', 'Palettes'], ['proof', 'Checksum']]
 ---
 
 <Base page="examples" title="Examples: avatars in real UI | Opaline" description="Opaline avatars in chat, comment threads, team lists with presence, groups, leaderboards and profiles, plus palettes and a checksum proof, each with code.">
-  <PageHead title="Examples" faces={[['moji', 'Priya'], ['plush', 'Mateo'], ['automata', 'Aiko']]}>
+  <PageHead title="Examples" faces={[['studio', 'Priya'], ['pip', 'Mateo'], ['automata', 'Aiko']]}>
     Opaline in the places avatars usually go. Each example is drawn by the library and comes with the React code. The other frameworks take the same props.
   </PageHead>
 
@@ -182,7 +213,7 @@ const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): 
           <ul>
             {APP_CHAT.map(([seed, name, time, text]) => (
               <li class="ex-srow">
-                <span class="ex-av" style="--s:40px" set:html={face('moji', seed, 40, { shape: 'circle' })} />
+                <span class="ex-av" style="--s:40px" set:html={face(APP_STYLE, seed, 40, { shape: 'circle' })} />
                 <span><b>{name}</b> <time>{time}</time><p>{text}</p></span>
               </li>
             ))}
@@ -193,7 +224,7 @@ const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): 
           <ul>
             {APP_THREAD.map(([seed, name, text, reply]) => (
               <li class:list={['ex-srow', reply && 'ex-reply']}>
-                <span class="ex-av" style="--s:40px" set:html={face('folk', seed, 40, { shape: 'circle' })} />
+                <span class="ex-av" style="--s:40px" set:html={face(APP_STYLE, seed, 40, { shape: 'circle' })} />
                 <span><b>{name}</b><p>{text}</p></span>
               </li>
             ))}
@@ -204,7 +235,7 @@ const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): 
           <ul>
             {APP_TEAM.map(([seed, name, role, status]) => (
               <li class="ex-srow ex-member">
-                <span class="ex-av" style="--s:40px" set:html={face('chibi', seed, 40, { status })} />
+                <span class="ex-av" style="--s:40px" set:html={face(APP_STYLE, seed, 40, { status })} />
                 <span><b>{name}</b><small>{role}</small></span>
               </li>
             ))}
@@ -234,7 +265,7 @@ const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): 
               <ul class="ex-list">
                 {TEAM.map(([who, role, status]) => (
                   <li>
-                    <span class="ex-av" style="--s:48px" set:html={face('moji', who, 48, { status })} />
+                    <span class="ex-av" style="--s:48px" set:html={face('faces', who, 48, { status })} />
                     <div><b>{who}</b><small>{role}</small></div>
                     <small class="ex-tag">{status}</small>
                   </li>
@@ -245,14 +276,14 @@ const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): 
               <div class="ex-groups">
                 <div class="ex-row">
                   <div class="ex-stack" role="img" aria-label="Project members: 7">
-                    {MEMBERS.slice(0, 4).map((m) => <span class="ex-av" style="--s:48px" set:html={face('plush', m, 48)} />)}
+                    {MEMBERS.slice(0, 4).map((m) => <span class="ex-av" style="--s:48px" set:html={face('morph', m, 48)} />)}
                     <span class="ex-more">+{MEMBERS.length - 4}</span>
                   </div>
                   <span>Website redesign</span>
                 </div>
                 <div class="ex-row">
                   <div class="ex-stack" role="img" aria-label="Project members: 3">
-                    {MEMBERS.slice(4).map((m) => <span class="ex-av" style="--s:48px" set:html={face('plush', m, 48)} />)}
+                    {MEMBERS.slice(4).map((m) => <span class="ex-av" style="--s:48px" set:html={face('morph', m, 48)} />)}
                   </div>
                   <span>Billing</span>
                 </div>
@@ -262,7 +293,7 @@ const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): 
               <div class="ex-chat">
                 {CHAT.map(([who, mine, text]) => (
                   <div class:list={['ex-msg', { mine }]}>
-                    <span class="ex-av" style="--s:32px" set:html={face('critters', mine ? 'Ada' : who, 32)} />
+                    <span class="ex-av" style="--s:32px" set:html={face('moji', mine ? 'Ada' : who, 32)} />
                     <p>{text}</p>
                   </div>
                 ))}
@@ -284,7 +315,7 @@ const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): 
                 {BOARD.map(([who, score], i) => (
                   <li>
                     <span class="ex-rank">{i + 1}</span>
-                    <span class="ex-av" style="--s:40px" set:html={face('gradient', who, 40, { shape: 'circle' })} />
+                    <span class="ex-av" style="--s:40px" set:html={face('pip', who, 40)} />
                     <div><b>{who}</b></div>
                     <span class="ex-score">{score.toLocaleString('en')}</span>
                   </li>
@@ -293,11 +324,26 @@ const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): 
             )}
             {ex.id === 'profile' && (
               <div class="ex-profile">
-                <span class="ex-av" style="--s:120px" set:html={face('clay', 'Radia Perlman', 120, { palette: 'pastel' })} />
-                <b>Radia Perlman</b>
-                <small>Network engineer, Bay Area</small>
+                <span class="ex-av" style="--s:120px" set:html={face('minis', 'Priya Nair', 120, { palette: 'pastel' })} />
+                <b>Priya Nair</b>
+                <small>Level 42, speedrunner</small>
                 <span class="btn sm">Follow</span>
               </div>
+            )}
+            {ex.id === 'picker' && (
+              <div class="ex-picker">
+                {PICKS.map((seed, i) => <span class:list={['ex-av', i === 2 && 'on']} style="--s:64px" set:html={face('pockets', seed, 64)} />)}
+              </div>
+            )}
+            {ex.id === 'workspaces' && (
+              <ul class="ex-list">
+                {WORKSPACES.map(([name, people]) => (
+                  <li>
+                    <span class="ex-av" style="--s:48px" set:html={face('glass', name, 48)} />
+                    <div><b>{name}</b><small>{people} members</small></div>
+                  </li>
+                ))}
+              </ul>
             )}
             {ex.id === 'initials' && (
               <ul class="ex-list">
@@ -346,7 +392,7 @@ const NAV: [string, string][] = [['in-app', 'In an app'], ...EXAMPLES.map((ex): 
     <div class="wrap ex-proof-in">
       <div class="ex-proof-copy">
         <h2 class="big" id="proof-title">Rendered twice, one checksum.</h2>
-        <p>The server and the browser write the same bytes for “ada”, so hydration has nothing to fix. Within 2.x the checksum never changes, and a test in CI holds us to it.</p>
+        <p>The server and the browser write the same bytes for “ada”, so hydration has nothing to fix. Within 3.x the checksum never changes, and a test in CI holds us to it.</p>
       </div>
       <div class="proof-panes">
         <div>

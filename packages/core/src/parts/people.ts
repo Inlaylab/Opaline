@@ -1,6 +1,5 @@
 import type { Rng } from '../prng.ts'
 import { lch } from '../styles/paint.ts'
-import { circle, line } from './draw.ts'
 
 /**
  * Skin and hair tones of the people styles. Skin is its own draw, never tied to anything else. 2.0
@@ -33,7 +32,7 @@ export const SKIN_NAMES = [
 ] as const
 export type SkinName = (typeof SKIN_NAMES)[number]
 /** The skin names from lightest to darkest, as the option lists them. */
-export const SKIN_OPTION: readonly SkinName[] = [0, 6, 1, 2, 7, 3, 8, 4, 5, 9].map(
+export const SKIN_OPTION: readonly SkinName[] = /* @__PURE__ */ [0, 6, 1, 2, 7, 3, 8, 4, 5, 9].map(
   (i) => SKIN_NAMES[i]!,
 )
 /** Lightness, chroma and hue of each skin tone. */
@@ -107,27 +106,3 @@ export function hairTone(i: number): HairTone {
 /** Facial hair: the hair colour, but never paler than the skin around the mouth. */
 export const beardOf = (ht: HairTone, sk: SkinTone): string =>
   lch(Math.min(ht.l, sk.l - 0.2), ht.c + 0.01, ht.h)
-
-/** Round glasses: lenses at `xs`, bridge and arms. */
-export function roundGlasses(
-  xs: [number, number],
-  y: number,
-  r: number,
-  color: string,
-  w: number,
-): string {
-  const lenses = xs
-    .map((x) => circle(x, y, r, '#fff', `fill-opacity=".14" stroke="${color}" stroke-width="${w}"`))
-    .join('')
-  const m = (xs[0] + xs[1]) / 2
-  const gap = (xs[1] - xs[0]) / 2 - r
-  return (
-    lenses +
-    line(`M${m - gap} ${y - 0.6}Q${m} ${y - 2} ${m + gap} ${y - 0.6}`, color, w) +
-    line(
-      `M${xs[0] - r * 1.1} ${y - 0.8}L${xs[0] - r * 1.1 - 4} ${y - 1.6}M${xs[1] + r * 1.1} ${y - 0.8}L${xs[1] + r * 1.1 + 4} ${y - 1.6}`,
-      color,
-      w,
-    )
-  )
-}

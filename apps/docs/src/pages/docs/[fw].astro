@@ -4,6 +4,9 @@ import { getCollection, render } from 'astro:content'
 import Base from '../../layouts/Base.astro'
 import DocsNav from '../../components/DocsNav.astro'
 import { FRAMEWORK_PAGES } from '../../data/docs'
+import { createAvatar } from '@inlaylab/opaline'
+import { STYLES } from '@inlaylab/opaline/all'
+import { INFO, REDRAWN_3 } from '../../data/catalog'
 
 export async function getStaticPaths() {
   const guides = await getCollection('guides')
@@ -12,21 +15,39 @@ export async function getStaticPaths() {
 
 const { guide } = Astro.props
 const { Content, headings } = await render(guide)
-const name = FRAMEWORK_PAGES.find(([id]) => id === guide.id)?.[1] ?? guide.id
-const title = headings.find((h) => h.depth === 1)?.text ?? `Opaline for ${name}`
+const framework = FRAMEWORK_PAGES.find(([id]) => id === guide.id)?.[1]
+const title = headings.find((h) => h.depth === 1)?.text ?? `Opaline for ${framework}`
+const head = framework
+  ? {
+      title: `${framework} avatars with Opaline: setup guide | Opaline`,
+      description: `Add Opaline avatars to ${framework}: install, first avatar, styles, photo fallback, groups, theming, server rendering and PNG export.`,
+    }
+  : { title: `${title} | Opaline`, description: guide.body!.split('\n').find((l) => /^[A-Z0-9]/.test(l))!.replace(/`/g, '') }
 const onPage = headings.filter((h) => h.depth === 2).map((h) => [h.slug, h.text.replace(/^\d+\.\s*/, '')] as [string, string])
 const at = FRAMEWORK_PAGES.findIndex(([id]) => id === guide.id)
 const next = FRAMEWORK_PAGES[(at + 1) % FRAMEWORK_PAGES.length]!
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+// The guide to 3.0 shows the new art: every style redrawn in it, for one name.
+const redrawn = guide.id === 'migrating-to-3' ? REDRAWN_3 : []
 const EDIT = `https://github.com/Inlaylab/Opaline/blob/main/docs/guides/${guide.id}.md`
 ---
 
-<Base page="docs" type="article" title={`${name} avatars with Opaline: setup guide | Opaline`} description={`Add Opaline avatars to ${name}: install, first avatar, styles, photo fallback, groups, theming, server rendering and PNG export.`}>
+<Base page="docs" type="article" {...head}>
   <div class="wrap docs-layout guide-layout">
     <DocsNav current={guide.id} onPage={onPage} />
     <article class="prose" aria-label={title}>
-      <p class="guide-tag">{name} guide</p>
+      <p class="guide-tag">{framework ? `${framework} guide` : 'Guide'}</p>
       <Content />
+      {redrawn.length > 0 && (
+        <ul class="new-art" aria-label="The redrawn styles">
+          {redrawn.map((id) => (
+            <li>
+              <Fragment set:html={createAvatar(STYLES[id], { seed: 'Mira Okafor', size: 88, instance: `new-${id}` }).svg} />
+              <span>{INFO[id]!.name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <nav class="guide-foot" aria-label="More guides">
         <a href={EDIT} target="_blank" rel="noreferrer">Edit this page on GitHub</a>
         <a href={`${BASE}docs/${next[0]}/`}>Next: {next[1]}</a>
@@ -34,3 +55,25 @@ const EDIT = `https://github.com/Inlaylab/Opaline/blob/main/docs/guides/${guide.
     </article>
   </div>
 </Base>
+
+<style>
+  .prose .new-art {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+    gap: 20px 16px;
+    margin: 40px 0 32px;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+  }
+  .new-art li {
+    margin: 0;
+  }
+  .new-art li::before {
+    content: none;
+  }
+  .new-art :global(svg) {
+    display: block;
+    margin: 0 auto 6px;
+  }
+</style>

@@ -60,20 +60,16 @@ import { OpalineAvatar, toneAttribute } from './avatar'
     '[attr.beard]': 'null',
     '[attr.texture]': 'null',
     '[attr.weight]': 'null',
-    '[attr.jewel]': 'null',
     '[attr.haircolor]': 'null',
     '[attr.skin]': 'null',
     '[attr.count]': 'null',
     '[attr.hero]': 'null',
     '[attr.rank]': 'null',
-    '[attr.site]': 'null',
     '[attr.motif]': 'null',
     '[attr.subject]': 'null',
     '[attr.mark]': 'null',
-    '[attr.value]': 'null',
     '[attr.scale]': 'null',
     '[attr.species]': 'null',
-    '[attr.fur]': 'null',
     '[attr.wear]': 'null',
     '[attr.plumage]': 'null',
     '[attr.crest]': 'null',
@@ -150,20 +146,16 @@ import { OpalineAvatar, toneAttribute } from './avatar'
           [beard]="beard()"
           [texture]="texture()"
           [weight]="weight()"
-          [jewel]="jewel()"
           [haircolor]="haircolor()"
           [skin]="skin()"
           [count]="count()"
           [hero]="hero()"
           [rank]="rank()"
-          [site]="site()"
           [motif]="motif()"
           [subject]="subject()"
           [mark]="mark()"
-          [value]="value()"
           [scale]="scale()"
           [species]="species()"
-          [fur]="fur()"
           [wear]="wear()"
           [plumage]="plumage()"
           [crest]="crest()"
@@ -259,20 +251,16 @@ export class OpalineAvatarGroup {
   readonly beard = input<LookOptions['beard']>()
   readonly texture = input<LookOptions['texture']>()
   readonly weight = input<LookOptions['weight']>()
-  readonly jewel = input<LookOptions['jewel']>()
   readonly haircolor = input<LookOptions['haircolor']>()
   readonly skin = input<LookOptions['skin']>()
   readonly count = input<LookOptions['count']>()
   readonly hero = input<LookOptions['hero']>()
   readonly rank = input<LookOptions['rank']>()
-  readonly site = input<LookOptions['site']>()
   readonly motif = input<LookOptions['motif']>()
   readonly subject = input<LookOptions['subject']>()
   readonly mark = input<LookOptions['mark']>()
-  readonly value = input<LookOptions['value']>()
   readonly scale = input<LookOptions['scale']>()
   readonly species = input<LookOptions['species']>()
-  readonly fur = input<LookOptions['fur']>()
   readonly wear = input<LookOptions['wear']>()
   readonly plumage = input<LookOptions['plumage']>()
   readonly crest = input<LookOptions['crest']>()

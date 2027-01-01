@@ -2,7 +2,7 @@
 
 Readable letters on a seeded tile. The letters clear WCAG AA (4.5:1) on every palette.
 
-<img src="../assets/new-in-1-1.png" alt="Initials, avatar groups, and PNG and JPEG export" width="100%">
+<img src="../assets/new-in-1-1.png" alt="What is built in: photo fallback, groups, status badges, initials, bot states, and PNG and JPEG export" width="100%">
 
 ```ts
 import { createAvatar } from '@inlaylab/opaline'
@@ -31,6 +31,6 @@ The letter colour is the `--avatar-fg` CSS variable.
 
 Any option you set fixes that part; the seed fills in the rest. A value the style does not know falls back to the seeded one.
 
-Every style also takes `seed`, `size`, `status`, `title` and `alt`: see [Customize](../../README.md#customize).
+Every style also takes `seed`, `size`, `status`, `title` and `alt`: see [Options](../../README.md#options).
 
 See every value drawn on the [Initials page](https://opaline.inlaylab.dev/styles/initials/), or try it in the [playground](https://opaline.inlaylab.dev/playground/?style=initials).

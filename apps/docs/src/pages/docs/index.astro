@@ -5,18 +5,22 @@ import { STYLES } from '@inlaylab/opaline/all'
 import Base from '../../layouts/Base.astro'
 import DocsNav from '../../components/DocsNav.astro'
 import PageHead from '../../components/PageHead.astro'
-import { CATALOG, INFO } from '../../data/catalog'
+import { CATALOG, INFO, SMALL } from '../../data/catalog'
 import { REFERENCE } from '../../data/docs'
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
-const SEED = 'Ada Lovelace'
-const SHOWN = ['clay', 'critters', 'folk', 'origami', 'pixel', 'gradient'] as const
+const SEED = 'Ada Park'
+const SHOWN = ['studio', 'morph', 'pip', 'pockets', 'skies', 'glass'] as const
 const draw = (id: (typeof SHOWN)[number]) => createAvatar(STYLES[id] as Style<any>, { seed: SEED, size: 88, shape: 'squircle', instance: `in${id}` }).svg
+// The same seven people in every small-size style, at the size a dense list uses.
+const CROWD = ['Ada', 'Kofi', 'Hana', 'Mateo', 'Priya', 'Olu', 'Søren']
+const small = (id: (typeof SMALL)[number], seed: string, i: number) => createAvatar(STYLES[id] as Style<any>, { seed, size: 24, shape: 'circle', instance: `s${id}${i}` }).svg
 const ANCHORS = REFERENCE.map(([id]) => id)
 const TOC: [string, string][] = [
   ['what', 'What Opaline does'],
   ['get', 'What you get'],
   ['fit', 'When it fits'],
+  ['choose', 'Choose a style'],
   ['next', 'Where to go next'],
 ]
 ---
@@ -34,7 +38,7 @@ const TOC: [string, string][] = [
       : ''
     if (to) location.replace(BASE + to)
   </script>
-  <PageHead compact tag="@ada" title="Meet Opaline" faces={[['folk', 'Ada'], ['clay', 'Lena'], ['critters', 'Kofi']]}>
+  <PageHead compact tag="@ada" title="Meet Opaline" faces={[['studio', 'Ada'], ['pockets', 'Lena'], ['morph', 'Kofi']]}>
     Every user gets an avatar, even if they never upload a photo.
   </PageHead>
 
@@ -81,6 +85,22 @@ const TOC: [string, string][] = [
           </div>
         </div>
         <p>Still choosing? <a href={`${BASE}compare/`}>See how it compares with DiceBear and Boring Avatars</a>.</p>
+      </section>
+
+      <section id="choose" class="doc-sec">
+        <h2>Choose a style</h2>
+        <p>Most avatars are seen small, so start with the smallest place yours will show. These seven still read at 24px, in lists, comments and chat:</p>
+        <table class="small-styles">
+          <tbody>
+            {SMALL.map((id) => (
+              <tr>
+                <th scope="row"><a href={`${BASE}styles/${id}/`}>{INFO[id]!.name}</a></th>
+                <td aria-hidden="true">{CROWD.map((seed, i) => <span set:html={small(id, seed, i)} />)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>For bots and agents use <a href={`${BASE}styles/automata/`}>Automata</a> or <a href={`${BASE}styles/rovers/`}>Rovers</a>, and for teams and workspaces <a href={`${BASE}styles/glass/`}>Glass</a> or <a href={`${BASE}styles/initials/`}>Initials</a>. The detailed styles, such as Minis, Blueprint and Massing, look best from about 40px up. Every <a href={`${BASE}styles/`}>style page</a> says what the style suits.</p>
       </section>
 
       <section id="next" class="doc-sec">

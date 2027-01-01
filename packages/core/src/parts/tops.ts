@@ -42,7 +42,7 @@ export const CREATURE_TOPS: readonly CreatureTop[] = [
   'none',
 ]
 /** Tops drawn behind the body; the rest sit on it. */
-export const TOP_BEHIND: ReadonlySet<CreatureTop> = new Set<CreatureTop>([
+export const TOP_BEHIND: ReadonlySet<CreatureTop> = /* @__PURE__ */ new Set<CreatureTop>([
   'horns',
   'antennae',
   'cat',

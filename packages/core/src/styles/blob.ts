@@ -1,7 +1,14 @@
 import type { RenderContext, Rendered, Style } from '../create.ts'
-import { face, type Expression, type Kit, type Mood } from '../parts/face.ts'
+import { ALL_EXPRESSIONS, face, type Expression, type Kit, type Mood } from '../parts/face.ts'
 import { inscribed } from '../parts/inscribed.ts'
-import { BODY_COLOR_NAMES, pickBase, type BodyColor, type PaletteName } from '../parts/palette.ts'
+import {
+  BODY_COLOR_NAMES,
+  pickBase,
+  PRESETS,
+  type BodyColor,
+  type NativePalette,
+  type PaletteName,
+} from '../parts/palette.ts'
 import { genome, type Family, type Point } from '../parts/shape.ts'
 import { known } from '../parts/known.ts'
 import { PALETTES } from '../parts/palette.ts'
@@ -108,8 +115,30 @@ export function blobStyle<O extends BlobOptions = BlobOptions>(
         const f = face(ctx.rng, { x, y, r, hue: base.h }, opts, undefined, kit)
         body += f.svg
         picks.expression = f.expression
+        if (f.eyes) picks.eyes = f.eyes
       }
       return { defs: painted.defs + finishDefs(finish, ctx.id, base.h) + gummy, body, picks }
     },
   }
 }
+
+/** Blob options shared by Gradient and Plush (`mood` is left out: it filters `expression`). */
+export const BLOB_OPTIONS = {
+  face: [true, false],
+  expression: ALL_EXPRESSIONS,
+  backdrop: ['none', 'tint'],
+  finish: Object.keys(FINISHES),
+  color: BODY_COLOR_NAMES,
+  palette: PRESETS.characters,
+  shape: Object.keys(SHAPES),
+} as const
+/** The seven palettes the blob styles draw themselves. */
+export const BLOB_NATIVE: readonly NativePalette[] = [
+  'vivid',
+  'pastel',
+  'electric',
+  'muted',
+  'warm',
+  'cool',
+  'mono',
+]

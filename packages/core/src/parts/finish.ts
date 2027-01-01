@@ -209,7 +209,3 @@ export function gummyOver(
   }
   return out
 }
-
-/** Jelly light alone on an extra part, such as Clay arms or Critter ears. */
-export const gummyPart = (id: Ids, d: string, transform?: string): string =>
-  el('path', { d, fill: `url(#${id('jg')})`, transform })

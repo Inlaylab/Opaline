@@ -3,15 +3,12 @@ import { createAvatar, hexToOklch, type Style } from '../src/index.ts'
 import { EXPRESSIONS, JOLLY } from '../src/parts/face.ts'
 import { bbox, outline } from '../src/parts/finish.ts'
 import { PERSONA } from '../src/parts/persona.ts'
-import { clay } from '../src/styles/clay.ts'
 import { cosmos, COSMOS, recolor, type CosmosObject } from '../src/styles/cosmos.ts'
 import { critters, CRITTERS, type Critter } from '../src/styles/critters.ts'
 import { doodle } from '../src/styles/doodle.ts'
 import { BEARDABLE, folk } from '../src/styles/folk.ts'
 import { gradient } from '../src/styles/gradient.ts'
 import { GRADIENT_FORMS, type GradientForm } from '../src/styles/gradient-forms.ts'
-import { morph } from '../src/styles/morph.ts'
-import { pip } from '../src/styles/pip.ts'
 import { plush } from '../src/styles/plush.ts'
 
 const seeds = (n: number, p = 's') => Array.from({ length: n }, (_, i) => `${p}-${i}`)
@@ -86,7 +83,7 @@ describe('critters', () => {
       strip(createAvatar(critters, { seed: 'p' }).svg),
     )
     expect(json(critters, { seed: 'p', coat: 'palette', palette: 'pastel' }).hue).toBe(
-      json(morph, { seed: 'p', palette: 'pastel' }).hue,
+      json(gradient, { seed: 'p', palette: 'pastel' }).hue,
     )
   })
 })
@@ -207,7 +204,7 @@ describe('folk and doodle', () => {
     expect(json(folk, { seed: 'h' }).scheme).toBeUndefined()
     expect(json(folk, { seed: 'h', scheme: 'natural' }).scheme).toBe('natural')
     expect(json(folk, { seed: 'h', palette: 'cool' }).hue).toBe(
-      json(morph, { seed: 'h', palette: 'cool' }).hue,
+      json(gradient, { seed: 'h', palette: 'cool' }).hue,
     )
     expect(createAvatar(folk, { seed: 'h', palette: 'cool' }).svg).not.toBe(
       createAvatar(folk, { seed: 'h', palette: 'warm' }).svg,
@@ -220,7 +217,7 @@ describe('folk and doodle', () => {
 
 describe('1.3 opt-in options on the 1.2 styles', () => {
   test('gummy on every style that takes it: jelly defs, face drawn last, picks only add finish', () => {
-    for (const s of [morph, gradient, pip, clay, critters] as Style<any>[])
+    for (const s of [gradient, critters] as Style<any>[])
       for (const seed of seeds(12)) {
         const a = createAvatar(s, { seed, finish: 'gummy' } as never)
         clean(a.svg)
@@ -231,14 +228,7 @@ describe('1.3 opt-in options on the 1.2 styles', () => {
         expect(rest).toEqual(flat)
       }
   })
-  test('clay mochi body, fox and mouse ears; plush flat, soft and 1.3 hats; pip 1.3 forms', () => {
-    for (const o of [
-      { body: 'mochi' },
-      { body: 'hood', ears: 'fox' },
-      { body: 'hood', ears: 'mouse' },
-      { body: 'mochi', finish: 'gummy' },
-    ])
-      clean(createAvatar(clay, { seed: 'c', ...o } as never).svg)
+  test('plush flat, soft and 1.3 hats', () => {
     for (const o of [
       { material: 'flat' },
       { material: 'soft' },
@@ -255,11 +245,6 @@ describe('1.3 opt-in options on the 1.2 styles', () => {
         expect(strip(createAvatar(plush, { seed, finish } as never).svg)).toBe(
           strip(createAvatar(plush, { seed }).svg),
         )
-    for (const form of ['star', 'shield', 'octagon', 'ghost']) {
-      const a = createAvatar(pip, { seed: 'q', form } as never)
-      clean(a.svg)
-      expect(a.toJSON().form).toBe(form)
-    }
   })
   test('gradient form: opt-in outline, same hue and face', () => {
     for (const form of Object.keys(GRADIENT_FORMS) as GradientForm[])
@@ -283,7 +268,7 @@ describe('1.3 opt-in options on the 1.2 styles', () => {
       [cosmos, { shape: 'circle' }],
       [folk, { scheme: 'sunrise', shape: 'circle' }],
       [doodle, { scheme: 'inverted' }],
-      [morph, { finish: 'gummy' }],
+      [gradient, { finish: 'gummy' }],
     ] as const) {
       const a = idsOf(
         createAvatar(s as Style<any>, { seed: 'i', instance: 'one', ...o } as never).svg,
@@ -300,13 +285,13 @@ describe('1.3 opt-in options on the 1.2 styles', () => {
 describe('status', () => {
   test('badge, label, size floor and unknown states', () => {
     for (const status of ['online', 'away', 'busy', 'offline'] as const) {
-      const a = createAvatar(morph, { seed: 'a', status, title: 'Ada' })
+      const a = createAvatar(gradient, { seed: 'a', status, title: 'Ada' })
       expect(a.svg).toContain(`<title>Ada (${status})</title>`)
       expect(a.svg).toContain(`aria-label="Ada (${status})"`)
       expect(a.svg.indexOf('var(--avatar-status-ring')).toBeGreaterThan(
         a.svg.lastIndexOf('<g transform="translate('),
       )
-      const bare = createAvatar(morph, { seed: 'a', title: 'Ada' }).svg
+      const bare = createAvatar(gradient, { seed: 'a', title: 'Ada' }).svg
       expect(
         a.svg
           .replace(/<circle cx="83".*(?=<\/svg>)/, '')
@@ -314,13 +299,15 @@ describe('status', () => {
           .replace(`Ada (${status})`, 'Ada'),
       ).toBe(bare)
     }
-    expect(createAvatar(morph, { seed: 'a', status: 'online', size: 19 }).svg).not.toContain(
+    expect(createAvatar(gradient, { seed: 'a', status: 'online', size: 19 }).svg).not.toContain(
       '#2fb36b',
     )
-    expect(createAvatar(morph, { seed: 'a', status: 'idle' as never }).svg).toBe(
-      createAvatar(morph, { seed: 'a' }).svg,
+    expect(createAvatar(gradient, { seed: 'a', status: 'idle' as never }).svg).toBe(
+      createAvatar(gradient, { seed: 'a' }).svg,
     )
-    expect(createAvatar(morph, { seed: 'a', status: 'busy' }).svg).toContain('aria-hidden="true"')
+    expect(createAvatar(gradient, { seed: 'a', status: 'busy' }).svg).toContain(
+      'aria-hidden="true"',
+    )
   })
 })
 

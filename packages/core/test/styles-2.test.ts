@@ -88,17 +88,9 @@ describe.each(WITH_OPTIONS.filter(([n]) => !ONLY || n === ONLY))('%s', (name, st
   test('a set option keeps every other pick', () => {
     for (const [o, values] of Object.entries(opts)) {
       // The variant picks the pool other parts are drawn from (hair for women or men), so it may move them.
-      // Automata's tone does the same for its eyes, mouths and materials.
       if (o === 'shape' || o === 'palette' || o === 'variant') continue
-      if (name === 'automata' && o === 'tone') continue
-      // Clay's ears show only on the hood, so setting them picks that body.
-      if (name === 'clay' && o === 'ears') continue
-      // Coats, ears and plumage belong to one animal, so the species, coat, ears or plumage may move the others.
-      if (
-        (name === 'paws' || name === 'beaks') &&
-        ['species', 'coat', 'ears', 'plumage'].includes(o)
-      )
-        continue
+      // Coats belong to one animal, so the species may move the coat.
+      if (name === 'paws' && o === 'species') continue
       for (const seed of seeds(12, o)) {
         const base = json(style, { seed })
         const set = json(style, { seed, [o]: values[values.length - 1] })
@@ -106,14 +98,14 @@ describe.each(WITH_OPTIONS.filter(([n]) => !ONLY || n === ONLY))('%s', (name, st
           // A set option may hide a part (ears off the hood, eyewear off a faceless plush, a beard
           // under long hair), but never swaps it for another.
           if (!(k in set) || set[k] === 'none' || base[k] === 'none') continue
-          // Respect rule: Sketch turns a hat over a long cut into headphones, so hair may move extra.
           // Inkwell draws its mouth from the expression's own set, so the expression may move it.
           if (
             k !== o &&
             k in opts &&
             k !== 'shape' &&
-            !(name === 'sketch' && k === 'extra') &&
             !(name === 'inkwell' && o === 'expression' && k === 'mouth') &&
+            // Offset draws one plain eye behind dark lenses.
+            !(name === 'offset' && o === 'extra' && k === 'eyes') &&
             // Wings: a wing or hind pattern only exists on a butterfly.
             !(name === 'wings' && (o === 'wing' || o === 'hind') && k === 'insect')
           )

@@ -5,28 +5,20 @@ import { STYLES } from '@inlaylab/opaline/all'
 import Base from '../layouts/Base.astro'
 import Wave from '../components/Wave.astro'
 import { CATALOG, GROUPS, INFO, NEWEST, STYLE_INFO } from '../data/catalog'
-import { COVER } from '../scripts/styles'
+import { COVER, HAND } from '../scripts/styles'
 import { FRAMEWORK_PAGES, SHIKI } from '../data/docs'
 import { FRAMEWORKS, LANG } from '../data/frameworks'
 
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
-const SEED = 'Mira Okafor'
+// The README cover and the share card draw this name too, so all three show the same nine avatars.
+const SEED = 'Ada Lovelace'
 // Square tiles, so each rounded frame cuts the face's own ground into its shape.
 const face = (id: string, seed: string, size: number, opts: Record<string, unknown> = {}) =>
   createAvatar(STYLES[id as keyof typeof STYLES], { seed, size, shape: 'square', instance: `${id}${size}`, ...opts } as never).svg
+// The headline's three: no style repeats a card, so the hero shows twelve different styles.
+const INLINE = ['softies', 'pip', 'beaks']
 const GROUP_NAME = Object.fromEntries(GROUPS)
-// The hand: one style from seven families, all in the same rounded card. The middle card sits highest.
-const HAND: string[] = [
-  'patio',
-  'patches',
-  'paws',
-  'moji',
-  'mugs',
-  'socks',
-  'automata',
-]
-// The headline's three: no style repeats a card, so the hero shows ten different styles.
-const INLINE = ['guild', 'pixel', 'beaks']
+if (new Set(HAND.map((id) => INFO[id]!.group)).size !== GROUPS.length) throw new Error('The hand takes one style from each family')
 const COUNT = CATALOG.length
 // shortcut: spells 0 to 99 only; the counts here stay well under that.
 const ONES = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ')
@@ -62,9 +54,9 @@ const FACTS: [value: string | number, label: string][] = [
         </span><br />{COUNT} ways to draw it.
       </h1>
       <div class="ho-handbox">
-      <ul class="ho-hand" id="hero-hand" aria-label="The name in seven styles">
+      <ul class="ho-hand" id="hero-hand" aria-label="The name in nine styles">
         {HAND.map((id, i) => {
-          const k = i - 3
+          const k = i - 4
           return (
             <li>
               <a class="ho-card" href={`${BASE}styles/${id}/`} aria-label={`${INFO[id]!.name} style`} style={`--k:${k};--d:${(Math.abs(k) ** 1.5).toFixed(2)};--i:${i};--z:${10 - Math.abs(k)}`}>
@@ -99,7 +91,7 @@ const FACTS: [value: string | number, label: string][] = [
       <div class="ho-head">
         <h2 class="big" id="rooms-title">
           {ROOMS} rooms<span class="ho-inline ho-follow" aria-hidden="true">
-            {['postage', 'dinos', 'glass'].map((id) => <span data-face={id} data-size="80" set:html={face(id, SEED, 80)} />)}
+            {['postage', 'moji', 'paws'].map((id) => <span data-face={id} data-size="80" set:html={face(id, SEED, 80)} />)}
           </span><br />{words(COUNT)} looks.
         </h2>
         <p>Each style is its own import, so your bundle holds only the looks you use. Type a name above and every face here redraws.</p>
@@ -144,7 +136,7 @@ const FACTS: [value: string | number, label: string][] = [
       <div class="ho-bubbles">
         <div class="ho-bub">
           <div class="ho-stage">
-            <opaline-avatar-group id="live-group" look="crew" size="48" max="4" alt="Project members">
+            <opaline-avatar-group id="live-group" look="faces" size="48" max="4" alt="Project members">
               {GROUP_TEAM.map((s) => <opaline-avatar seed={s}></opaline-avatar>)}
             </opaline-avatar-group>
           </div>
@@ -154,7 +146,7 @@ const FACTS: [value: string | number, label: string][] = [
         </div>
         <div class="ho-bub">
           <div class="ho-stage">
-            <opaline-avatar id="live-status" seed="Noor" look="beaks" size="112" status="online" alt="Noor"></opaline-avatar>
+            <opaline-avatar id="live-status" seed="Noor" look="moji" size="112" status="online" alt="Noor"></opaline-avatar>
           </div>
           <h3>Presence</h3>
           <p>Each status has its own shape, and screen readers hear it.</p>
@@ -164,7 +156,7 @@ const FACTS: [value: string | number, label: string][] = [
         </div>
         <div class="ho-bub">
           <div class="ho-stage">
-            <opaline-avatar class="ho-shot" seed="Ada" look="paws" size="112" shape="squircle" alt="Ada"></opaline-avatar>
+            <opaline-avatar class="ho-shot" seed="Ada" look="pockets" size="112" shape="squircle" alt="Ada"></opaline-avatar>
           </div>
           <h3>PNG and JPEG</h3>
           <p>For profile uploads, social cards and anywhere SVG is not welcome.</p>
@@ -181,7 +173,7 @@ const FACTS: [value: string | number, label: string][] = [
     <div class="wrap">
       <div class="ho-panel ho-code">
         <div class="ho-fan ho-follow" aria-hidden="true">
-          {['studio', 'critters', 'automata'].map((id) => <span class="ho-sq" data-face={id} data-size="140" set:html={face(id, SEED, 140)} />)}
+          {['chibi', 'clay', 'automata'].map((id) => <span class="ho-sq" data-face={id} data-size="140" set:html={face(id, SEED, 140)} />)}
         </div>
         <div class="ho-code-copy">
           <h2 class="big" id="code-title">Works in the framework you already use.</h2>
@@ -216,7 +208,7 @@ const FACTS: [value: string | number, label: string][] = [
 
   <section class="ho-close" aria-labelledby="close-title">
     <span class="ho-inline" aria-hidden="true">
-      {['studio', 'millefiori', 'rovers', 'impasto'].map((id) => <span set:html={face(id, SEED, 80, { instance: `x${id}` })} />)}
+      {['minis', 'mugs', 'beam', 'vapor'].map((id) => <span set:html={face(id, SEED, 80, { instance: `x${id}` })} />)}
     </span>
     <h2 class="big" id="close-title">No account, no requests, no dependencies.</h2>
     <dl class="ho-facts">
@@ -235,12 +227,12 @@ const FACTS: [value: string | number, label: string][] = [
     import { randomName } from '../scripts/names'
     import { toJpeg, toPng } from '@inlaylab/opaline/raster'
     import { register } from '@inlaylab/opaline-element/core'
-    import { beaks } from '@inlaylab/opaline/beaks'
-    import { crew } from '@inlaylab/opaline/crew'
-    import { paws } from '@inlaylab/opaline/paws'
+    import { faces as facesStyle } from '@inlaylab/opaline/faces'
+    import { moji } from '@inlaylab/opaline/moji'
+    import { pockets } from '@inlaylab/opaline/pockets'
     import { perFrame, swap } from '../scripts/styles'
 
-    register(crew, beaks, paws)
+    register(facesStyle, moji, pockets)
 
     const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
     const input = $<HTMLInputElement>('hero-seed')
@@ -281,7 +273,7 @@ const FACTS: [value: string | number, label: string][] = [
     // On a phone the hand is a swipe row: open it on the middle card, the face the name tag names.
     const hand = $('hero-hand')
     if (hand.scrollWidth > hand.clientWidth) {
-      const mid = hand.querySelectorAll<HTMLElement>('.ho-card')[3]
+      const mid = hand.querySelectorAll<HTMLElement>('.ho-card')[4]
       if (mid) hand.scrollLeft = mid.offsetLeft - (hand.clientWidth - mid.offsetWidth) / 2
     }
     $('hero-form').addEventListener('submit', (e) => {
@@ -347,7 +339,7 @@ const FACTS: [value: string | number, label: string][] = [
         const jpeg = b.dataset.liveExport === 'jpeg'
         const text = b.textContent
         try {
-          const blob = await (jpeg ? toJpeg : toPng)(createAvatar(paws, { seed: 'Ada' }), { size: 512 })
+          const blob = await (jpeg ? toJpeg : toPng)(createAvatar(pockets, { seed: 'Ada' }), { size: 512 })
           const url = URL.createObjectURL(blob)
           Object.assign(document.createElement('a'), { href: url, download: jpeg ? 'ada.jpg' : 'ada.png' }).click()
           setTimeout(() => URL.revokeObjectURL(url), 1000)

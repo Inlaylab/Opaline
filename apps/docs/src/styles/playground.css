@@ -85,6 +85,14 @@ body[data-page='playground'] {
   list-style: none;
   cursor: pointer;
 }
+/* Chrome can leave an open menu drawn as hidden after a few quick picks: it stops updating the
+   wrapper it hides closed content with. So the wrapper always shows, and the panel hides itself. */
+.pg-menu::details-content {
+  content-visibility: visible;
+}
+.pg-menu:not([open]) > :not(summary) {
+  display: none;
+}
 .pg-menu > summary::-webkit-details-marker {
   display: none;
 }

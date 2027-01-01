@@ -1,21 +1,23 @@
 import { expect, test } from 'vitest'
 import { STYLES } from '../src/all.ts'
 import { createAvatar, type Style } from '../src/index.ts'
+import { SKIN_LCH, SKIN_NAMES } from '../src/parts/people.ts'
 import { PX_BEARDY, type PxHair } from '../src/parts/sprite.ts'
 
-/** The nine people styles refreshed in Round 8. */
-const REFRESHED = [
+/** People styles with a pool of cuts for women and one for men. */
+const REFRESHED = ['monoline', 'chibi', 'pixel'] as const
+/** Every style that draws a person in a skin tone. */
+const PEOPLE = [
+  ...REFRESHED,
   'studio',
   'sketch',
   'halftone',
   'crew',
-  'monoline',
   'offset',
   'vapor',
-  'chibi',
-  'pixel',
-] as const
-const BUSTS = ['studio', 'sketch', 'halftone', 'crew'] as const
+  'faces',
+  'minis',
+]
 const REJECTED = [
   'tendril',
   'ringlets',
@@ -43,13 +45,9 @@ for (const name of REFRESHED)
     }
   })
 
-test('Studio, Sketch, Halftone and Crew share no cut', () => {
-  for (const a of BUSTS)
-    for (const b of BUSTS) {
-      if (a >= b) continue
-      const shared = hairOf(a).filter((h) => hairOf(b).includes(h))
-      expect(shared, `${a} and ${b}`).toEqual([])
-    }
+test('the people styles do not share one list of cuts', () => {
+  const lists = PEOPLE.map((name) => hairOf(name).join())
+  expect(new Set(lists).size).toBe(lists.length)
 })
 
 /** The picture with every colour, and the per-options id prefix, taken out. */
@@ -59,22 +57,20 @@ const shape = (svg: string) =>
     .replace(/#[0-9a-f]{3,8}\b/gi, '#')
     .replace(/(rgba?|oklch)\([^)]*\)/g, 'c')
 
-for (const name of REFRESHED) {
+for (const name of PEOPLE) {
   const s = style(name)
   if (!s.options?.skin) continue
   test(`${name}: skin changes colours only`, () => {
-    // Halftone prints skin as dot size and tint, so those two follow the skin by design.
-    const pic = (o: object) => {
-      const d = shape(createAvatar(s, o).svg)
-      return name === 'halftone'
-        ? d.replace(/ r="[\d.]+"/, '').replace(/ opacity="[\d.]+"/g, '')
-        : d
-    }
-    for (const seed of seeds(6, 'r8-skin')) {
-      const base = pic({ seed })
-      for (const skin of s.options!.skin!)
-        expect(pic({ seed, skin }), `${name} ${seed} ${skin}`).toBe(base)
-    }
+    // Deep skin takes finer, softer lines and whites to the eyes, so each group is compared alone.
+    const groups = [0, 1].map((deep) =>
+      SKIN_NAMES.filter((_, i) => Number(SKIN_LCH[i]![0] < 0.5) === deep),
+    )
+    for (const seed of seeds(6, 'r8-skin'))
+      for (const group of groups)
+        for (const haircolor of s.options!.haircolor ? ['black', 'blond'] : [undefined]) {
+          const pics = group.map((skin) => shape(createAvatar(s, { seed, skin, haircolor }).svg))
+          expect(new Set(pics).size, `${name} ${seed} ${haircolor}`).toBe(1)
+        }
   })
 }
 

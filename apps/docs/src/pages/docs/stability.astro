@@ -23,7 +23,7 @@ const TOC: [string, string][] = [
     <div class="docs-content">
       <section id="promise" class="doc-sec">
         <h2>What stays the same</h2>
-        <p>The seed is normalized (trimmed, NFC, emails lower-cased) and hashed into a seeded generator: no <code>Math.random</code>, no dates. The same seed and options give a byte-identical SVG across 2.x, checked by checksums in CI, so you can cache avatars on a CDN or store them.</p>
+        <p>The seed is normalized (trimmed, NFC, emails lower-cased) and hashed into a seeded generator: no <code>Math.random</code>, no dates. The same seed and options give a byte-identical SVG across 3.x, checked by checksums in CI, so you can cache avatars on a CDN or store them.</p>
       </section>
 
       <section id="seed" class="doc-sec">
@@ -34,7 +34,7 @@ const TOC: [string, string][] = [
 
       <section id="changes" class="doc-sec">
         <h2>What changes an avatar</h2>
-        <p>Another seed, another style, or an option set to something the seed did not pick. A new major version can also redraw existing seeds: <a href={`${BASE}docs/migrating-to-2/`}>2.0 did</a>. Patch and minor releases never do.</p>
+        <p>Another seed, another style, or an option set to something the seed did not pick. A new major version can also redraw existing seeds: <a href={`${BASE}docs/migrating-to-3/`}>3.0 redrew 25 styles</a>, and staying on 2.x keeps the old art. Patch and minor releases never do.</p>
         <p>A seed keeps its colour in most styles, so switching styles does not recolour your users. Styles that colour each part on their own, such as Critters with natural coats, Cosmos and Inkwell, do not.</p>
       </section>
     </div>

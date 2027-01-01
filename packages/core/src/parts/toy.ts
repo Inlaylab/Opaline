@@ -24,8 +24,8 @@ export const R4_MOUTH: Record<ToyMouth, string> = {
   tongue: 'funny',
   flat: 'moody',
 }
-export const TOY_EYES = Object.keys(R4_EYES) as readonly ToyEyes[]
-export const TOY_MOUTH = Object.keys(R4_MOUTH) as readonly ToyMouth[]
+export const TOY_EYES = /* @__PURE__ */ Object.keys(R4_EYES) as readonly ToyEyes[]
+export const TOY_MOUTH = /* @__PURE__ */ Object.keys(R4_MOUTH) as readonly ToyMouth[]
 export const TOY_BACKDROP: readonly ToyBackdrop[] = ['pastel', 'bright', 'cream']
 export const R4_PUPIL = '#2a1f1c'
 export const R4_TONGUE = '#ef7a8e'

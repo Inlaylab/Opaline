@@ -6,6 +6,7 @@ import {
   type GroupProps,
   type Props,
 } from '@inlaylab/opaline-contract'
+import { gradient } from '@inlaylab/opaline/gradient'
 import { morph } from '@inlaylab/opaline/morph'
 import { renderToString } from 'vue/server-renderer'
 import { expect, test } from 'vitest'
@@ -102,12 +103,13 @@ test('vue: a bare face attribute turns the face on, as in a template', async () 
   const container = document.createElement('div')
   document.body.append(container)
   // `<Avatar face />` in a template compiles to `face: ''`.
-  const app = createApp({ render: () => h(Avatar, { look: morph, seed: 'b', face: '' }) })
+  const app = createApp({ render: () => h(Avatar, { look: gradient, seed: 'b', face: '' }) })
   app.mount(container)
-  const svg = container
-    .querySelector('svg')!
-    .outerHTML.replace(/(a[0-9a-z]{7}-[a-z0-9]+)-[\w-]+/g, '$1')
-  expect(svg).toBe(expectedSvg({ seed: 'b', face: true }))
+  // Gradient ids hash the options as given, so `''` and `true` name them differently.
+  const drawing = (svg: string) =>
+    svg.replace(/a[0-9a-z]{7}-([a-z0-9]+)(-v[\w-]+|-app[\w-]+)?/g, '$1')
+  const svg = container.querySelector('svg')!.outerHTML
+  expect(drawing(svg)).toBe(drawing(expectedSvg({ look: 'gradient', seed: 'b', face: true })))
   app.unmount()
 })
 

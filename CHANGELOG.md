@@ -1,10 +1,50 @@
 # Changelog
 
-All six packages share one version number. Within a major version, the same seed and options draw the same SVG, byte for byte. 2.0.0 reset that promise once; within 1.x the one exception is listed under 1.1.1.
+All six packages share one version number. Within a major version, the same seed and options draw the same SVG, byte for byte. 2.0.0 and 3.0.0 each reset that promise once; within 1.x the one exception is listed under 1.1.1.
 
 Changesets writes the per-package notes in `packages/*/CHANGELOG.md`. The docs site's changelog page reads `packages/core/CHANGELOG.md` and the short summaries in `apps/docs/src/data/releases.ts`.
 
 Versions 0.1.0 to 0.4.0 were never published to npm; their dates come from the git history.
+
+## 3.0.0 (unreleased)
+
+25 styles redrawn, five new and four retired, for 62 in all. Existing seeds draw new avatars in the redrawn styles: read [Migrating to 3.0](docs/guides/migrating-to-3.md), or stay on 2.x to keep the old ones. 28 styles draw exactly the same bytes as before.
+
+Packages: `@inlaylab/opaline`, `-react`, `-vue`, `-svelte`, `-angular` and `-element` 3.0.0. Within 3.x, `frozen-3.json` locks every style's output.
+
+### New
+
+- `pockets` (28 animals, each in somebody's pocket), `softies` (toys sewn from two cloths), `minis` (tiny whole people on a stand), `skies` (a shape that holds a whole sky) and `orbits` (space, with a traveller going round).
+- Critters, Plush, Gradient and Cosmos take `eyes`, for eyes only that style has: `natural`, `buttons`, `sunrise` and `moons`. They work with every expression. The seed never picks them, so no avatar changes unless you ask.
+- `--avatar-bg` colours the background of the redrawn and new styles.
+- `@inlaylab/opaline/all` exports `NEW_IN_3`, in place of `NEW_IN_2`.
+
+### Redrawn
+
+Every redrawn style takes `color` and `tone`, keeps one hue for one name, and has eyes of its own, or none. The rules are in [docs/avatar-rules.md](docs/avatar-rules.md).
+
+- People: `studio` (flat portraits), `crew` (eighteen jobs in very big kit), `faces` (close-ups that turn), `vapor` (1986, always behind shades), `halftone` (pop-comic panels), `offset` (two spot inks) and `sketch` (a sketchbook page).
+- Animals: `paws` (five pets and four birds, any coat with any marking), `beaks` (twelve birds side-on) and `mascots` (eighteen fans with a sticker edge).
+- Creatures and robots: `clay` (stop-motion puppets), `socks`, `automata` (lit screens, still with `state`) and `rovers` (camera lenses).
+- Shapes and things: `morph`, `pip` (the same shapes and pill eyes, now with a background, moods and patterns), `beam` (things that give off light), `grain` (whittled wood) and `mugs`.
+- No faces: `glass` (a monogram on leaded panes), `blueprint` (machines worked out in 3D), `massing` (an architect's model), `impasto`, `postage` and `sleeves`.
+
+### Changed
+
+- Reel, Moji, Chibi and Botanical get a small touch-up. Reel keeps every face but spreads its backgrounds over 21 colours instead of five, so fewer people look alike: about six seeds in ten change colour. The others change a few seeds: Moji's plaster and its blush on deep skin, Chibi's curly hair, and no strawberry in Botanical, because Snacks has one.
+- `toJSON()` reports the drawn `skin` and `haircolor` in every people style that was redrawn.
+- Many options and values of the redrawn styles are gone or renamed, and so are the types that listed them. The guide has the full table.
+- Angular loses the inputs `jewel`, `site`, `value` and `fur`, which no style reads any more.
+
+### Retired
+
+- `beasties`, `blocks`, `mood` and `visor`. Other styles now do their job better: Clay and Peekers, Shapelings and Tiles, Doodle and Reel, and Automata.
+
+### Smaller
+
+- The npm package is 309 KB, down from 368 KB in 2.0. The published files are minified.
+- Most redrawn styles cost less. With the core, gzipped: Studio 15.8 to 10.2 KB, Sketch 15.0 to 9.9, Clay 11.6 to 7.0, Halftone 13.3 to 9.3, Crew 15.3 to 12.2, Morph 9.0 to 6.3 and Automata 9.7 to 7.2.
+- Nine cost more, so their size limits went up: Blueprint (7.9 to 11.6 KB) and Massing (9.0 to 11.3), which are now drawn in 3D; Offset (7.7 to 10.1), Faces (8.9 to 10.7), Beam (6.7 to 8.5), Grain (6.1 to 7.7), Mugs (6.2 to 7.4), Glass (5.9 to 6.7) and Rovers (5.8 to 6.2). Every other limit is the same or lower, and the core's goes down from 3.1 to 3.0 KB.
 
 ## 2.0.0 (2026-12-26)
 

@@ -16,12 +16,13 @@ const OPTIONS = [
   ['size', 'number', 'Pixel size. Default 64 (40 in groups).'],
   ['palette', PALETTE_NAMES.join(' · '), 'Colour preset. Default vivid. Each style takes the presets that suit it and draws its default for the rest; Inkwell takes none.'],
   ['shape', 'circle · squircle · square · none', 'The tile behind the avatar. Each style has its own default. none drops the tile on styles that always draw one.'],
-  ['finish', 'flat · soft · gloss · gummy', 'Light and shade, on styles such as Morph, Clay, Critters and Snacks.'],
+  ['finish', 'flat · soft · gloss · gummy', 'Light and shade, on styles such as Gradient, Critters, Lids and Snacks.'],
   ['expression · mood', 'beam · wink · … · sleepy · happy · calm · playful · …', 'expression fixes the face; mood narrows what the seed picks from. Each style with faces has its own list.'],
-  ['face', 'boolean', 'false leaves the face off, on styles such as Morph, Plush and Cosmos. Clay always has one.'],
+  ['face', 'boolean', 'false leaves the face off, in Gradient, Plush, Critters and Cosmos.'],
   ['skin · haircolor', 'porcelain · … · mocha · black · … · platinum', 'Most people styles. Seeded when unset.'],
-  ['color', 'coral · orange · gold · … · pink', 'The body colour in Morph, Gradient, Pip and Clay. Blocks and Lids have their own lists.'],
-  ['motion', 'none · idle', 'A gentle loop in Automata, Visor and Socks. It stops for people who ask for reduced motion.'],
+  ['color', 'coral · orange · gold · … · pink', 'The main colour, in Gradient and every style drawn for 3.0. Lids has its own list.'],
+  ['tone', 'pale · mid · deep', 'How deep the background is, in every style drawn for 3.0. Cosmos has its own list.'],
+  ['motion', 'none · idle', 'A gentle loop in Automata and Socks. It stops for people who ask for reduced motion.'],
   ['status', 'online · away · busy · offline', 'Every style: a presence badge, bottom right. With a title or alt it is read out, e.g. Ada (away).'],
   ['src · alt', 'string', 'Components only: a photo shown once it loads, and an accessible name.'],
   ['members · max', 'array · number', 'Groups only: who to show, and how many before the +N chip.'],
@@ -32,7 +33,7 @@ const fw0 = FRAMEWORKS[0]!.id
 ---
 
 <Base page="docs" title="Reference: options and features | Opaline" description="Every shared Opaline option, then photos, initials, groups, PNG and JPEG export, theming and server rendering, with code for each framework.">
-  <PageHead compact tag="@kofi" title="Options and features" faces={[['clay', 'Lena'], ['initials', 'Kofi Mensah'], ['critters', 'Kofi']]}>
+  <PageHead compact tag="@kofi" title="Options and features" faces={[['clay', 'Lena'], ['initials', 'Kofi Mensah'], ['morph', 'Kofi']]}>
     Look things up here once your first avatar is on the page. Code follows the framework you pick.
   </PageHead>
 
@@ -103,11 +104,11 @@ const fw0 = FRAMEWORKS[0]!.id
 
       <section id="theming" class="doc-sec">
         <h2>Theming</h2>
-        <p>Colors come out as <code>var(--avatar-c1, #hex)</code>. Set the variables on any parent to follow your brand or dark mode, with no re-render. <code>--avatar-c1</code> is always the body; <code>--avatar-fg</code> colors initials.</p>
+        <p>Colors come out as <code>var(--avatar-c1, #hex)</code>. Set the variables on any parent to follow your brand or dark mode, with no re-render. <code>--avatar-c1</code> is the body, in styles whose body is one color, such as Clay, Morph and Automata. <code>--avatar-bg</code> is the background, and <code>--avatar-fg</code> colors initials.</p>
         <div class="card theme-demo">
           <opaline-avatar id="theme-avatar" seed="ada@inlay.dev" look="clay" size="96"></opaline-avatar>
           <label>--avatar-c1<input type="color" id="theme-c1" value="#0e9f8e" /></label>
-          <label>--avatar-c2<input type="color" id="theme-c2" value="#0b5f77" /></label>
+          <label>--avatar-bg<input type="color" id="theme-bg" value="#ffd9a8" /></label>
           <pre class="code flush" id="theme-css"></pre>
         </div>
       </section>
@@ -135,12 +136,12 @@ const fw0 = FRAMEWORKS[0]!.id
     const css = document.getElementById('theme-css')!
     const paint = () => {
       const c1 = (document.getElementById('theme-c1') as HTMLInputElement).value
-      const c2 = (document.getElementById('theme-c2') as HTMLInputElement).value
+      const bg = (document.getElementById('theme-bg') as HTMLInputElement).value
       avatar.style.setProperty('--avatar-c1', c1)
-      avatar.style.setProperty('--avatar-c2', c2)
-      css.textContent = `.avatar {\n  --avatar-c1: ${c1};\n  --avatar-c2: ${c2};\n}`
+      avatar.style.setProperty('--avatar-bg', bg)
+      css.textContent = `.avatar {\n  --avatar-c1: ${c1};\n  --avatar-bg: ${bg};\n}`
     }
-    for (const id of ['theme-c1', 'theme-c2']) document.getElementById(id)!.addEventListener('input', paint)
+    for (const id of ['theme-c1', 'theme-bg']) document.getElementById(id)!.addEventListener('input', paint)
     paint()
   </script>
 </Base>

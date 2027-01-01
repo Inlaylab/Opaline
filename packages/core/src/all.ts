@@ -1,6 +1,6 @@
 /**
  * Every style, by name: for playgrounds, the web component and anything else that takes a style by
- * its name. Importing this bundles all 61; import single styles from their own entries to keep
+ * its name. Importing this bundles all 62; import single styles from their own entries to keep
  * bundles small.
  */
 import { morph } from './styles/morph.ts'
@@ -20,7 +20,6 @@ import { isometric } from './styles/isometric.ts'
 import { contour } from './styles/contour.ts'
 import { faces } from './styles/faces.ts'
 import { automata } from './styles/automata.ts'
-import { beasties } from './styles/beasties.ts'
 import { glass } from './styles/glass.ts'
 import { pixel } from './styles/pixel.ts'
 import { halftone } from './styles/halftone.ts'
@@ -36,16 +35,13 @@ import { origami } from './styles/origami.ts'
 import { botanical } from './styles/botanical.ts'
 import { pals } from './styles/pals.ts'
 import { shapelings } from './styles/shapelings.ts'
-import { blocks } from './styles/blocks.ts'
 import { snacks } from './styles/snacks.ts'
 import { mascots } from './styles/mascots.ts'
 import { peekers } from './styles/peekers.ts'
 import { grain } from './styles/grain.ts'
 import { reel } from './styles/reel.ts'
-import { visor } from './styles/visor.ts'
 import { rovers } from './styles/rovers.ts'
 import { beam } from './styles/beam.ts'
-import { mood } from './styles/mood.ts'
 import { blueprint } from './styles/blueprint.ts'
 import { tiles } from './styles/tiles.ts'
 import { guild } from './styles/guild.ts'
@@ -64,6 +60,11 @@ import { dinos } from './styles/dinos.ts'
 import { reef } from './styles/reef.ts'
 import { wings } from './styles/wings.ts'
 import { rides } from './styles/rides.ts'
+import { pockets } from './styles/pockets.ts'
+import { softies } from './styles/softies.ts'
+import { minis } from './styles/minis.ts'
+import { skies } from './styles/skies.ts'
+import { orbits } from './styles/orbits.ts'
 
 export const STYLES = {
   morph,
@@ -83,7 +84,6 @@ export const STYLES = {
   contour,
   faces,
   automata,
-  beasties,
   glass,
   pixel,
   halftone,
@@ -99,16 +99,13 @@ export const STYLES = {
   botanical,
   pals,
   shapelings,
-  blocks,
   snacks,
   mascots,
   peekers,
   grain,
   reel,
-  visor,
   rovers,
   beam,
-  mood,
   blueprint,
   tiles,
   massing,
@@ -127,50 +124,12 @@ export const STYLES = {
   reef,
   wings,
   rides,
+  pockets,
+  softies,
+  minis,
+  skies,
+  orbits,
 } as const
 export type StyleName = keyof typeof STYLES
-/** The 2.0 styles, in catalog order. */
-export const NEW_IN_2: readonly StyleName[] = [
-  'pixel',
-  'halftone',
-  'studio',
-  'monoline',
-  'vapor',
-  'offset',
-  'lids',
-  'chibi',
-  'sketch',
-  'crew',
-  'origami',
-  'botanical',
-  'pals',
-  'shapelings',
-  'blocks',
-  'snacks',
-  'mascots',
-  'peekers',
-  'grain',
-  'reel',
-  'visor',
-  'rovers',
-  'beam',
-  'mood',
-  'blueprint',
-  'tiles',
-  'massing',
-  'guild',
-  'patches',
-  'postage',
-  'millefiori',
-  'paws',
-  'beaks',
-  'socks',
-  'mugs',
-  'sleeves',
-  'patio',
-  'impasto',
-  'dinos',
-  'reef',
-  'wings',
-  'rides',
-]
+/** The styles that are new in 3.0. */
+export const NEW_IN_3: readonly StyleName[] = ['pockets', 'softies', 'minis', 'skies', 'orbits']

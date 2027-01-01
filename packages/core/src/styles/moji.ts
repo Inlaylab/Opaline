@@ -668,10 +668,12 @@ export const moji: Style<MojiOptions> = {
         2.8,
       )
     }
+    // On deep skin the blush is a soft rose: bright red there reads as paint.
+    const flush = sl < 0.5 ? lch(0.52, 0.11, 18) : '#ff4d5e'
     if (mark === 'blush')
       b +=
-        ellipse(36.5, 56.5, 5, 3.4, '#ff4d5e', 'opacity=".4"') +
-        ellipse(67, 56.5, 4.6, 3.4, '#ff4d5e', 'opacity=".4"')
+        ellipse(36.5, 56.5, 5, 3.4, flush, 'opacity=".4"') +
+        ellipse(67, 56.5, 4.6, 3.4, flush, 'opacity=".4"')
     b += path(
       'M52.4 47C54 51 57.4 54 55.4 56.2C53.6 57.8 50.4 57.4 49.4 56C51.4 55.4 52.4 52 52.4 47Z',
       deep,
@@ -808,7 +810,7 @@ export const moji: Style<MojiOptions> = {
     else if (wears === 'specs')
       b += `<g fill="none" stroke="${ink}" stroke-width="1.5"><circle cx="42" cy="47.6" r="6.6"/><circle cx="62" cy="47.6" r="6.6"/><path d="M48.6 47Q52 45 55.4 47"/></g>`
     else if (wears === 'bandaid')
-      b += `<g transform="rotate(-24 66 58)">${path('M58 55.6H74Q75.6 55.6 75.6 58Q75.6 60.4 74 60.4H58Q56.4 60.4 56.4 58Q56.4 55.6 58 55.6Z', '#f3c79b')}${path('M63.6 55.6H68.4V60.4H63.6Z', '#e7ae7c')}</g>`
+      b += `<g transform="translate(53.2 52.4) rotate(-14) scale(.74) translate(-66 -58)">${path('M58 55.6H74Q75.6 55.6 75.6 58Q75.6 60.4 74 60.4H58Q56.4 60.4 56.4 58Q56.4 55.6 58 55.6Z', '#8fd0f2')}${path('M63.6 55.6H68.4V60.4H63.6Z', '#ffffff')}</g>`
     else if (wears === 'mole') b += circle(63.6, 60.6, 0.95, deep)
     else if (wears === 'clip')
       b += path(starD(66, 26, 4.2), acc) + circle(66, 26, 1.2, '#fff', 'opacity=".7"')

@@ -302,6 +302,31 @@
   color: var(--muted-foreground);
   font-size: 14px;
 }
+.small-styles {
+  width: auto;
+  border-collapse: collapse;
+  margin: 20px 0 24px;
+}
+.small-styles :is(th, td) {
+  padding: 8px 24px 8px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+.small-styles th {
+  font-weight: 600;
+}
+.small-styles td {
+  padding-right: 0;
+  line-height: 2;
+}
+.small-styles td span {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.small-styles svg {
+  display: block;
+}
 .group-demo {
   --avatar-ring: var(--card);
 }

@@ -1,6 +1,7 @@
 import { hexToOklch, oklchToHex } from '../color.ts'
 import type { Rendered, Style } from '../create.ts'
 import { ALL_EXPRESSIONS, face, JOLLY, type Expression, type Mood } from '../parts/face.ts'
+import { MOONS } from '../parts/eyes.ts'
 import { PRESETS, type PaletteName } from '../parts/palette.ts'
 import { known } from '../parts/known.ts'
 import { SHAPES, type Shape } from '../parts/tile.ts'
@@ -41,6 +42,8 @@ export type CosmosOptions = {
   face?: boolean
   mood?: Mood
   expression?: Expression
+  /** `classic` (default) is the shared set. `moons`: each eye is a moon in one of its phases. */
+  eyes?: 'classic' | 'moons'
   palette?: PaletteName
   /** Puts the object on a soft night-sky tile in this outline. Unset: no tile. */
   shape?: Shape
@@ -101,6 +104,7 @@ export const cosmos: Style<CosmosOptions> = {
     face: [true, false],
     // `mood` is left out: it filters `expression`, so it moves that pick by design.
     expression: ALL_EXPRESSIONS,
+    eyes: ['classic', 'moons'],
     palette: PRESETS.scene.filter((p) => p !== 'gray'),
     shape: Object.keys(SHAPES),
     backdrop: ['none', 'night'],
@@ -768,16 +772,18 @@ export const cosmos: Style<CosmosOptions> = {
         {
           mood: opts.mood,
           expression: opts.expression,
+          eyes: opts.eyes,
           pool: JOLLY,
           blush: true,
           ink,
         },
         undefined,
         // Its own pick (Critters keeps 'face'), drawn as soft ink in a faint glow.
-        { salt: 'cosmos-face', look: 'glow' },
+        { salt: 'cosmos-face', look: 'glow', own: MOONS },
       )
       out += f.svg
       picks.expression = f.expression
+      if (f.eyes) picks.eyes = f.eyes
     }
     // The tile is a soft night sky, never a tint of the object, so the glowing pastels always stand out.
     // Without a shape, `backdrop: 'night'` fills the square; with neither, the object floats on clear.

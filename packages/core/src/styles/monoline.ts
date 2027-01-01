@@ -172,14 +172,6 @@ const BEARD: Record<Exclude<MonolineBeard, 'none'>, string> = {
   moustache: 'M52.4 58.6Q57.6 55.6 63 57.6Q62.4 59.6 57.6 58.8Q55 59 52.4 59.8Z',
   goatee: 'M53.4 63Q57.6 62 61.6 62.6Q61 68.4 57.4 69.4Q54 68.4 53.4 63Z',
 }
-/** A row of round curls along an arc. */
-const bumps = (cx: number, cy: number, r: number, a0: number, a1: number, n: number, br: number) =>
-  Array.from({ length: n }, (_, i) => {
-    const a = ((a0 + ((a1 - a0) * i) / (n - 1)) * Math.PI) / 180
-    const x = cx + r * Math.cos(a)
-    const y = cy + r * Math.sin(a)
-    return `M${f1(x - br)} ${f1(y)}a${br} ${br} 0 1 1 ${2 * br} 0a${br} ${br} 0 1 1 ${-2 * br} 0Z`
-  }).join('')
 const CAP_W = 'M32 45C31 29 41 20 52 20C62 20 69 27 69 38C63 32 56 29 49 30C41 31 35 37 32 45Z'
 const SLICK =
   'M33 43C27 34 29 22 40 16.6C52 11 68 15.6 70 29L69.2 36C66 29 60 25 54 25C45 25 38 31 33 43Z'

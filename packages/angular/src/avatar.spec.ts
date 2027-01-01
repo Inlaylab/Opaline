@@ -86,8 +86,8 @@ test('angular: works as the fallback of an Ivorie avatar', async () => {
   template: `<op-avatar
     seed="ada@inlay.dev"
     alt="Ada"
-    finish="gloss"
-    body="hood"
+    color="teal"
+    body="twist"
     ears="bunny"
     [look]="look"
   />`,
@@ -107,7 +107,7 @@ test('angular: static template attributes do not stay on the root', async () => 
   await app.whenStable()
   const root = host.querySelector<HTMLElement>('[data-opaline]')!
   expect(root.getAttribute('aria-label')).toBe('Ada')
-  for (const name of ['seed', 'alt', 'finish', 'body', 'ears'])
+  for (const name of ['seed', 'alt', 'color', 'body', 'ears'])
     expect(root.hasAttribute(name)).toBe(false)
   expect(host.innerHTML).not.toContain('ada@inlay.dev')
   ref.destroy()

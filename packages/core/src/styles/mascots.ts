@@ -1,590 +1,430 @@
-import type { Rendered, Style } from '../create.ts'
-import {
-  bbox,
-  drawBubbles,
-  finishDefs,
-  finishOver,
-  gummyDefs,
-  gummyOver,
-  outline,
-  type Finish,
-} from '../parts/finish.ts'
-import {
-  ci,
-  ell,
-  f1,
-  framed,
-  hueOf,
-  lch,
-  ln,
-  p,
-  pk,
-  rr,
-  shapeOf,
-  SHAPE_NAMES,
-} from '../parts/kit.ts'
-import { PRESETS, type PaletteName } from '../parts/palette.ts'
-import type { PersonaShape } from '../parts/persona.ts'
-import {
-  groundOf,
-  shine,
-  sticker,
-  TOY_BACKDROP,
-  TOY_EYES,
-  TOY_MOUTH,
-  toyFace,
-  type ToyBackdrop,
-  type ToyEyes,
-  type ToyMouth,
-} from '../parts/toy.ts'
+import type { Style } from '../create.ts'
+import { col, family, type FamilyOptions, type Lch } from '../parts/family.ts'
+import { ci, ell, ln, p as path, two } from '../parts/kit.ts'
+import { PRESETS } from '../parts/palette.ts'
+import { lch } from './paint.ts'
 
-export type MascotsAnimal =
-  | 'penguin'
-  | 'owl'
-  | 'dragon'
-  | 'bear'
-  | 'bunny'
-  | 'frog'
-  | 'fox'
-  | 'cat'
-  | 'tiger'
-  | 'elephant'
-  | 'unicorn'
-  | 'raccoon'
-  | 'monkey'
-  | 'bee'
-  | 'sheep'
-  | 'hedgehog'
-  | 'turtle'
-  | 'hippo'
-export type MascotsProp =
-  | 'none'
-  | 'muffler'
-  | 'glasses'
-  | 'cap'
-  | 'headset'
-  | 'bowtie'
-  | 'beanie'
-  | 'whistle'
-  | 'sweatband'
-  | 'medal'
-/** The team shirt: a plain jersey, one with hoops, one with two stripes, or none. */
-export type MascotsOutfit = 'jersey' | 'hoops' | 'stripes' | 'none'
-export type MascotsOptions = {
-  animal?: MascotsAnimal
-  /** One prop. Frogs and unicorns swap anything worn on the head for a muffler. */
-  prop?: MascotsProp
-  /** In the prop's team colour. */
-  outfit?: MascotsOutfit
-  eyes?: ToyEyes
-  mouth?: ToyMouth
-  backdrop?: ToyBackdrop
-  /** Light and shade over the body. Default `flat`. */
-  finish?: Finish
-  palette?: PaletteName
-  /** Default `circle`. */
-  shape?: PersonaShape
-}
+const PARTS = {
+  animal: [
+    'bear',
+    'tiger',
+    'bull',
+    'shark',
+    'ram',
+    'eagle',
+    'gator',
+    'moose',
+    'bee',
+    'panther',
+    'rhino',
+    'rooster',
+    'fox',
+    'gorilla',
+    'turtle',
+    'unicorn',
+    'wolf',
+    'walrus',
+  ],
+  eyes: ['bold', 'cool', 'happy', 'wink', 'side', 'pumped', 'chill'],
+  mouth: ['grin', 'cheer', 'smirk', 'smile', 'tongue', 'whistle'],
+  prop: [
+    'none',
+    'cap',
+    'headband',
+    'megaphone',
+    'ball',
+    'cup',
+    'pennant',
+    'visor',
+    'muffler',
+    'medal',
+  ],
+  outfit: ['number', 'chevron', 'stripe', 'bolt', 'heart', 'hoops'],
+  finish: ['team', 'natural', 'away', 'hue'],
+} as const
+const INK = '#1a1420'
+const WHITE = '#ffffff'
 
-export const MASCOTS_ANIMAL: readonly MascotsAnimal[] = [
-  'penguin',
-  'owl',
-  'dragon',
-  'bear',
-  'bunny',
-  'frog',
-  'fox',
-  'cat',
-  'tiger',
-  'elephant',
-  'unicorn',
-  'raccoon',
-  'monkey',
-  'bee',
-  'sheep',
-  'hedgehog',
-  'turtle',
-  'hippo',
-]
-export const MASCOTS_PROP: readonly MascotsProp[] = [
-  'none',
-  'muffler',
-  'glasses',
-  'cap',
-  'headset',
-  'bowtie',
-  'beanie',
-  'whistle',
-  'sweatband',
-  'medal',
-]
-export const MASCOTS_OUTFIT: readonly MascotsOutfit[] = ['jersey', 'hoops', 'stripes', 'none']
-const HEADGEAR = new Set<MascotsProp>(['cap', 'beanie', 'sweatband'])
-export const MASCOTS_EYES = TOY_EYES
-export const MASCOTS_MOUTH = TOY_MOUTH
-export const MASCOTS_BACKDROP = TOY_BACKDROP
-export const MASCOTS_FINISH: readonly Finish[] = ['flat', 'soft', 'gloss', 'gummy']
+export type MascotsOptions = FamilyOptions<typeof PARTS>
 
-type C3 = readonly [number, number, number]
-const BODY =
-  'M18 104C17 82 23 68 31 61C26 55 23.6 49 23.6 42C23.6 26.4 35.4 17 50 17C64.6 17 76.4 26.4 76.4 42C76.4 49 74 55 69 61C77 68 83 82 82 104Z'
-const BODY_PTS = outline(BODY)
-const BODY_BOX = bbox(BODY_PTS)
-type A = { m: C3; alt?: C3; eyes: readonly [number, number, number]; k: number; mouth: number }
-const MA_A: Record<MascotsAnimal, A> = {
-  penguin: { m: [0.32, 0.05, 260], eyes: [41.4, 58.6, 43], k: 1, mouth: 57 },
-  owl: { m: [0.52, 0.1, 300], alt: [0.5, 0.09, 50], eyes: [40, 60, 41], k: 1.2, mouth: 55.6 },
-  dragon: {
-    m: [0.76, 0.13, 155],
-    alt: [0.74, 0.11, 295],
-    eyes: [41, 59, 40],
-    k: 1.05,
-    mouth: 55.4,
-  },
-  bear: { m: [0.52, 0.08, 55], eyes: [41, 59, 40.6], k: 1, mouth: 55 },
-  bunny: { m: [0.95, 0.015, 60], eyes: [41, 59, 42], k: 1, mouth: 53 },
-  frog: { m: [0.72, 0.15, 140], eyes: [38, 62, 29], k: 1, mouth: 50 },
-  fox: { m: [0.68, 0.16, 48], eyes: [41, 59, 41.6], k: 1, mouth: 55.4 },
-  cat: { m: [0.7, 0.02, 250], alt: [0.72, 0.12, 60], eyes: [41, 59, 42], k: 1, mouth: 53.6 },
-  tiger: { m: [0.72, 0.16, 58], eyes: [41, 59, 40.4], k: 1, mouth: 55.6 },
-  elephant: { m: [0.74, 0.035, 250], alt: [0.8, 0.05, 330], eyes: [40, 60, 37.6], k: 1, mouth: 62 },
-  unicorn: { m: [0.97, 0.012, 300], eyes: [41, 59, 42], k: 1, mouth: 55.4 },
-  raccoon: { m: [0.64, 0.02, 260], eyes: [40, 60, 41], k: 1, mouth: 56 },
-  monkey: { m: [0.5, 0.08, 50], eyes: [42, 58, 40.4], k: 0.95, mouth: 54.6 },
-  bee: { m: [0.87, 0.15, 92], eyes: [41, 59, 40.6], k: 1.05, mouth: 53.4 },
-  sheep: { m: [0.975, 0.008, 90], eyes: [42.4, 57.6, 44], k: 0.92, mouth: 55.6 },
-  hedgehog: { m: [0.56, 0.07, 55], eyes: [41, 59, 43], k: 1, mouth: 56.4 },
-  turtle: { m: [0.76, 0.12, 150], eyes: [40, 60, 39.6], k: 1.05, mouth: 53 },
-  hippo: { m: [0.74, 0.06, 320], eyes: [40, 60, 35.6], k: 0.95, mouth: 60.4 },
-}
-const V = (c: C3) => lch(...c)
-
-/** A four-point white star glint centred on x, y, s long. */
-const glint = (x: number, y: number, s: number) =>
-  p(
-    `M${f1(x)} ${f1(y - s)}Q${f1(x)} ${f1(y)} ${f1(x + s)} ${f1(y)}Q${f1(x)} ${f1(y)} ${f1(x)} ${f1(y + s)}Q${f1(x)} ${f1(y)} ${f1(x - s)} ${f1(y)}Q${f1(x)} ${f1(y)} ${f1(x)} ${f1(y - s)}Z`,
-    '#fff',
-  )
-
-/** Chubby animal team mascots in a team shirt, with one piece of team gear. */
-export const mascots: Style<MascotsOptions> = {
+/** Mascots: the team's biggest fan. Heavy outline, die-cut sticker edge, always up for it. */
+export const mascots: Style<MascotsOptions> = /* @__PURE__ */ family({
   name: 'mascots',
-  defaults: { shape: 'circle' },
-  options: {
-    animal: MASCOTS_ANIMAL,
-    prop: MASCOTS_PROP,
-    outfit: MASCOTS_OUTFIT,
-    eyes: MASCOTS_EYES,
-    mouth: MASCOTS_MOUTH,
-    backdrop: MASCOTS_BACKDROP,
-    finish: MASCOTS_FINISH,
-    palette: PRESETS.characters,
-    shape: SHAPE_NAMES,
-  },
-  render({ rng, id }, opts): Rendered {
-    // Every draw is always taken, in this order, so a set option never shifts the others.
-    const g = rng.fork('mascots')
-    const h = hueOf(rng)
-    const an = pk(g, opts.animal, MASCOTS_ANIMAL)
-    const eyes = pk(g, opts.eyes, MASCOTS_EYES)
-    const mouth = pk(g, opts.mouth, MASCOTS_MOUTH)
-    const backdrop = pk(g, opts.backdrop, MASCOTS_BACKDROP)
-    let prop = pk(g, opts.prop, MASCOTS_PROP)
-    const alt = g.next() < 0.5
-    const ph = (h + g.pick([120, 160, 200, 240])) % 360
-    const drawnOutfit = g.pick([
-      'jersey',
-      'hoops',
-      'stripes',
-      'jersey',
-      'hoops',
-      'stripes',
-      'none',
-    ] as const)
-    const outfit = MASCOTS_OUTFIT.includes(opts.outfit!) ? opts.outfit! : drawnOutfit
-    const finish = MASCOTS_FINISH.includes(opts.finish!) ? opts.finish! : 'flat'
-    if ((an === 'frog' || an === 'unicorn') && HEADGEAR.has(prop)) prop = 'muffler'
-    const A = MA_A[an]
-    const c = alt && A.alt ? A.alt : A.m
-    const bg = groundOf(backdrop, h)
-    const P: C3 = [0.66, 0.14, ph]
-    const dark = lch(0.24, 0.04, 40)
-    const pink = lch(0.84, 0.07, 10)
-    const light = lch(Math.min(0.97, c[0] + 0.28), c[1] * 0.35, c[2] + 10)
-    const C = V(c)
-    const M = lch(...c)
-    const D = lch(c[0] - 0.12, c[1], c[2])
-    const cream = lch(0.94, 0.05, 85)
-    let back = ''
-    let over = ''
-    let belly = true
-    const pair = (f: (sd: number) => string) => f(1) + f(-1)
-    const mx = (x: number, sd: number) => f1(50 + (x - 50) * sd)
-    if (an === 'bunny')
-      back +=
-        ell(38, 14, 6.6, 15, C) +
-        ell(62, 14, 6.6, 15, C) +
-        ell(38, 15, 3.4, 11, pink) +
-        ell(62, 15, 3.4, 11, pink)
-    if (an === 'bear' || an === 'tiger') {
-      const inner = an === 'tiger' ? light : lch(c[0] + 0.12, c[1], c[2])
-      back +=
-        ci(30, 24, 8.4, C) + ci(70, 24, 8.4, C) + ci(30, 24, 4.4, inner) + ci(70, 24, 4.4, inner)
+  parts: PARTS,
+  rare: { prop: 0.65 },
+  palettes: PRESETS.characters,
+  draw({ g, p, h, o, inside }) {
+    const lean = g.int(-8, 8)
+    const kinds: Record<(typeof PARTS.animal)[number], Lch> = {
+      bear: [0.55, 0.1, 50],
+      tiger: [0.75, 0.17, 58],
+      bull: [0.5, 0.11, 35],
+      shark: [0.62, 0.05, 245],
+      ram: [0.9, 0.03, 80],
+      eagle: [0.97, 0.01, 90],
+      gator: [0.65, 0.15, 142],
+      moose: [0.5, 0.08, 52],
+      bee: [0.86, 0.17, 92],
+      panther: [0.36, 0.05, 285],
+      rhino: [0.68, 0.02, 260],
+      rooster: [0.96, 0.02, 85],
+      fox: [0.69, 0.18, 46],
+      gorilla: [0.38, 0.02, 270],
+      turtle: [0.72, 0.13, 135],
+      unicorn: [0.97, 0.01, 320],
+      wolf: [0.66, 0.02, 265],
+      walrus: [0.57, 0.07, 40],
     }
-    if (an === 'fox' || an === 'cat' || an === 'raccoon') {
-      const t = an === 'fox' ? 8 : 4
-      const inner = an === 'cat' ? pink : dark
-      back +=
-        p(`M27 36L${28 - t / 4} ${14 - t / 2}L45 24Z`, C) +
-        p(`M73 36L${72 + t / 4} ${14 - t / 2}L55 24Z`, C) +
-        p(`M31 31L31 ${f1(19 - t / 3)}L40 25.6Z`, inner) +
-        p(`M69 31L69 ${f1(19 - t / 3)}L60 25.6Z`, inner)
-    }
-    if (an === 'owl') back += p('M27 32L25 13L41 24Z', C) + p('M73 32L75 13L59 24Z', C)
-    if (an === 'frog') back += ci(38, 29, 11, C) + ci(62, 29, 11, C)
-    if (an === 'hippo')
-      back += ci(31, 21, 5, C) + ci(69, 21, 5, C) + ci(31, 21, 2.6, pink) + ci(69, 21, 2.6, pink)
-    if (an === 'monkey')
-      back += pair(
-        (sd) => ci(+mx(23, sd), 43, 7.6, C) + ci(+mx(23, sd), 43, 4.2, lch(0.86, 0.06, 65)),
-      )
-    if (an === 'elephant')
-      back += pair(
-        (sd) =>
-          ell(+mx(21, sd), 43, 14, 17.6, C) + ell(+mx(22.4, sd), 44, 8.4, 12, lch(0.86, 0.05, 355)),
-      )
-    if (an === 'unicorn') {
-      const m1 = lch(0.84, 0.09, ph)
-      const m2 = lch(0.84, 0.09, (ph + 70) % 360)
-      back +=
-        ci(30, 30, 8, m1) +
-        ci(26, 42, 7, m2) +
-        ci(27, 53, 6, m1) +
-        p('M31 31L30 13L42 24Z', C) +
-        p('M69 31L70 13L58 24Z', C) +
-        p('M33 28L32.4 18L39 24Z', pink) +
-        p('M67 28L67.6 18L61 24Z', pink)
-    }
-    if (an === 'bee')
-      back += pair(
-        (sd) =>
-          ell(
-            +mx(22, sd),
-            66,
-            9,
-            14,
-            '#fff',
-            `opacity=".8" transform="rotate(${-34 * sd} ${mx(22, sd)} 66)"`,
-          ) +
-          ln(`M${mx(44, sd)} 19Q${mx(40, sd)} 10 ${mx(34, sd)} 8`, dark, 1.6) +
-          ci(+mx(34, sd), 8, 2.8, dark),
-      )
-    if (an === 'hedgehog')
-      back += p(
-        'M' +
-          Array.from({ length: 23 }, (_, i) => {
-            const a = ((150 + (i * 240) / 22) * Math.PI) / 180
-            const r = i % 2 ? 37 : 28
-            return `${f1(50 + r * Math.cos(a))} ${f1(45 + r * Math.sin(a))}`
-          }).join('L') +
-          'Z',
-        lch(0.4, 0.06, 50),
-        'stroke-linejoin="round"',
-      )
-    if (an === 'dragon') {
-      back += pair(
-        (sd) =>
-          p(
-            `M${mx(29, sd)} 64C${mx(15, sd)} 65 ${mx(8, sd)} 55 ${mx(10, sd)} 44C${mx(14, sd)} 50 ${mx(17, sd)} 50.4 ${mx(20, sd)} 47.6C${mx(21.6, sd)} 53 ${mx(25, sd)} 54.4 ${mx(29, sd)} 53Z`,
-            lch(0.72, 0.12, ph),
-          ) + ln(`M${mx(35.6, sd)} 22Q${mx(31, sd)} 15 ${mx(33, sd)} 8.6`, cream, 5.6),
-      )
-      back += p('M43 19Q46 8.6 50 8Q54 8.6 57 19Z', lch(0.72, 0.12, ph))
-    }
-    let s = back + p(BODY, C) + shine(36, 28, 7, 3.4, 0.28)
-    if (an === 'penguin') {
-      s +=
-        p(
-          'M50 29C44 22 29 26 30.6 42C32 55 42 61 50 61C58 61 68 55 69.4 42C71 26 56 22 50 29Z',
-          V([0.97, 0.01, 90]),
-        ) + ell(50, 92, 20, 18, V([0.97, 0.01, 90]))
-      belly = false
-    } else if (an === 'owl') {
-      s +=
-        ci(40, 41, 10, light) +
-        ci(60, 41, 10, light) +
-        ell(50, 86, 20, 20, light) +
-        [0, 1, 2]
-          .map((i) =>
-            ln(
-              `M44 ${78 + i * 6}Q47 ${81 + i * 6} 50 ${78 + i * 6}Q53 ${81 + i * 6} 56 ${78 + i * 6}`,
-              M,
-              1.2,
-            ),
-          )
-          .join('')
-      belly = false
-    } else if (an === 'fox') {
-      s +=
-        p('M25 46Q38 47 50 60Q62 47 75 46Q73 62 50 68Q27 62 25 46Z', lch(0.97, 0.01, 80)) +
-        ell(50, 90, 16, 16, lch(0.97, 0.01, 80))
-      belly = false
-    } else if (an === 'turtle') {
-      s +=
-        p('M19 104Q18 72 50 68Q82 72 81 104Z', V([0.52, 0.11, 128])) +
-        ln(
-          'M38 80L50 75.6L62 80V92L50 96.4L38 92ZM38 80L28 76M62 80L72 76M38 92L28 97M62 92L72 97M50 96.4V104M50 75.6V69',
-          lch(0.64, 0.12, 125),
-          1.6,
-        ) +
-        ci(42, 24, 2.6, D) +
-        ci(52, 21, 2, D) +
-        ci(59, 26, 2.4, D)
-      belly = false
-    } else if (an === 'sheep') {
-      s +=
-        ln(
-          'M28 80q3 -3 6 0M40 88q3 -3 6 0M56 84q3 -3 6 0M66 94q3 -3 6 0M30 96q3 -3 6 0',
-          lch(0.86, 0.02, 90),
-          1.3,
-        ) +
-        pair((sd) =>
-          ell(
-            +mx(29, sd),
-            45,
-            7.6,
-            3.6,
-            lch(0.86, 0.04, 60),
-            `transform="rotate(${-22 * sd} ${mx(29, sd)} 45)"`,
+    const nat = kinds[p.animal]
+    const c: Lch = (
+      { team: nat, natural: nat, away: [0.94, 0.02, h], hue: [0.68, 0.17, h] } satisfies Record<
+        string,
+        Lch
+      >
+    )[p.finish]
+    const C = col(c)
+    const shade = col([c[0] - 0.13, c[1] + 0.01, c[2] - 6])
+    const pale = col([Math.min(0.97, c[0] + 0.22), Math.min(0.05, c[1]), c[2] + 20])
+    const T: Lch = p.finish === 'natural' ? [0.5, 0.18, o] : [0.55, 0.19, h]
+    const t = col(T)
+    const t2 = lch(0.85, 0.15, o)
+    const gold = lch(0.85, 0.16, 88)
+    const horn = lch(0.94, 0.04, 85)
+    type Part = [string, string]
+    const pair = (d: string, f: string): Part[] => [
+      [d, f],
+      [mirrorPath(d), f],
+    ]
+    const HEAD = 'M50 16C72 16 82 30 82 46C82 66 68 78 50 78C32 78 18 66 18 46C18 30 28 16 50 16Z'
+    const WIDE =
+      'M50 18C74 18 84 32 83 46C82 56 88 62 80 72C72 82 62 80 50 80C38 80 28 82 20 72C12 62 18 56 17 46C16 32 26 18 50 18Z'
+    // Outlined parts behind the head, the head outline, then flat marks inside it.
+    const [behind, head, marks, over]: [Part[], string, string, Part[]] = (
+      {
+        bear: () => [pair('M16 26C10 12 24 4 34 14L30 30Z', C), HEAD, '', []],
+        tiger: () => [
+          pair('M17 32C10 14 20 6 34 16L30 32Z', C),
+          HEAD,
+          two(path('M17 40L32 44L17 49ZM17 54L30 56L18 62Z', INK)) +
+            path('M46 14H54L50 30ZM34 16L42 18L41 29ZM66 16L58 18L59 29Z', INK),
+          [],
+        ],
+        bull: () => [
+          [
+            ...pair('M28 26C12 26 2 16 4 2C12 12 24 10 36 16Z', horn),
+            ...pair('M20 36C8 30 4 36 4 42C10 46 18 46 24 44Z', C),
+          ],
+          HEAD,
+          path('M40 14H60L56 34C52 38 48 38 44 34Z', shade),
+          [],
+        ],
+        shark: () => [
+          [
+            ['M50 22C46 8 54 -4 66 -6C62 6 66 14 70 22Z', C],
+            ...pair('M22 56C8 54 0 62 -2 74C10 74 20 72 28 68Z', C),
+          ],
+          'M50 12C72 14 86 34 84 54C82 70 68 80 50 80C32 80 18 70 16 54C14 34 28 14 50 12Z',
+          path('M12 60C30 50 70 50 88 60V90H12Z', WHITE) +
+            two(ln('M21 46L26 43M21 51L26 49', shade, 2.4)),
+          [],
+        ],
+        ram: () => [
+          pair(
+            'M32 20C10 8 -4 30 4 48C10 62 28 60 28 46C28 36 16 36 17 44C10 36 18 26 32 32Z',
+            gold,
           ),
-        ) +
-        ell(50, 47, 16.6, 18.6, lch(0.86, 0.04, 60))
-      s += (
-        [
-          [36, 27, 6.4],
-          [43, 22, 7],
-          [50, 20.6, 7.2],
-          [57, 22, 7],
-          [64, 27, 6.4],
-          [40, 30, 5.4],
-          [60, 30, 5.4],
-          [50, 27, 6],
-        ] as const
-      )
-        .map(([x, y, r]) => ci(x, y, r, C))
+          HEAD,
+          [34, 42, 50, 58, 66].map((x, i) => ci(x, [22, 17, 15, 17, 22][i]!, 7, WHITE)).join(''),
+          [],
+        ],
+        eagle: () => [
+          [['M26 24L14 12L30 12L28 0L42 8L50 -4L58 8L72 0L70 12L86 12L74 24Z', C]],
+          HEAD,
+          two(path('M16 34L46 42L44 36L18 26Z', gold)),
+          [],
+        ],
+        gator: () => [
+          pair('M26 30C20 12 42 10 44 26Z', C),
+          WIDE,
+          [32, 44, 56, 68].map((x) => path(`M${x - 4} 24L${x} 17L${x + 4} 24Z`, shade)).join(''),
+          [],
+        ],
+        moose: () => [
+          pair(
+            'M36 22C28 20 24 16 22 8L16 14L12 2L6 10L-2 2C-6 22 10 34 30 32Z',
+            lch(0.8, 0.08, 75),
+          ),
+          'M50 16C66 16 76 28 76 42C76 50 82 56 80 68C78 80 64 84 50 84C36 84 22 80 20 68C18 56 24 50 24 42C24 28 34 16 50 16Z',
+          '',
+          [],
+        ],
+        bee: () => [
+          [
+            ...pair('M36 20C32 8 26 4 18 4C20 10 26 14 30 24Z', INK),
+            ...pair('M20 44C0 30 -10 50 2 64C12 72 22 64 24 58Z', lch(0.94, 0.04, 215)),
+          ],
+          HEAD,
+          path('M10 62H90V70H10Z', INK) + path('M28 14H72V24Q50 30 28 24Z', INK),
+          [],
+        ],
+        panther: () => [pair('M18 30C12 14 22 8 34 18L30 32Z', C), HEAD, '', []],
+        rhino: () => [
+          pair('M24 24C14 14 18 4 24 2C34 8 36 16 34 22Z', C),
+          'M50 18C68 18 80 30 80 46C80 52 84 58 82 68C78 80 64 82 50 82C36 82 22 80 18 68C16 58 20 52 20 46C20 30 32 18 50 18Z',
+          '',
+          [['M42 62C42 44 48 32 54 26C58 38 60 50 58 62Z', horn]],
+        ],
+        rooster: () => [
+          [
+            [
+              'M34 22C24 12 30 2 38 6C40 -6 52 -6 54 4C62 -4 72 4 66 12C72 14 72 20 66 24Z',
+              lch(0.58, 0.22, 26),
+            ],
+          ],
+          HEAD,
+          '',
+          [['M44 66C38 76 42 88 48 84C50 88 50 88 52 84C58 88 62 76 56 66Z', lch(0.58, 0.22, 26)]],
+        ],
+        fox: () => [
+          pair('M17 38L14 4L42 20Z', C),
+          HEAD,
+          two(path('M12 48C26 46 42 56 50 74V90H8Z', WHITE) + path('M20 24L18 12L28 18Z', INK)),
+          [],
+        ],
+        gorilla: () => [
+          pair('M20 40C8 34 4 50 12 58C18 62 24 58 24 52Z', C),
+          'M50 8C70 8 80 24 81 40C90 58 78 80 50 80C22 80 10 58 19 40C20 24 30 8 50 8Z',
+          path(
+            'M50 34C58 24 76 30 76 44C76 52 82 58 78 68C72 80 28 80 22 68C18 58 24 52 24 44C24 30 42 24 50 34Z',
+            p.finish === 'hue' ? pale : lch(0.66, 0.03, 50),
+          ),
+          [],
+        ],
+        turtle: () => [
+          [
+            [
+              'M50 88C14 88 2 66 6 46C12 28 30 20 50 20C70 20 88 28 94 46C98 66 86 88 50 88Z',
+              lch(0.5, 0.11, 145),
+            ],
+          ],
+          'M50 22C68 22 78 34 78 48C78 66 66 76 50 76C34 76 22 66 22 48C22 34 32 22 50 22Z',
+          ell(50, 24, 12, 6, shade),
+          [],
+        ],
+        unicorn: () => [
+          [...pair('M20 30C14 12 20 4 24 2C34 8 38 16 36 24Z', C), ['M44 20L50 -12L56 20Z', gold]],
+          HEAD,
+          path(
+            'M50 12C66 10 84 20 86 40C76 42 66 32 64 24C60 30 52 28 50 12Z',
+            lch(0.72, 0.17, o),
+          ) + path('M50 12C40 10 24 18 18 36C30 36 42 30 50 12Z', lch(0.78, 0.14, h)),
+          [],
+        ],
+        wolf: () => [
+          pair('M16 40L16 2L42 20Z', C),
+          'M50 16C70 16 82 30 82 44L90 56L80 60L78 70L68 70C64 78 58 82 50 82C42 82 36 78 32 70L22 70L20 60L10 56L18 44C18 30 30 16 50 16Z',
+          two(path('M10 56C24 46 44 50 50 60V90H10Z', WHITE) + path('M21 26L20 12L30 19Z', shade)),
+          [],
+        ],
+        walrus: () => [[], WIDE, '', []],
+      } satisfies Record<(typeof PARTS.animal)[number], () => [Part[], string, string, Part[]]>
+    )[p.animal]()
+    const body = 'M50 72C74 72 90 82 94 110H6C10 82 26 72 50 72Z'
+    const all: Part[] = [[body, t], ...behind, [head, C], ...over]
+    const edge = (k: string, w: number) =>
+      all
+        .map(([d]) => path(d, k, `stroke="${k}" stroke-width="${w}" stroke-linejoin="round"`))
         .join('')
-      belly = false
-    } else if (an === 'bee') {
-      const cid = id('mb')
-      s +=
-        `<clipPath id="${cid}"><path d="${BODY}"/></clipPath>` +
-        p('M0 72H100V80H0ZM0 88H100V96H0Z', lch(0.3, 0.04, 60), `clip-path="url(#${cid})"`)
-      belly = false
-    }
-    if (belly && outfit === 'none') s += ell(50, 88, 18, 17, an === 'dragon' ? cream : light)
-    if (an === 'dragon')
-      s += ln('M38 80Q50 84 62 80M37 88Q50 92 63 88M39 96Q50 99.6 61 96', lch(0.82, 0.07, 80), 1.3)
-    // The team shirt, clipped to the body below a V collar.
-    if (outfit !== 'none') {
-      const T = lch(0.95, 0.04, (ph + 60) % 360)
-      const jid = id('mj')
-      s +=
-        `<clipPath id="${jid}"><path d="${BODY}"/></clipPath><g clip-path="url(#${jid})">` +
-        p('M0 65H35L50 75L65 65H100V110H0Z', lch(...P)) +
-        (outfit === 'hoops' ? p('M0 82H100V88H0ZM0 94H100V100H0Z', T) : '') +
-        (outfit === 'stripes' ? p('M37 74H42.4V110H37ZM57.6 74H63V110H57.6Z', T) : '') +
-        ln('M33 64.4L50 75.6L67 64.4', T, 3.4) +
-        '</g>'
-    }
-    const [ex1, ex2, ey] = A.eyes
-    const k = A.k
-    const cx = (ex1 + ex2) / 2
-    // Markings, muzzles and noses sit under the eyes.
-    if (an === 'tiger') {
-      const stc = lch(0.32, 0.06, 45)
-      s +=
-        p('M50 17.4L46.6 25.6Q50 27.4 53.4 25.6Z', stc) +
-        p('M41 19.6L40.6 25Q43 25.4 44.6 23Z', stc) +
-        p('M59 19.6L59.4 25Q57 25.4 55.4 23Z', stc) +
-        pair(
-          (sd) =>
-            p(`M${mx(23.8, sd)} 39L${mx(32, sd)} 41L${mx(24.4, sd)} 44Z`, stc) +
-            p(`M${mx(24.6, sd)} 47.6L${mx(31, sd)} 48.6L${mx(25.6, sd)} 51.6Z`, stc),
-        ) +
-        ell(50, 51.6, 10.6, 7.4, lch(0.97, 0.01, 80)) +
-        p('M47.2 47.6H52.8L50 50.6Z', lch(0.5, 0.1, 20))
-    }
-    if (an === 'raccoon')
-      s +=
-        p(
-          'M24 43Q36 31 50 39Q64 31 76 43Q72 51.4 62 49Q55.6 47 50 49.6Q44.4 47 38 49Q28 51.4 24 43Z',
-          dark,
-        ) +
-        ell(39, 32.4, 6, 2.2, lch(0.95, 0.01, 90)) +
-        ell(61, 32.4, 6, 2.2, lch(0.95, 0.01, 90)) +
-        ell(50, 53.6, 9.4, 6.6, lch(0.95, 0.01, 90)) +
-        ell(50, 49.8, 2.6, 1.8, dark)
-    if (an === 'monkey') {
-      const F = lch(0.86, 0.06, 65)
-      s +=
-        ci(42.4, 40.6, 9.6, F) +
-        ci(57.6, 40.6, 9.6, F) +
-        ell(50, 51.6, 14.6, 10.6, F) +
-        ci(48.4, 49, 0.8, lch(0.4, 0.06, 50)) +
-        ci(51.6, 49, 0.8, lch(0.4, 0.06, 50))
-    }
-    if (an === 'elephant')
-      s +=
-        p('M45.4 43Q44.6 55 47.4 60Q50 62 52.6 60Q55.4 55 54.6 43Z', C) +
-        ln('M45.4 45Q44.6 55 47.4 60M54.6 45Q55.4 55 52.6 60', D, 1.1) +
-        ell(50, 60.4, 2.8, 1.3, D) +
-        ln('M47 51.6H53M47.4 55.4H52.6', D, 1)
-    if (an === 'unicorn') {
-      const m1 = lch(0.84, 0.09, ph)
-      const m2 = lch(0.84, 0.09, (ph + 70) % 360)
-      s +=
-        ell(50, 52.4, 11, 7.4, lch(0.92, 0.04, 350)) +
-        ell(46.6, 51, 1, 1.4, lch(0.7, 0.06, 350)) +
-        ell(53.4, 51, 1, 1.4, lch(0.7, 0.06, 350))
-      s +=
-        p('M50 17Q38 16 33.6 27Q40 23.6 45 26Q47 20 50 17Z', m2) +
-        p('M50 17Q55 17.4 58.6 21Q54 21 51.6 24Z', m1) +
-        p('M46.6 19.6L50 3.6L53.4 19.6Z', lch(0.86, 0.12, 85)) +
-        ln('M47.6 15.6L52 13.4M48.6 10.6L51.2 9.4', lch(0.74, 0.12, 75), 1)
-    }
-    if (an === 'hedgehog')
-      s +=
-        p('M27 48Q30 31.6 50 33Q70 31.6 73 48Q73 66 50 69Q27 66 27 48Z', lch(0.9, 0.04, 70)) +
-        ci(33, 33, 4.4, lch(0.9, 0.04, 70)) +
-        ci(67, 33, 4.4, lch(0.9, 0.04, 70)) +
-        ci(50, 51, 2.6, dark)
-    if (an === 'hippo')
-      s +=
-        ell(50, 54, 17.4, 11.4, lch(Math.min(0.95, c[0] + 0.1), c[1], c[2])) +
-        ell(44, 50.6, 1.8, 2.4, D) +
-        ell(56, 50.6, 1.8, 2.4, D)
-    if (an === 'dragon')
-      s +=
-        ell(50, 50.6, 12, 8, lch(Math.min(0.95, c[0] + 0.14), c[1] * 0.6, c[2])) +
-        ell(46.4, 48.2, 1.2, 1.6, D) +
-        ell(53.6, 48.2, 1.2, 1.6, D)
-    if (an === 'bear') s += ell(50, 52.4, 10, 7.6, light) + ell(50, 48.6, 3.4, 2.3, dark)
-    if (an === 'penguin' || an === 'owl')
-      s += p(
-        `M46 ${f1(ey + 6.4)}Q50 ${ey + 4} 54 ${f1(ey + 6.4)}Q50 ${ey + 12} 46 ${f1(ey + 6.4)}Z`,
-        V([0.78, 0.15, 65]),
-      )
-    if (an === 'bunny' || an === 'cat' || an === 'sheep')
-      s += p('M48 48.6H52L50 51Z', lch(0.72, 0.1, 10))
-    if (an === 'fox') s += ell(50, 51, 2.6, 1.8, dark)
-    if (an === 'cat')
-      s += ln('M24 50L34 51M24 55L34 53.6M76 50L66 51M76 55L66 53.6', lch(0.4, 0.02, 250), 0.9)
+    const solid = ([d, f]: Part) =>
+      path(d, f, `stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"`)
+    const crest = {
+      number: path(
+        'M43 92L50 87V106M50 87V106',
+        'none',
+        `stroke="${WHITE}" stroke-width="5" stroke-linejoin="round"`,
+      ),
+      chevron: ln('M20 84L50 100L80 84', WHITE, 5) + ln('M16 94L50 110L84 94', t2, 4),
+      stripe: path('M36 70H46V110H36ZM54 70H64V110H54Z', WHITE),
+      bolt: path('M54 84L42 98H50L46 110L60 95H52Z', t2),
+      heart: path('M50 107C38 99 41 87 50 92C59 87 62 99 50 107Z', WHITE),
+      hoops: ln('M4 90H96M4 102H96', WHITE, 5),
+    }[p.outfit]
+    const jersey = solid([body, t]) + inside(body, crest + ln('M34 76Q50 88 66 76', t2, 4))
 
-    // The finish lies over the body and its markings, under the face and the prop.
-    const shapes = s
-    const defs: string[] = []
-    if (finish === 'gummy') {
-      defs.push(
-        gummyDefs(id, lch(Math.min(c[0] + 0.14, 0.97), c[1] * 0.7, c[2]), {
-          l: c[0],
-          c: c[1],
-          h: c[2],
-        }),
+    // Joined goggles, flat on the brow: the classic mascot stare, minus the scowl.
+    const masked = p.animal === 'gorilla'
+    const Y = masked ? 47 : p.animal === 'eagle' || p.animal === 'moose' ? 42 : 43
+    const frame = `M50 ${Y - 9}C44 ${Y - 15} 30 ${Y - 13} 30 ${Y}C30 ${Y + 11} 46 ${Y + 11} 50 ${Y + 2}C54 ${Y + 11} 70 ${Y + 11} 70 ${Y}C70 ${Y - 13} 56 ${Y - 15} 50 ${Y - 9}Z`
+    const white = path(frame, WHITE, `stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"`)
+    const pup = (dx = 0, dy = 0, r = 4.4) =>
+      [42 + dx, 58 + dx]
+        .map((x) => ci(x, Y + dy, r, INK) + ci(x - 1.4, Y + dy - 1.6, 1.4, WHITE))
+        .join('')
+    const lidded = (y: number) =>
+      inside(frame, path(`M24 ${Y - 18}H76V${y}H24Z`, shade)) +
+      ln(`M31 ${y}H69`, INK, 2.8) +
+      path(frame, 'none', `stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"`)
+    const arc = (x: number) =>
+      ln(
+        `M${x - 7} ${Y + 2}Q${x} ${Y - 9} ${x + 7} ${Y + 2}`,
+        c[0] < 0.45 && !masked ? WHITE : INK,
+        4,
       )
-      s += gummyOver(
-        id,
-        BODY,
-        BODY_BOX,
-        BODY_PTS,
-        [50, 64],
-        drawBubbles(rng.fork('gummy'), BODY_PTS.length),
-        [cx, ey + 6, 18],
-      )
-    } else if (finish !== 'flat') {
-      defs.push(finishDefs(finish, id, c[2]))
-      s += finishOver(finish, id, BODY, BODY_BOX)
+    const eyes = {
+      bold: () => white + pup(),
+      cool: () =>
+        path(
+          `M26 ${Y - 9}H74L72 ${Y + 1}C70 ${Y + 11} 55 ${Y + 11} 53 ${Y - 1}H47C45 ${Y + 11} 30 ${Y + 11} 28 ${Y + 1}Z`,
+          INK,
+        ) + ln(`M33 ${Y + 1}L40 ${Y - 5}M58 ${Y + 1}L65 ${Y - 5}`, t2, 3),
+      happy: () => arc(38) + arc(62),
+      wink: () =>
+        ci(38, Y, 9.4, WHITE, `stroke="${INK}" stroke-width="2.8"`) +
+        ci(39.4, Y, 4.4, INK) +
+        ci(38, Y - 1.6, 1.4, WHITE) +
+        arc(62),
+      side: () => white + pup(4),
+      pumped: () =>
+        white +
+        pup(0, 0.6, 5.6) +
+        ln(
+          `M32 ${Y - 18}Q38 ${Y - 22} 44 ${Y - 18}M56 ${Y - 18}Q62 ${Y - 22} 68 ${Y - 18}`,
+          c[0] < 0.45 ? WHITE : INK,
+          3.2,
+        ),
+      chill: () => white + pup(0, 2.4) + lidded(Y - 1),
+    }[p.eyes]()
+    const beakC = gold
+    const snoutD =
+      p.animal === 'moose' || p.animal === 'bull' || p.animal === 'rhino' || p.animal === 'gator'
+        ? 'M50 54C66 54 76 60 76 69C76 78 64 81 50 81C36 81 24 78 24 69C24 60 34 54 50 54Z'
+        : 'M50 53C60 53 67 58 67 65C67 73 60 77 50 77C40 77 33 73 33 65C33 58 40 53 50 53Z'
+    const bird = p.animal === 'eagle' || p.animal === 'rooster'
+    const noSnout =
+      ['shark', 'bee', 'gorilla', 'turtle', 'fox', 'wolf', 'unicorn', 'walrus'].includes(
+        p.animal,
+      ) || bird
+    const nose = bird
+      ? solid(['M36 54C42 46 58 46 64 54C62 62 56 64 50 72C44 64 38 62 36 54Z', beakC])
+      : p.animal === 'walrus'
+        ? [
+            [41, 74],
+            [55, 74],
+          ]
+            .map(([x, y]) =>
+              solid([
+                `M${x} ${y}H${x! + 5}V${y! + 12}C${x! + 4} ${y! + 16} ${x! + 1} ${y! + 16} ${x} ${y! + 12}Z`,
+                horn,
+              ]),
+            )
+            .join('') +
+          solid([
+            'M50 54C58 50 72 54 72 65C72 76 56 78 50 70C44 78 28 76 28 65C28 54 42 50 50 54Z',
+            pale,
+          ]) +
+          ell(50, 55, 5.6, 4, INK) +
+          two(ci(36, 64, 1.3, INK) + ci(41, 67, 1.3, INK) + ci(36, 69, 1.3, INK))
+        : (noSnout
+            ? ''
+            : solid([snoutD, p.animal === 'panther' ? col([c[0] + 0.14, c[1], c[2]]) : pale])) +
+          (['gator', 'moose', 'bull', 'rhino', 'shark', 'turtle', 'unicorn'].includes(p.animal)
+            ? two(
+                ell(
+                  p.animal === 'shark' || p.animal === 'turtle' ? 46.6 : 42,
+                  p.animal === 'unicorn' ? 60 : 59.6,
+                  1.9,
+                  2.5,
+                  INK,
+                ),
+              )
+            : p.animal === 'bee'
+              ? ''
+              : path(
+                  'M43 55C43 51.6 57 51.6 57 55C57 59.6 53 61.6 50 61.6C47 61.6 43 59.6 43 55Z',
+                  INK,
+                ) + ell(47, 54.6, 2, 1, WHITE))
+    const M = 65
+    const mouth =
+      bird || p.animal === 'walrus'
+        ? ''
+        : {
+            grin: path(
+              `M36 ${M}Q50 ${M + 4} 64 ${M}Q62 ${M + 11} 50 ${M + 11}Q38 ${M + 11} 36 ${M}Z`,
+              WHITE,
+              `stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"`,
+            ),
+            cheer:
+              path(
+                `M36 ${M}Q50 ${M + 4} 64 ${M}Q62 ${M + 14} 50 ${M + 14}Q38 ${M + 14} 36 ${M}Z`,
+                '#5b1020',
+                `stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"`,
+              ) + ell(50, M + 10.6, 6, 2.6, lch(0.68, 0.19, 15)),
+            smirk: ln(`M42 ${M + 5}Q54 ${M + 7} 62 ${M - 1}`, INK, 3),
+            smile: ln(`M38 ${M + 1}Q50 ${M + 10} 62 ${M + 1}`, INK, 3),
+            tongue:
+              ln(`M38 ${M + 1}Q50 ${M + 7} 62 ${M + 1}`, INK, 3) +
+              path(
+                `M48 ${M + 4}H57V${M + 10}C57 ${M + 15} 48 ${M + 15} 48 ${M + 10}Z`,
+                lch(0.68, 0.19, 15),
+                `stroke="${INK}" stroke-width="2"`,
+              ),
+            whistle: ci(54, M + 4, 3, '#5b1020', `stroke="${INK}" stroke-width="2"`),
+          }[p.mouth]
+    const shadeSide =
+      inside(
+        head,
+        marks +
+          path(
+            'M68 0C80 24 78 62 56 96H110V0Z',
+            lch(c[0] - 0.28, c[1] + 0.03, c[2] - 10),
+            'fill-opacity=".28"',
+          ),
+      ) + path(head, 'none', `stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"`)
+    const prop = {
+      none: '',
+      cap:
+        solid(['M24 28C24 4 74 2 76 26Q50 18 24 28Z', t]) +
+        solid(['M58 20C74 14 90 18 96 26C84 32 70 30 58 27Z', t2]),
+      headband: path(
+        'M19 34C30 24 70 24 81 34L82 26C70 16 30 16 20 26Z',
+        t,
+        `stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"`,
+      ),
+      megaphone: `<g transform="rotate(-20 82 82)">${solid(['M70 78L92 66V96L70 88Z', t2])}${solid(['M64 78H72V88H64Z', WHITE])}</g>`,
+      ball:
+        ci(84, 84, 12.4, lch(0.7, 0.18, 48), `stroke="${INK}" stroke-width="3"`) +
+        ln('M84 72V96M72 84H96M75 75Q84 84 75 93M93 75Q84 84 93 93', INK, 1.8),
+      cup:
+        solid(['M72 62H98C98 78 94 84 88 86V93H94V100H76V93H82V86C76 84 72 78 72 62Z', gold]) +
+        ln('M79 68V74', WHITE, 2.6),
+      pennant:
+        ln('M80 104V46', INK, 4) + solid(['M80 46C88 40 94 50 104 44V66C94 72 88 62 80 68Z', t2]),
+      visor: path(
+        'M18 32C34 22 66 22 82 32L96 40Q50 28 14 42Z',
+        t2,
+        `stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"`,
+      ),
+      muffler:
+        solid(['M24 72Q50 86 76 72L79 83Q50 98 21 83Z', t2]) +
+        solid(['M62 86L75 82L79 106H66Z', WHITE]),
+      medal:
+        ln('M36 78L50 94L64 78', t2, 4) + ci(50, 99, 8, gold, `stroke="${INK}" stroke-width="2.6"`),
+    }[p.prop]
+    return {
+      main: T,
+      body: `<g transform="rotate(${lean} 50 80) translate(7.5 12) scale(.85)">${edge(WHITE, 13)}${jersey}${behind.map(solid).join('')}${path(head, C)}${shadeSide}${nose}${mouth}${over.map(solid).join('')}${eyes}${prop}</g>`,
+      keep: [INK, WHITE],
     }
-    const line = c[0] < 0.45 ? lch(0.95, 0.02, 90) : dark
-    s += toyFace(cx, ey, k, eyes, mouth, an === 'penguin' ? dark : line, {
-      dx: (ex2 - ex1) / 2 / k,
-      my: A.mouth,
-      eyeLine: an === 'raccoon' ? lch(0.95, 0.01, 90) : null,
-    })
-    // The shared toy eye draws round and shine nearly alike: a star glint makes shine read glossy.
-    if (eyes === 'shine') for (const x of [ex1, ex2]) s += glint(x - 0.5 * k, ey - 0.6 * k, 2.3 * k)
-    // The prop.
-    const PC = V(P)
-    const PD = lch(P[0] - 0.15, P[1], P[2])
-    const R = f1(7.2 * k)
-    if (prop === 'muffler')
-      over +=
-        p('M26 58Q50 70 74 58L76 66Q50 78 24 66Z', PC) +
-        p('M58 66L64 86H56L54 69Z', PC) +
-        ln('M30 63Q50 72 70 63', PD, 1, 'stroke-dasharray="3 3"')
-    if (prop === 'glasses')
-      over +=
-        ln(
-          `M${f1(ex1 + R)} ${ey}A${R} ${R} 0 1 1 ${f1(ex1 - R)} ${ey}A${R} ${R} 0 1 1 ${f1(ex1 + R)} ${ey}ZM${f1(ex2 + R)} ${ey}A${R} ${R} 0 1 1 ${f1(ex2 - R)} ${ey}A${R} ${R} 0 1 1 ${f1(ex2 + R)} ${ey}Z`,
-          lch(0.72, 0.12, 80),
-          1.8,
-        ) +
-        ln(
-          `M${f1(ex1 + R)} ${ey - 1}Q${cx} ${ey - 4} ${f1(ex2 - R)} ${ey - 1}`,
-          lch(0.72, 0.12, 80),
-          1.6,
-        )
-    if (prop === 'cap')
-      over +=
-        p('M26 31C26 10 74 10 74 31Z', PC) +
-        p('M24 31.6Q50 26 76 31.6Q74 37.4 50 36Q26 37.4 24 31.6Z', V([P[0] - 0.1, P[1], P[2]])) +
-        ci(50, 13.4, 2, PD)
-    if (prop === 'beanie')
-      over +=
-        p('M26 32C26 9 74 9 74 32Z', PC) +
-        p(rr(23.6, 27, 52.8, 8, 4), V([P[0] + 0.08, P[1] * 0.8, P[2]])) +
-        ci(50, 9, 5, V([0.95, 0.02, 90]))
-    if (prop === 'headset')
-      over +=
-        ln('M23 42C23 10 77 10 77 42', lch(0.3, 0.02, 260), 3.6) +
-        p(rr(18, 35, 8, 14, 4), V([0.32, 0.02, 260])) +
-        p(rr(74, 35, 8, 14, 4), V([0.32, 0.02, 260])) +
-        ln(`M78 48Q76 ${f1(A.mouth + 6)} 60 ${f1(A.mouth + 3)}`, lch(0.3, 0.02, 260), 1.6) +
-        ci(59, A.mouth + 3, 2, PC)
-    if (prop === 'bowtie')
-      over += p('M50 66L40 60.6V71.4ZM50 66L60 60.6V71.4Z', PC) + ci(50, 66, 2.4, PD)
-    const metal = lch(0.86, 0.02, 250)
-    // A whistle on a lanyard round the neck.
-    if (prop === 'whistle')
-      over +=
-        ln('M33 62Q40 74 48 81M67 62Q60 74 52 81', PD, 1.8) +
-        p(rr(43.4, 79.6, 11, 7.4, 3.7), metal, `stroke="${dark}" stroke-width=".9"`) +
-        p(rr(52, 80.6, 7, 3.6, 1.2), metal, `stroke="${dark}" stroke-width=".9"`) +
-        ci(47.4, 83.3, 1.5, dark)
-    // A towelling band across the brow, with a stripe.
-    if (prop === 'sweatband')
-      over +=
-        p(rr(23.4, 24.6, 53.2, 8.4, 4.2), PC) +
-        ln('M25 28.8Q50 26.8 75 28.8', V([0.95, 0.02, 90]), 1.8)
-    // A plain round medal on a ribbon.
-    if (prop === 'medal')
-      over +=
-        p('M36 61L45.6 80H50.4L42 61ZM64 61L54.4 80H49.6L58 61Z', PC) +
-        ci(50, 84, 6.4, lch(0.84, 0.14, 85), `stroke="${dark}" stroke-width=".9"`) +
-        ci(50, 84, 3.6, 'none', `stroke="${lch(0.66, 0.13, 75)}" stroke-width="1.3"`)
-    // The lab's feMorphology sticker filter, redrawn as a white edge 2.4 wide and an offset shadow.
-    // The face and the finish sit inside the body, so the outline leaves them out.
-    const edge = sticker(id('sk'), shapes + over, 4.8)
-    defs.unshift(edge.def)
-    const picks = { animal: an, prop, outfit, eyes, mouth, backdrop, finish }
-    return framed(
-      id,
-      shapeOf(opts.shape, 'circle'),
-      bg,
-      defs,
-      edge.under + s + over,
-      picks,
-      undefined,
-      'circle',
-    )
   },
+})
+/** A path mirrored about x 50. Only absolute M, L, C, Q, H, V and Z are used in these drawings. */
+function mirrorPath(d: string): string {
+  return d.replace(/([MLCQHVZ])([^MLCQHVZ]*)/g, (_, op: string, rest: string) => {
+    if (op === 'V' || op === 'Z') return op + rest
+    const n = rest
+      .trim()
+      .split(/[\s,]+|(?<=\d)(?=-)/)
+      .map(Number)
+    return op + n.map((v, i) => (op === 'H' || i % 2 === 0 ? 100 - v : v)).join(' ')
+  })
 }

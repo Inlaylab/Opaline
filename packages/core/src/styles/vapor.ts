@@ -1,392 +1,390 @@
-import type { Rendered, Style } from '../create.ts'
-import {
-  BU,
-  BUST_HAIR_PATHS,
-  BUST_MOUTHS,
-  type BustHair,
-  type BustMouth,
-  hairShade,
-  seedHair,
-} from '../parts/bust.ts'
-import {
-  ci,
-  clip,
-  ell,
-  framed,
-  keepOf,
-  lch,
-  ln,
-  p,
-  pk,
-  poly,
-  rr,
-  shapeOf,
-  SHAPE_NAMES,
-  skinOf,
-  smooth,
-  bumps,
-  two,
-  type Pt,
-  HAIR_NAMES,
-  SKIN_OPTION,
-  type HairName,
-  type SkinName,
-} from '../parts/kit.ts'
-import { PRESETS, type PaletteName } from '../parts/palette.ts'
-import type { PersonaShape } from '../parts/persona.ts'
-import type { Cut } from '../parts/bust8.ts'
-import * as C8 from '../parts/cuts8.ts'
+import type { Style } from '../create.ts'
+import { col, family, type FamilyOptions } from '../parts/family.ts'
+import { ci, ell, ln, p as path, two } from '../parts/kit.ts'
+import { PRESETS } from '../parts/palette.ts'
+import { lch } from './paint.ts'
+import { look, LOOKS, lineFor } from '../parts/skin.ts'
 
-export type VaporVariant = 'women' | 'men'
-export type VaporScheme = 'dusk' | 'lagoon' | 'berry' | 'sunset' | 'jade'
-export type VaporPattern = 'waves' | 'rays' | 'grid'
-export type VaporWomenHair = 'cloud' | 'sleek' | 'puff' | 'wave' | 'curtains' | 'braids'
-export type VaporMenHair = 'crop' | 'pompadour' | 'wavytop' | 'undercut' | 'mane' | 'curls'
-export type VaporHair = VaporMenHair | VaporWomenHair
-export type VaporHaircolor = 'icy' | 'lilac' | 'cream' | 'deep' | 'aqua' | 'natural'
-export type VaporBeard = 'none' | 'stubble' | 'short'
-export type VaporJewel = 'bar' | 'hoop' | 'triangle' | 'stud' | 'none'
-export type VaporOutfit = 'pleats' | 'choker' | 'turtle' | 'jacket'
-export type VaporGlasses = 'visor' | 'none'
-export type VaporMouth = BustMouth
-export type VaporOptions = {
-  /** The duotone world. The skin keeps its own colour. */
-  scheme?: VaporScheme
-  pattern?: VaporPattern
-  hair?: VaporHair
-  /** Skin tone; the seed picks one when unset. */
-  skin?: SkinName
-  haircolor?: VaporHaircolor | HairName
-  /** Never seeded on women, the women's cuts, or grey or white hair; set it to have one anyway. */
-  beard?: VaporBeard
-  jewel?: VaporJewel
-  outfit?: VaporOutfit
-  glasses?: VaporGlasses
-  mouth?: VaporMouth
-  palette?: PaletteName
-  /** Default `squircle`. */
-  shape?: PersonaShape
-}
+const PARTS = {
+  scheme: ['dusk', 'midnight', 'peach', 'lagoon', 'own'],
+  hair: [
+    'flick',
+    'mullet',
+    'bigwave',
+    'crop',
+    'afro',
+    'long',
+    'sidepony',
+    'flat',
+    'bob',
+    'curls',
+    'slick',
+    'bald',
+    'spiked',
+  ],
+  glasses: ['shutter', 'wrap', 'round', 'aviator', 'bar', 'heart', 'square'],
+  pattern: ['sunset', 'palms', 'grid', 'waves', 'city', 'dunes', 'shine'],
+  mouth: ['smirk', 'grin', 'lips', 'calm', 'gum'],
+  beard: ['none', 'moustache', 'chin'],
+  outfit: ['blazer', 'track', 'shirt', 'tee', 'jacket'],
+  backdrop: ['sun', 'grid', 'palms', 'bands', 'triangle'],
+} as const
+const HEAD = 'M29 42C29 26 38 18 51 18C64 18 73 26 73 42C73 62 65 78 51 78C37 78 29 62 29 42Z'
+const INK = '#160f2c'
 
-type L3 = readonly [number, number, number]
-const PAL: Record<VaporScheme, readonly [L3, L3, L3, L3]> = {
-  dusk: [
-    [0.5, 0.17, 285],
-    [0.86, 0.1, 172],
-    [0.68, 0.12, 268],
-    [0.32, 0.14, 292],
-  ],
-  lagoon: [
-    [0.48, 0.11, 230],
-    [0.88, 0.09, 150],
-    [0.7, 0.1, 205],
-    [0.3, 0.09, 245],
-  ],
-  berry: [
-    [0.5, 0.17, 330],
-    [0.88, 0.08, 60],
-    [0.7, 0.12, 305],
-    [0.3, 0.12, 330],
-  ],
-  sunset: [
-    [0.6, 0.15, 28],
-    [0.9, 0.07, 75],
-    [0.76, 0.1, 45],
-    [0.34, 0.12, 18],
-  ],
-  jade: [
-    [0.5, 0.1, 172],
-    [0.9, 0.06, 120],
-    [0.72, 0.08, 185],
-    [0.3, 0.07, 195],
-  ],
-}
-const HC: Record<Exclude<VaporHaircolor, 'natural'>, L3> = {
-  icy: [0.84, 0.07, 220],
-  lilac: [0.72, 0.12, 300],
-  cream: [0.92, 0.07, 95],
-  deep: [0.32, 0.13, 292],
-  aqua: [0.78, 0.1, 198],
-}
+export type VaporOptions = FamilyOptions<typeof PARTS & typeof LOOKS>
 
-export const VAPOR_VARIANTS: readonly VaporVariant[] = ['women', 'men']
-export const VAPOR_SCHEMES = Object.keys(PAL) as readonly VaporScheme[]
-export const VAPOR_PATTERNS: readonly VaporPattern[] = ['waves', 'rays', 'grid']
-const WOMEN: readonly VaporWomenHair[] = ['cloud', 'sleek', 'puff', 'wave', 'curtains', 'braids']
-const MEN: readonly VaporMenHair[] = ['crop', 'pompadour', 'wavytop', 'undercut', 'mane', 'curls']
-const CUTS: Partial<Record<VaporHair, Cut>> = {
-  pompadour: C8.pompadour,
-  wavytop: C8.wavytop,
-  undercut: C8.undercut,
-}
-export const VAPOR_HAIR: readonly VaporHair[] = [...MEN, ...WOMEN]
-export const VAPOR_HAIRCOLORS: readonly VaporHaircolor[] = [
-  ...(Object.keys(HC) as VaporHaircolor[]),
-  'natural',
-]
-export const VAPOR_BEARDS: readonly VaporBeard[] = ['none', 'stubble', 'short']
-export const VAPOR_JEWELS: readonly VaporJewel[] = ['bar', 'hoop', 'triangle', 'stud', 'none']
-export const VAPOR_OUTFITS: readonly VaporOutfit[] = ['pleats', 'choker', 'turtle', 'jacket']
-export const VAPOR_GLASSES: readonly VaporGlasses[] = ['visor', 'none']
-export const VAPOR_MOUTHS: readonly VaporMouth[] = BUST_MOUTHS
-
-const any = <T>(list: readonly T[], asked: unknown, drawn: T): T =>
-  list.includes(asked as T) ? (asked as T) : drawn
-
-/** A violet and mint duotone world, big flowing hair and bold earrings; the skin stays true. */
-export const vapor: Style<VaporOptions> = {
+/** Vapor: an endless summer evening in 1986. The eyes are always behind shades, and the shades show the view. */
+export const vapor: Style<VaporOptions> = /* @__PURE__ */ family({
   name: 'vapor',
-  defaults: { shape: 'squircle' },
-  options: {
-    scheme: VAPOR_SCHEMES,
-    pattern: VAPOR_PATTERNS,
-    hair: VAPOR_HAIR,
-    skin: SKIN_OPTION,
-    haircolor: [...VAPOR_HAIRCOLORS, ...HAIR_NAMES],
-    beard: VAPOR_BEARDS,
-    jewel: VAPOR_JEWELS,
-    outfit: VAPOR_OUTFITS,
-    glasses: VAPOR_GLASSES,
-    mouth: VAPOR_MOUTHS,
-    palette: PRESETS.scene,
-    shape: SHAPE_NAMES,
-  },
-  render({ rng, id }, opts): Rendered {
-    // Every draw is always taken, in this order, so a set option never shifts the others.
-    const g = rng.fork('vapor')
-    const sk = skinOf(rng, opts.skin)
-    const t = seedHair(g, opts.haircolor)
-    const scheme = pk(g, opts.scheme, VAPOR_SCHEMES)
-    const variant = pk(g, undefined, ['women', 'men'] as const)
-    const men = variant === 'men'
-    const hair = any(VAPOR_HAIR, opts.hair, g.pick<VaporHair>(men ? MEN : WOMEN))
-    const hcDrawn = any(VAPOR_HAIRCOLORS, opts.haircolor, g.pick([...VAPOR_HAIRCOLORS, 'natural']))
-    const jewel = any(
-      VAPOR_JEWELS,
-      opts.jewel,
-      g.pick<VaporJewel>(men ? ['stud', 'none', 'none'] : ['bar', 'hoop', 'triangle', 'stud']),
+  parts: PARTS,
+  more: LOOKS,
+  rare: { beard: 0.35 },
+  palettes: PRESETS.people,
+  draw({ rng, g, p, opts, h, m, o, form, inside }) {
+    const { skin, tone, hair, light, grey, keep, picks } = look(rng, g, opts, h, o, 0.35)
+    if (
+      !PARTS.beard.includes(opts.beard!) &&
+      (grey || !['mullet', 'crop', 'flat', 'slick', 'bald', 'curls'].includes(p.hair))
     )
-    const outfit = pk(g, opts.outfit, VAPOR_OUTFITS)
-    const pattern = pk(g, opts.pattern, VAPOR_PATTERNS)
-    const mouth = pk(g, opts.mouth, VAPOR_MOUTHS)
-    const glasses = any(
-      VAPOR_GLASSES,
-      opts.glasses,
-      g.pick<VaporGlasses>(['visor', 'none', 'none', 'none']),
-    )
-    const asked = VAPOR_BEARDS.includes(opts.beard as VaporBeard)
-    let beard = any(
-      VAPOR_BEARDS,
-      opts.beard,
-      g.pick<VaporBeard>(['none', 'stubble', 'short', 'short']),
-    )
-    // Respect: no seeded beard on women, the women's cuts, or grey or white hair.
-    if ((t.grey || !men || (WOMEN as VaporHair[]).includes(hair)) && !asked) beard = 'none'
-    const [G0, G1, G2, G3] = PAL[scheme].map((c) => lch(...c)) as [string, string, string, string]
-    // A natural colour by name is drawn by `seedHair` above.
-    const haircolor = HAIR_NAMES.includes(opts.haircolor as HairName) ? opts.haircolor! : hcDrawn
-    const hcv = haircolor in HC ? HC[haircolor as keyof typeof HC] : null
-    const HB = hcv ? lch(...hcv) : t.b
-    const HS = hcv ? lch(hcv[0] - 0.1, hcv[1], hcv[2] - 6) : t.s
-    const HL = hcv ? lch(Math.min(0.97, hcv[0] + 0.1), hcv[1] * 0.7, hcv[2]) : t.hi
-    const pr = PAL[scheme][0]
-    const lip = men ? sk.lip : lch(Math.min(sk.l - 0.12, 0.5), 0.12, pr[2])
-    const ink = lch(Math.min(0.3, sk.l - 0.2), 0.08, pr[2])
-    const gold = lch(0.86, 0.12, 88)
-    const side = g.pick([22, 78])
-
-    let s =
-      pattern === 'rays'
-        ? Array.from({ length: 12 }, (_, i) => {
-            const a0 = (i / 12) * 2 * Math.PI
-            const a1 = a0 + Math.PI / 12
-            return p(
-              poly([
-                [50, 46],
-                [50 + 90 * Math.cos(a0), 46 + 90 * Math.sin(a0)],
-                [50 + 90 * Math.cos(a1), 46 + 90 * Math.sin(a1)],
-              ]),
-              i % 2 ? G2 : G1,
-              'opacity=".7"',
+      p.beard = 'none'
+    // Sky top, sky low, sun top, sun low, sea.
+    const S = {
+      dusk: [
+        lch(0.45, 0.17, 300),
+        lch(0.68, 0.18, 350),
+        lch(0.89, 0.14, 92),
+        lch(0.72, 0.2, 20),
+        lch(0.34, 0.13, 292),
+      ],
+      midnight: [
+        lch(0.24, 0.09, 282),
+        lch(0.4, 0.16, 300),
+        lch(0.82, 0.13, 340),
+        lch(0.66, 0.2, 320),
+        lch(0.19, 0.07, 280),
+      ],
+      peach: [
+        lch(0.86, 0.09, 40),
+        lch(0.91, 0.08, 72),
+        lch(0.78, 0.16, 25),
+        lch(0.7, 0.18, 0),
+        lch(0.66, 0.12, 200),
+      ],
+      lagoon: [
+        lch(0.5, 0.11, 225),
+        lch(0.78, 0.1, 190),
+        lch(0.95, 0.07, 95),
+        lch(0.78, 0.16, 50),
+        lch(0.35, 0.09, 235),
+      ],
+      own: [
+        lch(0.42, 0.14, h),
+        lch(0.68, 0.16, h + 25),
+        lch(0.9, 0.1, o),
+        lch(0.74, 0.16, o + 15),
+        lch(0.3, 0.1, h - 10),
+      ],
+    }[p.scheme] as [string, string, string, string, string]
+    const [sky, sky2, sun, sun2, sea] = S
+    // Hard bands stand in for the airbrushed fade.
+    const orb = (x: number, y: number, r: number) => {
+      const d = `M${x - r} ${y}a${r} ${r} 0 1 1 ${2 * r} 0a${r} ${r} 0 1 1 ${-2 * r} 0Z`
+      return inside(
+        d,
+        path(`M${x - r} ${y - r}h${2 * r}v${2 * r}h${-2 * r}Z`, sun) +
+          path(`M${x - r} ${y}h${2 * r}v${r}h${-2 * r}Z`, sun2) +
+          [0.12, 0.34, 0.56, 0.78]
+            .map((q, i) =>
+              path(
+                `M${x - r} ${(y + r * q).toFixed(1)}h${2 * r}v${(r * (0.05 + i * 0.03)).toFixed(1)}h${-2 * r}Z`,
+                sky2,
+              ),
             )
-          }).join('')
-        : pattern === 'grid'
-          ? ci(side, 44, 16, G1) +
-            [38, 44, 49, 54].map((y, i) => p(rr(side - 17, y, 34, 1 + i * 0.5, 0), G0)).join('') +
-            p('M0 62H100V100H0Z', G2) +
-            ln(
-              Array.from(
-                { length: 11 },
-                (_, i) => `M${50 + (i - 5) * 7} 62L${50 + (i - 5) * 26} 100`,
-              ).join('') + [65, 69, 75, 84, 96].map((y) => `M0 ${y}H100`).join(''),
-              G1,
-              0.7,
-              'opacity=".75"',
-            )
-          : p(
-              smooth([
-                [-10, 70],
-                [20, 58],
-                [40, 72],
-                [60, 56],
-                [90, 64],
-                [112, 50],
-                [112, 112],
-                [-10, 112],
-              ]),
-              G2,
-            ) +
-            p(
-              smooth([
-                [60, -10],
-                [100, -6],
-                [110, 30],
-                [90, 40],
-                [76, 22],
-              ]),
-              G1,
-            ) +
-            ci(side, 20, 9, G1, 'opacity=".9"')
-    const wav = (cx: number, cy: number, R: number, amp: number, n: number, ph: number) =>
-      smooth(
-        Array.from({ length: 22 }, (_, i): Pt => {
-          const a = (i / 22) * 2 * Math.PI
-          const r = R + amp * Math.sin(a * n + ph)
-          return [cx + r * Math.cos(a), cy + r * 0.92 * Math.sin(a)]
-        }),
+            .join(''),
       )
-    const ph1 = g.float(0, 6)
-    const ph2 = g.float(0, 6)
-    const KC = CUTS[hair]
-    const BH: readonly (string | undefined)[] = KC
-      ? [KC.b, KC.f, KC.x]
-      : (BUST_HAIR_PATHS[hair as BustHair] ?? [])
-    const BACK: Partial<Record<VaporHair, string>> = {
-      cloud: wav(50, 42, 30, 3.4, 7, ph1),
-      sleek: 'M28 40C28 22 38 14 50 14C62 14 72 22 72 40V92H28Z',
-      puff: 'M24 34a26 22 0 1 0 52 0a26 22 0 1 0-52 0Z',
-      wave: wav(48, 46, 31, 4, 5, ph2),
-      crop: '',
-      mane: 'M30 42C28 24 40 15 50 15C60 15 72 24 70 42L71 55Q66 59 61 55L59 50H41L39 55Q34 59 29 55Z',
-      curtains: 'M28 44C27 26 39 17 50 17C61 17 73 26 72 44L74 84H26Z',
-      braids: BUST_HAIR_PATHS.braids[0],
     }
-    const back = BACK[hair] ?? BH[0]
-    if (back)
-      s +=
-        p(back, HS) +
-        (hair === 'cloud' || hair === 'wave'
-          ? ln(`M30 30Q22 46 30 62M70 30Q78 46 70 62M36 22Q30 34 34 48`, HL, 0.8, 'opacity=".7"')
-          : hair === 'sleek'
-            ? ln('M32 44V90M68 44V90M36 50V88M64 50V88', HL, 0.7, 'opacity=".6"')
-            : '')
-    s +=
-      p(BU.neck, sk.s) +
-      p(BU.body, G3) +
-      p('M40 78L50 96L60 78Z', sk.s) +
-      ln('M38 80Q50 90 62 80', G2, 0.8)
-    s += {
-      pleats:
-        ln('M44 70V80M47 71V82M50 71V83M53 71V82M56 70V80', G2, 0.9) + p('M43 70H57V73H43Z', G0),
-      choker: p('M42.6 74H57.4V77.4Q50 79.4 42.6 77.4Z', gold),
-      turtle:
-        p('M42 68H58V82Q50 86 42 82Z', G3) +
-        ln('M42 73Q50 75.6 58 73M42 77Q50 79.6 58 77', G2, 0.8),
-      jacket: p('M40 78L50 98L60 78L70 82L60 104H40L30 82Z', G2) + p('M44 79L50 92L56 79Z', sk.s),
-    }[outfit]
-    const hc = id('h')
-    s +=
-      p(BU.head, sk.b) +
-      `<g clip-path="url(#${hc})">` +
-      ell(67, 48, 8, 24, sk.s, 'opacity=".5"') +
-      `</g>`
-    const FRONT: Partial<Record<VaporHair, string>> = {
-      cloud: 'M33 46C30 28 40 18 52 19C64 20 72 30 67 46C64 36 58 30 50 30C46 36 40 40 33 46Z',
-      sleek: 'M33 44C32 30 40 22 50 22C60 22 68 30 67 44V34H33Z',
-      puff: 'M32.4 42C31.6 29 40 22.4 50 22.4C60 22.4 68.4 29 67.6 42C62 34 56 32 50 32C44 32 38 34 32.4 42Z',
-      curtains: BUST_HAIR_PATHS.curtains[1],
-      braids: BUST_HAIR_PATHS.braids[1],
-      wave: 'M33 48C30 30 40 19 52 19C64 19 71 28 68 42C62 34 52 30 46 34C42 40 38 44 33 48Z',
-      crop: 'M33.4 42C33 30 40 23 50 23C60 23 67 30 66.6 42C62 34 56 31 50 31C44 31 38 34 33.4 42Z',
-      mane: 'M33 44C32 30 40 21 50 21C60 21 68 30 67 44C65 36 61 31 56 29C52 28 47 28 43 30C38 33 35 38 33 44Z',
-      // A full curly top: round curls over the crown and down to the temples, and a curly hairline.
-      curls: 'M32 46C30 30 39 20 50 20C61 20 70 30 68 46C65 39 60 34 50 34C40 34 35 39 32 46Z',
-    }
-    const front = FRONT[hair] ?? BH[1] ?? ''
-    if (BH[2]) s += p(BH[2], HB, 'opacity=".42"')
-    if (beard !== 'none')
-      s += p(
-        beard === 'short'
-          ? 'M35 52C36 62 42 70 50 70C58 70 64 62 65 52C63 58 59 59 56 58.4Q50 57 44 58.4C41 59 37 58 35 52ZM44 59.6Q50 66 56 59.6Q50 64 44 59.6Z'
-          : 'M36 55C38 63 43 69 50 69C57 69 62 63 64 55C62 61 58 66 50 66.4C42 66 38 61 36 55Z',
-        hairShade(hcv ? { l: hcv[0], c: hcv[1], h: hcv[2] } : t, sk),
-        beard === 'stubble' ? 'opacity=".45"' : '',
+    const palm = (x: number, y: number, s: number, k: string) =>
+      `<g transform="translate(${x} ${y}) scale(${s})">${ln('M0 40Q-3 20 2 0', k, 3.4)}${[-150, -115, -70, -30, 5, 40].map((a) => `<path d="M0 0C6 -6 16 -6 22 2C14 0 8 2 0 0Z" fill="${k}" transform="translate(2 0) rotate(${a})"/>`).join('')}</g>`
+    const base =
+      path('M-4 -4H104V104H-4Z', sky) +
+      path('M-4 30H104V104H-4Z', sky2, 'fill-opacity=".45"') +
+      path('M-4 52H104V104H-4Z', sky2)
+    const floor =
+      path('M-4 70H104V104H-4Z', sea) +
+      ln(
+        'M0 70H100M0 76H100M0 84H100M0 95H100M50 70V104M38 70L20 104M62 70L80 104M26 70L-10 104M74 70L110 104M14 70L-40 104M86 70L140 104',
+        sun2,
+        1.2,
       )
-    s += p(front, HB)
-    // Curls are their own paths, so their overlaps with the cap never cut holes.
-    if (hair === 'curls')
-      s +=
-        p(bumps(50, 35, 17.5, 158, 382, 14, 4.8), HB) +
-        p(bumps(50, 41, 11.5, 204, 336, 6, 3.4), HB) +
-        ln(
-          'M41 27.6a2.4 2.4 0 1 1 3.6 2M52 25.4a2.4 2.4 0 1 1 3.6 2M46.6 31a2 2 0 1 1 3 1.6',
-          HL,
-          0.8,
-          'opacity=".7"',
-        )
-    else s += ln(KC?.l ?? 'M40 28Q48 24 58 26', HL, 0.8, 'opacity=".7"')
-    s +=
-      p(
-        'M40 47.4Q43 44.6 46 47.2Q43 48.8 40 47.4ZM54 47.2Q57 44.6 60 47.4Q57 48.8 54 47.2Z',
-        '#fbf8ff',
-      ) +
-      ci(43, 47, 1.5, ink) +
-      ci(57, 47, 1.5, ink) +
-      ln('M39.6 47.2Q43 43.8 46.4 46.8M53.6 46.8Q57 43.8 60.4 47.2', ink, 0.9)
-    s +=
-      ln('M40 42Q43 40.6 46.2 41.6M53.8 41.6Q57 40.6 60 42', ink, 1) +
-      ln('M50.6 49L49.4 55.4Q50.2 56.4 51.8 55.8', sk.d, 0.8) +
-      ci(40.6, 54, 3.2, sk.blush, 'opacity=".45"') +
-      ci(59.4, 54, 3.2, sk.blush, 'opacity=".45"')
-    s +=
-      p(
-        {
-          smile: 'M45 60.4Q50 59.4 55 60.4Q50 64.4 45 60.4Z',
-          grin: 'M44.6 60Q50 60.6 55.4 60Q50 65.4 44.6 60Z',
-          smirk: 'M45.6 61.4Q51 61.8 55.6 59.4Q51 63.6 45.6 61.4Z',
-          calm: 'M45.6 60.8Q48 59.8 50 60.4Q52 59.8 54.4 60.8Q50 62.8 45.6 60.8Z',
-        }[mouth],
-        lip,
-      ) + (mouth === 'grin' ? p('M46.4 60.4Q50 61 53.6 60.4Q50 62 46.4 60.4Z', '#fbf8ff') : '')
-    if (glasses === 'visor')
-      s +=
-        p('M37 44.6Q50 42.6 63 44.6L62 50Q50 52 38 50Z', G1, 'opacity=".75"') +
-        ln('M37 44.6Q50 42.6 63 44.6L62 50Q50 52 38 50Z', ink, 0.6)
-    if (jewel === 'bar') s += two(p('M32 53H35V76H32Z', gold) + ln('M33.5 50V53', gold, 0.7))
-    if (jewel === 'hoop') s += two(ln('M33.4 52.4a6.4 6.4 0 1 0 .1 0', gold, 1.6))
-    if (jewel === 'triangle')
-      s += two(ln('M33.4 52V55', gold, 0.7) + p('M33.4 55L37.4 63H29.4Z', gold))
-    if (jewel === 'stud') s += two(ci(33.4, 53, 1.4, gold))
-    return framed(
-      id,
-      shapeOf(opts.shape),
-      G0,
-      [clip(hc, BU.head)],
-      `<g transform="translate(50 60) scale(1.12) translate(-50 -60)">${s}</g>`,
+    const back = {
+      sun: base + orb(50, 42, 38),
+      grid: base + orb(50, 46, 30) + floor,
+      palms: base + orb(50, 44, 32) + palm(12, 34, 1.5, sea) + palm(90, 24, 1.5, sea),
+      bands:
+        base +
+        [0, 1, 2, 3]
+          .map((i) =>
+            path(
+              `M${-20 + i * 9} 104L${50 + i * 9} -4h7L${-13 + i * 9} 104Z`,
+              [sun, sun2, sky, sea][i]!,
+            ),
+          )
+          .join(''),
+      triangle:
+        base +
+        path('M50 2L98 84H2Z', sun) +
+        inside(
+          'M50 2L98 84H2Z',
+          [44, 54, 64, 74].map((y, i) => path(`M0 ${y}H100V${y + 2 + i}H0Z`, sky2)).join(''),
+        ),
+    }[p.backdrop]
+    const H = col(hair)
+    const S2 = col(light)
+    // Backlight: one rim along the left of the hair, in the colour of the sun.
+    const top = (d: string, rim = '') => form(d, hair) + (rim && ln(rim, sun, 2.4))
+    const CAP =
+      'M26 46C20 22 33 8 52 8C71 8 83 24 76 47C75 38 72 33 67 30C56 34 43 33 35 29C30 33 27 39 26 46Z'
+    const RIM = 'M27 36C27 20 37 11 50 10.6'
+    const puff = (q: number[][]) => q.map(([x, y, r]) => ci(x!, y!, r!, H)).join('')
+    const [behind, front]: [string, string] = (
       {
-        variant: variant,
-        scheme,
-        pattern,
-        hair,
-        haircolor,
-        beard,
-        jewel,
-        outfit,
-        glasses,
-        mouth,
-        skin: sk.i,
-      },
-      keepOf(sk, t),
-    )
+        flick: () => [
+          path(
+            'M51 6C88 4 88 40 84 62C90 70 94 74 98 74C88 86 74 82 70 74H32C28 82 14 86 4 74C8 74 12 70 18 62C14 40 14 4 51 6Z',
+            H,
+          ),
+          top(
+            'M24 54C18 24 32 7 51 9C70 7 84 24 78 54C76 42 64 36 51 18C38 36 26 42 24 54Z',
+            'M25 42C23 22 36 11 50 11',
+          ) + ln('M34 31C38 27 43 20 46 15M68 31C64 27 59 20 56 15', S2, 2),
+        ],
+        mullet: () => [
+          path('M28 34H74V60C80 76 84 88 86 98H16C18 88 22 76 28 60Z', H),
+          top(CAP, RIM),
+        ],
+        bigwave: () => [
+          path('M51 2C94 0 100 42 90 64C96 82 84 94 74 88H28C18 94 6 82 12 64C2 42 8 0 51 2Z', H) +
+            ln('M12 42C10 22 24 7 42 5', sun, 2.4),
+          top('M24 50C16 20 34 6 56 8C78 10 86 28 78 52C74 38 64 34 48 18C44 34 28 38 24 50Z'),
+        ],
+        crop: () => [
+          '',
+          top(
+            'M27 42C23 20 36 11 51 11C66 11 79 20 75 42L69 31C58 27 44 27 33 31Z',
+            'M28.6 32C30 19 38 13.4 49 13',
+          ),
+        ],
+        afro: () => [
+          path(
+            'M51 -2C80 -4 94 16 90 38C88 54 78 62 72 62H30C24 62 14 54 12 38C8 16 22 -4 51 -2Z',
+            H,
+          ) + ln('M13.6 36C10 16 24 1 46 0', sun, 2.4),
+          path(
+            'M27 43C26 26 37 17 51 17C65 17 76 26 75 43C66 32 60 30 51 30C42 30 36 32 27 43Z',
+            H,
+          ),
+        ],
+        long: () => [
+          path('M51 6C86 6 84 50 88 104H14C18 50 16 6 51 6Z', H) +
+            ln('M19 76C20 40 20 14 46 8.4', sun, 2.4),
+          top('M24 54C18 24 32 8 51 8C70 8 84 24 78 54C76 42 66 35 51 19C36 35 26 42 24 54Z'),
+        ],
+        sidepony: () => [
+          path('M70 10C100 -4 108 32 94 50C88 62 96 72 86 84C76 74 80 56 78 40Z', H) +
+            ci(75, 15, 5, sun2),
+          top(CAP, RIM),
+        ],
+        flat: () => [
+          '',
+          top(
+            'M26 46C22 32 23 14 27 4C42 1 60 1 75 4C79 14 80 32 76 46L72 31C58 28 44 28 30 31Z',
+            'M26.6 32C25.6 20 27 11 29 5.6',
+          ),
+        ],
+        bob: () => [
+          path(
+            'M51 6C86 6 86 38 84 70C74 74 70 70 69 66H33C32 70 28 74 18 70C16 38 16 6 51 6Z',
+            H,
+          ) + ln('M19 60C17 30 22 10 46 8', sun, 2.4),
+          top('M26 48C20 22 33 8 52 8C71 8 83 24 76 48L73 38H29Z'),
+        ],
+        curls: () => [
+          puff([
+            [22, 44, 9],
+            [21, 30, 10],
+            [31, 17, 10],
+            [45, 10, 10],
+            [60, 11, 10],
+            [73, 20, 10],
+            [80, 34, 9],
+            [79, 47, 8],
+          ]) + ln('M12 32Q11 22 21 20M22 13Q25 6 33 8M36 5Q42 -1 49 1', sun, 2.2),
+          puff([
+            [36, 27, 7],
+            [48, 23, 7],
+            [60, 24, 7],
+            [69, 30, 6],
+          ]),
+        ],
+        slick: () => [
+          '',
+          top(
+            'M27 42C21 18 36 6 53 7C74 8 82 24 76 44C74 31 66 23 54 22C42 21 32 27 27 42Z',
+            'M29 31C31 18 39 10 50 9',
+          ) + ln('M38 21C44 15 54 13 64 16', S2, 2),
+        ],
+        bald: () => ['', ln('M31 34C33 25 39 20.4 47 20', sun, 2.4)],
+        spiked: () => [
+          '',
+          top(
+            'M26 46L18 28L29 29L24 10L39 18L44 0L54 15L68 3L69 20L84 14L77 30L76 46C72 36 62 31 51 31C40 31 30 36 26 46Z',
+            'M26.6 12.6L39.6 19.6L44.4 3',
+          ),
+        ],
+      } satisfies Record<(typeof PARTS.hair)[number], () => [string, string]>
+    )[p.hair]()
+    const body = 'M51 76C72 76 88 84 92 108H10C14 84 30 76 51 76Z'
+    const fit = {
+      blazer:
+        path('M51 104L34 77L26 82L44 108H58L76 82L68 77Z', lch(0.6, 0.13, m)) +
+        path('M38 76L51 102L64 76Z', '#fff4ea'),
+      track:
+        path('M47 78H55V108H47Z', '#fff4ea') +
+        two(ln('M18 84L10 108M24 82L17 108', '#fff4ea', 2.4)),
+      shirt:
+        path('M51 92L34 76L27 86L42 98ZM51 92L68 76L75 86L60 98Z', sun) +
+        [
+          [22, 96],
+          [34, 104],
+          [70, 104],
+          [82, 96],
+          [51, 102],
+        ]
+          .map(([x, y]) =>
+            [0, 90, 180, 270]
+              .map(
+                (t) =>
+                  `<g transform="rotate(${t} ${x} ${y})">${ell(x!, y! - 3, 1.6, 2.6, sun)}</g>`,
+              )
+              .join(''),
+          )
+          .join(''),
+      tee:
+        path('M38 77Q51 88 64 77', 'none', `stroke="${sun}" stroke-width="3.4"`) +
+        path('M51 92L60 106H42Z', sun2),
+      jacket:
+        path('M43 77L51 108L59 77Z', '#fff4ea') +
+        path('M14 90H38V95H12ZM64 90H88L90 95H64Z', sun2) +
+        path('M12 97H40V101H11ZM62 97H91V101H62Z', sun),
+    }[p.outfit]
+    // The lens is the eye: a tiny landscape, the same in both halves.
+    const lensShape = {
+      shutter: 'M27 37H49V53H27ZM53 37H75V53H53Z',
+      wrap: 'M25 37C40 33 62 33 77 37C78 50 70 55 60 53C54 52 48 52 42 53C32 55 24 50 25 37Z',
+      round:
+        'M28 45a10.4 10.4 0 1 1 20.8 0a10.4 10.4 0 1 1 -20.8 0ZM53.2 45a10.4 10.4 0 1 1 20.8 0a10.4 10.4 0 1 1 -20.8 0Z',
+      aviator:
+        'M27 37H48C50 50 44 57 37 57C29 57 25 48 27 37ZM54 37H75C77 48 73 57 65 57C58 57 52 50 54 37Z',
+      bar: 'M24 39H78V51H24Z',
+      heart:
+        'M38 57C25 48 27 36 38 41C49 36 51 48 38 57ZM64 57C51 48 53 36 64 41C75 36 77 48 64 57Z',
+      square: 'M27 37H48V54H27ZM54 37H75V54H54Z',
+    }[p.glasses]
+    const twice = (f: (x: number) => string) => f(38) + f(64)
+    const view = {
+      sunset:
+        path('M20 34H82V60H20Z', sun2) +
+        path('M20 34H82V42H20Z', sky) +
+        twice((x) => ci(x, 47, 6.4, sun)) +
+        path('M20 48H82V60H20Z', sea) +
+        ln('M34 51H42M60 51H68', sun, 1.4),
+      palms:
+        path('M20 34H82V60H20Z', sun2) +
+        path('M20 52H82V60H20Z', sea) +
+        twice((x) => palm(x + 2, 43, 0.42, INK)),
+      grid:
+        path('M20 34H82V60H20Z', INK) +
+        path('M20 34H82V43H20Z', sky2) +
+        ln(
+          'M20 43H82M20 47H82M20 52H82M30 43L25 60M38 43V60M46 43L51 60M56 43L51 60M64 43V60M72 43L77 60',
+          sun,
+          1,
+        ),
+      waves:
+        path('M20 34H82V60H20Z', lch(0.55, 0.12, 225)) +
+        ln(
+          'M20 42Q25 38 30 42T40 42T50 42T60 42T70 42T80 42M20 49Q25 45 30 49T40 49T50 49T60 49T70 49T80 49',
+          '#fff4ea',
+          2,
+        ),
+      city:
+        path('M20 34H82V60H20Z', sky2) +
+        twice((x) => path(`M${x - 12} 60V48h4v-5h5v7h3v-9h5v6h4v-3h4V60Z`, INK)) +
+        twice((x) => ci(x + 5, 39.4, 1.8, sun)),
+      dunes:
+        path('M20 34H82V60H20Z', sun) +
+        path('M20 50Q32 40 44 48T70 46T84 50V60H20Z', sun2) +
+        path('M20 54Q34 47 50 54T84 53V60H20Z', sea),
+      shine:
+        path('M20 34H82V60H20Z', INK) +
+        path('M28 60L42 34H47L33 60ZM54 60L68 34H73L59 60Z', sun) +
+        path('M36 60L50 34H51.6L37.6 60ZM62 60L76 34H77.6L63.6 60Z', sun2),
+    }[p.pattern]
+    const frame = p.scheme === 'peach' || skin[0] > 0.5 ? INK : '#fff4ea'
+    const shades =
+      inside(lensShape, view) +
+      path(lensShape, 'none', `stroke="${frame}" stroke-width="2.8" stroke-linejoin="round"`) +
+      (p.glasses === 'shutter'
+        ? ln('M27 41.4H49M27 45.4H49M27 49.4H49M53 41.4H75M53 45.4H75M53 49.4H75', frame, 1.7)
+        : '') +
+      ln(
+        p.glasses === 'wrap' || p.glasses === 'bar'
+          ? 'M24 41L21 43M78 41L81 43'
+          : 'M48 42Q51 40 54 42',
+        frame,
+        2.6,
+      )
+    const line = lineFor(skin, INK)
+    const W = lch(Math.min(hair[0], skin[0] - 0.2), hair[1], hair[2])
+    const mouth = {
+      smirk: ln('M43 67Q53 69.4 61 63.6', line, 2.8),
+      grin: path(
+        'M41 62.6Q51 66 61 62.6Q60 72 51 72Q42 72 41 62.6Z',
+        '#ffffff',
+        `stroke="${line}" stroke-width="1.8" stroke-linejoin="round"`,
+      ),
+      lips:
+        path('M41 66Q46 61.6 51 64.2Q56 61.6 61 66Q51 74.6 41 66Z', sun2) +
+        ln('M43 66.4H59', INK, 1.3),
+      calm: ln('M44 66.6H58', line, 2.8),
+      gum: ci(53, 68, 7, lch(0.79, 0.14, 350)) + ci(50.6, 65.4, 1.7, '#ffffff'),
+    }[p.mouth]
+    const beard = {
+      none: '',
+      moustache: path(
+        'M51 58.6C45 55 37 58 34 63.6C41 65.4 47 64.6 51 61.4C55 64.6 61 65.4 68 63.6C65 58 57 55 51 58.6Z',
+        W,
+      ),
+      chin: path('M44 75Q51 72 58 75C58 86 44 86 44 75Z', W),
+    }[p.beard]
+    const rim = ln('M30.4 47C30.6 58 34.4 67 41 72.6', sun, 2)
+    return {
+      body:
+        back +
+        behind +
+        path('M43 66H59V84C55 90 47 90 43 84Z', tone.s) +
+        form(body, [0.5, 0.14, m], fit) +
+        path('M30 44C23 42 23 56 31 56ZM72 44C79 42 79 56 71 56Z', tone.b) +
+        form(HEAD, skin) +
+        rim +
+        beard +
+        ln('M50 56Q51.4 58.6 54 57.4', tone.d, 2.2) +
+        mouth +
+        front +
+        shades,
+      picks,
+      keep,
+    }
   },
-}
+})

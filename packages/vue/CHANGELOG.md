@@ -1,5 +1,25 @@
 # @inlaylab/opaline-vue
 
+## 3.0.0
+
+### Major Changes
+
+- Opaline 3.0 redraws 25 styles, adds five and retires four, for 62 in all. Existing seeds draw new avatars in the redrawn styles: stay on 2.x to keep the old ones. See `docs/guides/migrating-to-3.md`.
+  
+  - The new styles are `pockets`, `softies`, `minis`, `skies` and `orbits`. Each is its own import.
+  - The redrawn styles are `automata`, `beaks`, `beam`, `blueprint`, `clay`, `crew`, `faces`, `glass`, `grain`, `halftone`, `impasto`, `mascots`, `massing`, `morph`, `mugs`, `offset`, `paws`, `pip`, `postage`, `rovers`, `sketch`, `sleeves`, `socks`, `studio` and `vapor`. They take `color` and `tone`, and many of their other options changed.
+  - `beasties`, `blocks`, `mood` and `visor` are retired. Try `clay`, `shapelings`, `doodle` and `automata`.
+  - Reel, Moji, Chibi and Botanical get a small touch-up. The other 28 styles render the same bytes as in 2.0.
+  - Critters, Plush, Gradient and Cosmos take `eyes`, for eyes only that style has. The seed never picks them.
+  - `--avatar-bg` colours the background of the redrawn and new styles.
+  - The types that listed the values of a redrawn style are gone; read them from its options type, as in `CrewOptions['hair']`. `@inlaylab/opaline/all` exports `NEW_IN_3` in place of `NEW_IN_2`.
+  - The npm package is 309 KB, down from 368 KB, and most redrawn styles are smaller.
+
+### Patch Changes
+
+- Updated dependencies
+  - @inlaylab/opaline@3.0.0
+
 ## 2.0.0
 
 ### Major Changes

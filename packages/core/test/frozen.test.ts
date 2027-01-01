@@ -4,18 +4,18 @@ import { STYLES } from '../src/all.ts'
 import { FROZEN_CASES, frozenDigest, frozenKey } from './frozen-cases.ts'
 
 const manifest: Record<string, string> = JSON.parse(
-  readFileSync(new URL('./frozen-2.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('./frozen-3.json', import.meta.url), 'utf8'),
 )
 
 for (const name of Object.keys(STYLES))
-  test(`2.x output is frozen: ${name}`, () => {
+  test(`3.x output is frozen: ${name}`, () => {
     const changed = FROZEN_CASES.filter(([n]) => n === name)
       .map(([n, opts, seeds]) => [frozenKey(n, opts), frozenDigest(n, opts, seeds)] as const)
       .filter(([key, digest]) => manifest[key] !== digest)
       .map(([key]) => key)
     expect(
       changed,
-      `Output changed for ${name}. The same seed and options must give the same SVG for all of 2.x; ` +
+      `Output changed for ${name}. The same seed and options must give the same SVG for all of 3.x; ` +
         `changing it is a breaking change that needs a major version and \`pnpm --filter @inlaylab/opaline freeze\`.`,
     ).toEqual([])
   })

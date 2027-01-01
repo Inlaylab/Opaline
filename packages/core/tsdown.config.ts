@@ -17,4 +17,6 @@ export default defineConfig({
   platform: 'neutral',
   dts: true,
   clean: true,
+  // A third less code to install and to load from a CDN. Bundlers see the same exports.
+  minify: true,
 })

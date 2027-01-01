@@ -1,292 +1,378 @@
-import type { Rendered, Style } from '../create.ts'
-import { BUST_MOUTHS, type BustMouth, hairShade, seedHair } from '../parts/bust.ts'
-import {
-  bumps,
-  ci,
-  ell,
-  f1,
-  framed,
-  keepOf,
-  lch,
-  ln,
-  p,
-  pk,
-  shapeOf,
-  SHAPE_NAMES,
-  skinOf,
-  smooth,
-  type Pt,
-  HAIR_NAMES,
-  SKIN_OPTION,
-  type HairName,
-  type SkinName,
-} from '../parts/kit.ts'
-import { PRESETS, type PaletteName } from '../parts/palette.ts'
-import type { PersonaShape } from '../parts/persona.ts'
+import type { Style } from '../create.ts'
+import { col, family, type FamilyOptions, type Lch, lineOn } from '../parts/family.ts'
+import { bumps, ci, f1, ln, p as path, smooth, two, type Pt } from '../parts/kit.ts'
+import { PRESETS } from '../parts/palette.ts'
+import { lch } from './paint.ts'
+import { look, LOOKS, lineFor, lipsFor } from '../parts/skin.ts'
 
-export type OffsetVariant = 'women' | 'men'
-export type OffsetMenHair = 'quiff' | 'curls' | 'fringe' | 'part' | 'swirl' | 'bald'
-export type OffsetWomenHair = 'long' | 'bob' | 'ponytail' | 'waves' | 'curly' | 'pixie'
-export type OffsetHair = OffsetMenHair | OffsetWomenHair
-export type OffsetHaircolor = 'bright' | 'natural' | OffsetBright
-/** The bright inks by name; `bright` lets the seed pick one. */
-export type OffsetBright = 'lemon' | 'green' | 'coral' | 'violet' | 'sky' | 'pink'
-export type OffsetEyes = 'easy' | 'dots' | 'lids' | 'wink'
-export type OffsetBeard = 'none' | 'moustache' | 'beard'
-export type OffsetMouth = BustMouth
-export type OffsetPrint = 'disc' | 'stripes' | 'split' | 'dots' | 'waves' | 'blocks'
-export type OffsetOptions = {
-  hair?: OffsetHair
-  /** Skin tone; the seed picks one when unset. */
-  skin?: SkinName
-  /** `bright`, `natural`, or one natural hair colour by name. */
-  haircolor?: OffsetHaircolor | HairName
-  eyes?: OffsetEyes
-  /** Never seeded on the women's set or with grey or white hair; set it to have one anyway. */
-  beard?: OffsetBeard
-  mouth?: OffsetMouth
-  /** The shape printed on the ground in the second ink. */
-  print?: OffsetPrint
-  palette?: PaletteName
-  /** Default `squircle`. */
-  shape?: PersonaShape
-}
+const SHORT = ['quiff', 'curls', 'fringe', 'part', 'swirl', 'crop', 'spiky', 'bald'] as const
+const PARTS = {
+  hair: [
+    ...SHORT,
+    'long',
+    'bob',
+    'ponytail',
+    'waves',
+    'curly',
+    'pixie',
+    'bun',
+    'afro',
+    'braids',
+    'beanie',
+  ],
+  eyes: ['print', 'easy', 'dots', 'lids', 'happy', 'wink', 'side', 'wide', 'lash'],
+  mouth: ['smile', 'grin', 'smirk', 'calm', 'laugh', 'oh', 'tongue'],
+  beard: ['none', 'moustache', 'beard', 'goatee'],
+  outfit: ['plain', 'stripes', 'dots', 'collar', 'check', 'muffler', 'zip'],
+  print: ['disc', 'stripes', 'split', 'dots', 'waves', 'blocks', 'rays', 'checker', 'hills'],
+  extra: ['none', 'glasses', 'square', 'shades', 'hoops', 'cheeks', 'flower', 'pencil'],
+} as const
 
-export const OFFSET_VARIANTS: readonly OffsetVariant[] = ['women', 'men']
-const MEN: readonly OffsetMenHair[] = ['quiff', 'curls', 'fringe', 'part', 'swirl', 'bald']
-const WOMEN: readonly OffsetWomenHair[] = ['long', 'bob', 'ponytail', 'waves', 'curly', 'pixie']
-export const OFFSET_HAIR: readonly OffsetHair[] = [...MEN, ...WOMEN]
-export const OFFSET_HAIRCOLORS: readonly OffsetHaircolor[] = ['bright', 'natural']
-export const OFFSET_BRIGHTS: readonly OffsetBright[] = [
-  'lemon',
-  'green',
-  'coral',
-  'violet',
-  'sky',
-  'pink',
-]
-export const OFFSET_EYES: readonly OffsetEyes[] = ['easy', 'dots', 'lids', 'wink']
-export const OFFSET_BEARDS: readonly OffsetBeard[] = ['none', 'moustache', 'beard']
-export const OFFSET_MOUTHS: readonly OffsetMouth[] = BUST_MOUTHS
-export const OFFSET_PRINTS: readonly OffsetPrint[] = [
-  'disc',
-  'stripes',
-  'split',
-  'dots',
-  'waves',
-  'blocks',
-]
-const BRIGHT: readonly (readonly [number, number, number])[] = [
-  [0.86, 0.16, 95],
-  [0.72, 0.17, 145],
-  [0.68, 0.18, 25],
-  [0.6, 0.17, 300],
-  [0.7, 0.12, 210],
-  [0.74, 0.16, 350],
-]
-/** Two-ink grounds: a pale paper tint and the ink its shape is printed in. */
-const INKS: readonly (readonly [number, number, number, number])[] = [
-  [90, 0.96, 215, 0.84],
-  [20, 0.95, 175, 0.83],
-  [150, 0.95, 75, 0.87],
-  [270, 0.95, 350, 0.84],
-  [80, 0.96, 35, 0.81],
-  [220, 0.94, 285, 0.82],
-]
 /** The ground prints, in tile units. */
-const PRINT: Record<OffsetPrint, string> = {
-  disc: 'M48 30a26 26 0 1 0 52 0a26 26 0 1 0-52 0Z',
+const GROUND = {
+  disc: 'M44 32a28 28 0 1 0 56 0a28 28 0 1 0-56 0Z',
   stripes: 'M0 6h100v9H0ZM0 26h100v9H0ZM0 46h100v9H0ZM0 66h100v9H0ZM0 86h100v9H0Z',
   split: 'M0 0H100L0 100Z',
-  dots: Array.from({ length: 25 }, (_, i) => {
-    const x = 10 + (i % 5) * 20 + (((i / 5) | 0) % 2) * 10
-    return `M${x - 4} ${6 + ((i / 5) | 0) * 21}a4 4 0 1 0 8 0a4 4 0 1 0-8 0Z`
-  }).join(''),
-  waves: [12, 36, 60, 84].map((y) => `M-4 ${y}q8-7 16 0t16 0t16 0t16 0t16 0t16 0t16 0`).join(''),
-  blocks: 'M6 8H52V50H6ZM58 54H96V96H58Z',
-}
+  dots: '',
+  waves: '',
+  blocks: 'M0 8H50V52H0ZM60 48H100V100H60Z',
+  rays: '',
+  checker: '',
+  hills: 'M-4 62C12 34 30 36 44 58C58 30 84 26 104 56V104H-4Z',
+} as const
 
-const any = <T>(list: readonly T[], asked: unknown, drawn: T): T =>
-  list.includes(asked as T) ? (asked as T) : drawn
+export type OffsetOptions = FamilyOptions<typeof PARTS & typeof LOOKS>
 
-/** Flat colour blocks on a two-ink ground, with the ink drawing printed a little off them. */
-export const offset: Style<OffsetOptions> = {
+/** Offset: flat hand-cut colour with the ink drawing printed a little off it, in two spot inks. */
+export const offset: Style<OffsetOptions> = /* @__PURE__ */ family({
   name: 'offset',
-  defaults: { shape: 'squircle' },
-  options: {
-    hair: OFFSET_HAIR,
-    skin: SKIN_OPTION,
-    haircolor: [...OFFSET_HAIRCOLORS, ...OFFSET_BRIGHTS, ...HAIR_NAMES],
-    eyes: OFFSET_EYES,
-    beard: OFFSET_BEARDS,
-    mouth: OFFSET_MOUTHS,
-    print: OFFSET_PRINTS,
-    palette: PRESETS.people,
-    shape: SHAPE_NAMES,
-  },
-  render({ rng, id }, opts): Rendered {
-    // Every draw is always taken, in this order, so a set option never shifts the others.
-    const g = rng.fork('offset')
-    const sk = skinOf(rng, opts.skin)
-    const t = seedHair(g, opts.haircolor)
-    const variant = pk(g, undefined, ['women', 'men'] as const)
-    const men = variant === 'men'
-    const hair = any(OFFSET_HAIR, opts.hair, g.pick<OffsetHair>(men ? MEN : WOMEN))
-    const eyes = pk(g, opts.eyes, OFFSET_EYES)
-    const mouth = pk(g, opts.mouth, OFFSET_MOUTHS)
-    const asked = OFFSET_BEARDS.includes(opts.beard as OffsetBeard)
-    let beard = any(
-      OFFSET_BEARDS,
-      opts.beard,
-      g.pick<OffsetBeard>(['none', 'moustache', 'beard', 'beard']),
+  parts: PARTS,
+  more: LOOKS,
+  rare: { beard: 0.4, extra: 0.62 },
+  palettes: PRESETS.people,
+  draw({ rng, g, p, opts, h, o, deep, tone, inside }) {
+    const { skin, tone: sk, hair, grey, keep, picks } = look(rng, g, opts, h, o, 0.4)
+    if (
+      !PARTS.beard.includes(opts.beard!) &&
+      (grey || !(SHORT as readonly string[]).includes(p.hair))
     )
-    // Respect: no seeded beard on women, the women's cuts, or grey or white hair.
-    if ((t.grey || !men || (WOMEN as OffsetHair[]).includes(hair)) && !asked) beard = 'none'
-    // An ear with a small hoop, only ever drawn for women; always drawn so `variant` never shifts later draws.
-    const ear = g.next() < 0.6 && !men
-    const bright = BRIGHT.map((c) => lch(...c))
-    const hi = g.int(0, 5)
-    const hcDrawn = pk(g, opts.haircolor, OFFSET_HAIRCOLORS)
-    // A natural colour by name is drawn by `seedHair` above.
-    const named = OFFSET_BRIGHTS.indexOf(opts.haircolor as OffsetBright)
-    const haircolor =
-      HAIR_NAMES.includes(opts.haircolor as HairName) || named >= 0 ? opts.haircolor! : hcDrawn
-    const HB = named >= 0 ? bright[named]! : haircolor === 'bright' ? bright[hi]! : t.b
-    // The beard follows the drawn hair: a deeper bright ink, else a shade of the natural colour.
-    const bi = named >= 0 ? named : haircolor === 'bright' ? hi : -1
-    const BC =
-      bi >= 0 ? lch(BRIGHT[bi]![0] - 0.14, BRIGHT[bi]![1], BRIGHT[bi]![2]) : hairShade(t, sk)
-    const col = bright[(hi + g.int(2, 4)) % 6]!
-    const INK = lch(0.22, 0.03, 265)
-    // One misprint per avatar: the whole ink plate slides the same way, by the same amount.
-    const a = (g.pick([25, 65, 115, 155, 205, 245, 295, 335]) * Math.PI) / 180
-    const m = g.float(1.5, 2.3)
-    const O = `transform="translate(${f1(m * Math.cos(a))} ${f1(m * Math.sin(a))})"`
-    // A hand-cut shape through the points `xy` (pairs of numbers), each nudged up to `j`.
+      p.beard = 'none'
+    // The misprint: the ink plate slides one way and the spot colour slides the other, so every
+    // block has a dark line off one side and a bright sliver off the other.
+    const a = (g.pick([25, 155, 205, 335]) * Math.PI) / 180
+    const m = g.float(2.1, 2.9)
+    const dx = m * Math.cos(a)
+    const dy = m * Math.sin(a)
+    const ON = `transform="translate(${f1(dx)} ${f1(dy)})"`
+    const OFF = `translate(${f1(-dx * 1.25)} ${f1(-dy * 1.25)})`
+    const INK = lch(0.22, 0.05, h)
+    const spot = col([deep ? 0.8 : 0.72, 0.17, o])
+    const H = col(hair)
+    const B = col([hair[0] - (hair[0] > 0.45 ? 0.1 : -0.06), hair[1], hair[2]])
+    const S = col(skin)
+    const W = '#fffdf6'
+    const shirt: Lch = [
+      0.72,
+      0.16,
+      h + 180 - (Math.abs(((((o - h) % 360) + 360) % 360) - 180) < 50 ? 1 : 0) * 70,
+    ]
+    const C = col(shirt)
+    const C2 = col([0.93, 0.06, shirt[2] + 30])
+    /** A hand-cut outline through the points, each nudged up to `j`. */
     const J = (xy: string, j = 1) => {
-      const n = xy.split(' ').map(Number)
+      const q = xy.split(' ').map(Number)
       const pts: Pt[] = []
-      for (let i = 0; i < n.length; i += 2)
-        pts.push([n[i]! + g.float(-j, j), n[i + 1]! + g.float(-j, j)])
+      for (let i = 0; i < q.length; i += 2)
+        pts.push([q[i]! + g.float(-j, j), q[i + 1]! + g.float(-j, j)])
       return smooth(pts)
     }
-    // A colour block, and its own outline on the ink plate: the same line, so it reads as a misprint.
-    const blk = (d: string, c: string) => (d ? p(d, c) + ln(d, INK, 1.2, O) : '')
-    const headB = J('31 44 36 25 64 25 69 44 68 58 60 72 40 72 32 58')
-    // Every jittered shape is drawn whether it shows or not, so draws never shift.
-    const BK: Partial<Record<OffsetHair, string>> = {
-      long: J('27 44 29 22 50 13 71 22 73 44 76 80 72 100 28 100 24 80'),
-      // Two separate ends beside the neck and a broken fringe, so it reads as hair, never as a scarf.
-      bob: J('27 42 29 22 50 14 71 22 74 44 76 72 64 74 36 74 24 72'),
-      ponytail: J('62 24 78 26 86 44 82 66 74 78 76 58 70 40'),
-      waves: J(
-        '27 42 30 21 50 13 70 21 73 42 79 56 74 70 78 84 64 90 36 90 22 84 26 70 21 56',
-        0.8,
-      ),
-      curly: J('23 44 25 20 50 9 75 20 77 44 81 64 72 82 28 82 19 64', 1.8),
+    // Every block goes on all three plates: the spot ink under, the colour, and the line over.
+    let under = ''
+    let line = ''
+    const blk = (d: string, fill: string, art = '') => {
+      if (!d) return ''
+      under += d
+      const out = path(d, fill) + (art && inside(d, art)) + ln(d, INK, 1.9, ON)
+      return out
     }
-    const BH: Record<OffsetHair, string> = {
-      quiff: J('29 46 29 27 40 14 56 11 69 20 71 36 70 44 64 32 50 30 38 33 33 40'),
-      curls:
-        J('29 44 30 26 42 17 58 17 70 26 71 44 64 34 50 31 36 34') +
-        bumps(50, 35, 19, 185, 355, 9, 4.8),
-      fringe: J('29 46 29 26 44 15 60 16 71 26 71 46 66 39 60 41 54 37 48 41 42 37 36 41'),
-      part: J('29 48 29 27 42 16 58 15 70 24 71 46 66 34 56 29 46 30 36 38'),
-      // A lock curls down over the forehead, so the hairline reads as hair, never as a cap's edge.
-      swirl: J('29 47 28 25 42 12 60 13 72 25 71 47 63 29 52 44 40 29'),
-      bald: '',
-      long: J('29 52 29 27 44 15 60 16 71 27 71 52 66 37 54 30 42 36'),
-      bob: J('29 50 29 26 44 15 60 16 71 26 71 50 66 38 58 41 50 36 42 41 34 38'),
-      ponytail: J('31 42 33 25 48 17 63 20 69 32 69 42 62 31 50 29 38 32'),
-      waves: J('29 52 29 27 44 15 60 16 71 27 71 52 64 38 50 32 38 38'),
-      curly: J('28 46 28 26 42 15 58 15 72 26 72 46 64 36 50 33 36 36'),
-      pixie: J('29 46 30 25 46 14 62 17 71 30 70 44 61 34 48 33 38 40'),
+    const ink = (d: string, w = 1.8) => ln(d, INK, w)
+    const head = J('30 44 35 25 65 25 70 44 69 58 61 73 39 73 31 58')
+    /** Scallops clockwise round an oval: tight curls, so a big round cut reads as hair, not cloth. */
+    const puffs = (cx: number, cy: number, rx: number, ry: number, n: number) =>
+      Array.from({ length: n + 1 }, (_, i) => {
+        const t = ((i / n) * 2 - 0.5) * Math.PI
+        const at = `${f1(cx + rx * Math.cos(t))} ${f1(cy + ry * Math.sin(t))}`
+        return i ? `A${f1((rx * 3.5) / n)} ${f1((rx * 3.5) / n)} 0 0 1 ${at}` : `M${at}`
+      }).join('') + 'Z'
+    const back = {
+      long: () => J('27 44 29 22 50 12 71 22 73 44 77 80 74 104 26 104 23 80'),
+      bob: () => J('26 42 28 22 50 13 72 22 75 44 78 72 64 75 36 75 22 72'),
+      ponytail: () => J('62 22 80 22 90 42 85 66 76 82 77 58 70 40'),
+      waves: () =>
+        J('26 42 29 21 50 12 71 21 74 42 81 56 75 70 80 86 64 94 36 94 20 86 25 70 19 56', 0.8),
+      curly: () => J('21 44 24 19 50 7 76 19 79 44 84 66 74 84 26 84 16 66', 1.8),
+      afro: () => puffs(50, 34, 36, 31, 15),
+      bun: () => J('50 4 58 6 61 12 57 19 43 19 39 12 42 6', 0.5),
+      braids: () =>
+        J('28 48 32 56 29 66 33 76 28 90 20 88 18 76 22 66 19 56 22 48', 0.5) +
+        J('72 48 78 48 81 56 78 66 82 76 80 88 72 90 67 76 71 66 68 56', 0.5),
+    }[p.hair as 'long']?.()
+    const top = {
+      quiff: () => J('28 46 28 26 39 12 57 8 71 19 73 36 71 45 65 32 50 30 38 33 32 41'),
+      curls: () =>
+        J('28 45 29 25 42 15 58 15 71 25 72 45 65 34 50 31 35 34') +
+        bumps(50, 34, 21, 185, 355, 9, 5.6),
+      fringe: () => J('28 47 28 25 44 13 60 14 72 25 72 47 66 39 60 42 54 37 48 42 42 37 35 42'),
+      part: () => J('28 48 28 26 42 14 58 13 71 23 72 47 66 34 56 29 46 30 35 39'),
+      swirl: () => J('28 48 27 24 42 10 60 11 73 24 72 48 63 29 52 45 39 29'),
+      crop: () => J('28 44 29 28 41 19 59 19 71 28 72 44 67 34 50 32 33 34', 0.6),
+      spiky: () =>
+        'M28 47C25 38 25 32 27 28L19 23L30 21L28 11L40 15L46 5L53 14L64 7L64 17L77 15L71 25L80 31L72 35L71 47C69 38 64 33 50 31C36 33 31 38 28 47Z',
+      bald: () => '',
+      long: () => J('28 54 28 26 44 13 60 14 72 26 72 54 67 37 54 29 41 36'),
+      bob: () => J('28 52 28 25 44 13 60 14 72 25 72 52 67 39 58 42 50 37 42 42 33 39'),
+      ponytail: () => J('29 44 32 24 48 15 64 18 71 31 71 44 63 31 50 29 37 32'),
+      waves: () => J('28 54 28 26 44 13 60 14 72 26 72 54 65 38 50 31 37 38'),
+      curly: () => J('27 47 27 25 42 13 58 13 73 25 73 47 65 36 50 33 35 36'),
+      pixie: () => J('28 48 29 24 46 12 63 15 73 29 71 46 62 34 48 33 37 41'),
+      bun: () => J('28 46 30 26 44 16 58 16 71 27 72 46 64 33 50 30 36 33'),
+      afro: () => '',
+      braids: () => J('28 52 28 26 44 14 58 14 72 26 72 52 66 36 50 20 34 36', 0.5),
+      beanie: () => J('28 54 29 38 50 35 71 38 72 54 69 44 50 41 31 44', 0.4),
+    }[p.hair]()
+    const body = J('12 108 18 89 38 80 62 80 82 89 88 108', 0.8)
+    const pattern = {
+      plain: '',
+      stripes: ln('M0 88H100M0 96H100M0 104H100', C2, 3.4),
+      dots: ln('M8 88H100M13 96H100M8 104H100', C2, 4.6, 'stroke-dasharray="0 10"'),
+      collar: '',
+      check: ln('M0 88H100M0 98H100M22 70V108M34 70V108M66 70V108M78 70V108', C2, 2.6),
+      muffler: '',
+      zip: path('M50 70H100V110H50Z', C2),
+    }[p.outfit]
+    const ear = two(
+      path('M32 46Q24 44 25 52.4Q26 59.6 32.6 58Z', S) +
+        ln('M32 46Q24 44 25 52.4Q26 59.6 32.6 58', INK, 1.9),
+    )
+    under += 'M32 46Q24 44 25 52.4Q26 59.6 32.6 58ZM68 46Q76 44 75 52.4Q74 59.6 67.4 58Z'
+    let art =
+      blk(back ?? '', H) +
+      blk(body, C, pattern) +
+      path('M42.5 62H57.5V82Q50 90 42.5 82Z', S) +
+      path('M42.5 67Q50 80 57.5 67V76Q50 84 42.5 76Z', sk.s) +
+      ln('M42.5 70V81M57.5 70V81', INK, 1.9, ON)
+    art += ln('M40 81Q50 91 60 81', INK, 1.9, ON)
+    if (p.outfit === 'collar') art += blk('M40 79L50 89L42 98L32 84ZM60 79L50 89L58 98L68 84Z', W)
+    if (p.outfit === 'muffler')
+      art += blk('M34 76Q50 86 66 76L69 85Q50 96 31 85ZM58 88L70 86L74 104H62Z', spot)
+    if (p.outfit === 'zip') line += ink('M50 88V106')
+    art += ear + blk(head, S)
+    if (p.extra === 'cheeks')
+      art += two(ln('M30 57H42M33 61H42', lch(0.66, 0.19, 15), 2.6, 'stroke-dasharray="0 4"'))
+    else
+      art += two(ci(36.6, 58.4, 4, lch(skin[0] < 0.5 ? 0.55 : 0.68, 0.17, 15), 'fill-opacity=".4"'))
+    art += blk(top, H)
+    // The afro's hairline is a row of curls with no line above it.
+    if (p.hair === 'afro') {
+      const curls =
+        'M29 47C27 38 30 33 34 33a5 5 0 0 1 8-3a5 5 0 0 1 8-1a5 5 0 0 1 8 1a5 5 0 0 1 8 3C70 33 73 38 71 47'
+      art += path(curls + 'C78 34 68 14 50 14C32 14 22 34 29 47Z', H) + ln(curls, INK, 1.9, ON)
     }
-    const beardShape = J('31 50 40 67 60 67 69 50 68 64 59 79 41 79 32 64', 0.8)
-    // The ground: a pale paper tint with one simple shape in a second ink.
-    const q = rng.fork('offset-print')
-    const [gh, gl, ih, il] = INKS[q.int(0, INKS.length - 1)]!
-    const print = pk(q, opts.print, OFFSET_PRINTS)
-    const IB = lch(il, 0.085, ih)
-    const s0 = print === 'waves' ? ln(PRINT.waves, IB, 4.6) : p(PRINT[print], IB)
-    // The blocks, back to front, each with its own outline on the ink plate.
-    let s =
-      blk(BK[hair] ?? '', HB) +
-      blk(J('20 106 24 86 40 79 60 79 76 86 80 106'), col) +
-      p('M43.5 62H56.5V84H43.5Z', sk.b) +
-      p('M43.5 66Q50 78 56.5 66V75Q50 81 43.5 75Z', sk.s) +
-      ln('M43.5 66V81M56.5 66V81', INK, 1.2, O) +
-      (men || ear ? blk('M33 46Q25.6 44.6 26.4 52Q27.4 58.6 33 57Z', sk.b) : '') +
-      (men ? blk('M67 46Q74.4 44.6 73.6 52Q72.6 58.6 67 57Z', sk.b) : '') +
-      blk(headB, sk.b) +
-      ell(37.4, 57.4, 3.8, 2.4, sk.blush, 'opacity=".55"') +
-      ell(62.6, 57.4, 3.8, 2.4, sk.blush, 'opacity=".55"') +
-      blk(BH[hair], HB)
-    if (beard === 'beard') s += blk(beardShape, BC)
-    if (beard === 'moustache') s += blk('M42.6 61.6Q50 56.6 57.4 61.6Q50 59.8 42.6 61.6Z', BC)
-    if (!men) s += p('M45.4 63.6Q50 62.4 54.6 63.6Q50 66.8 45.4 63.6Z', sk.lip)
-    // The ink plate: features and the inner lines of hair and clothes.
-    let L =
-      ln('M43 81Q50 89 57 81', INK, 1.2) +
-      ln('M38.4 43.6Q41.6 41.6 45 42.4M55 42.4Q58.4 41.6 61.6 43.6', INK, 1.3)
-    L += ln(
+    if (p.hair === 'beanie')
+      art +=
+        blk('M27 38C26 16 38 8 50 8C62 8 74 16 73 38Z', C) +
+        blk('M25 32Q50 26 75 32V42Q50 36 25 42Z', spot) +
+        blk('M50 3a4.6 4.6 0 1 1-.1 0Z', spot)
+    line += ink(
       {
-        quiff: 'M38 30Q44 18 60 16',
+        quiff: 'M37 29Q43 15 61 13',
         curls: '',
-        fringe: 'M45 24Q42 31 43 37M56 24Q57 31 54 37',
-        part: 'M47 18Q45 26 38 33',
-        swirl: 'M62 18Q47 17 46.6 28Q47.6 35.6 52.6 33.4Q55.4 30.4 51.6 28.6M34 34Q34 25 41 19',
-        bald: 'M39 32.6Q44 27.8 50.6 27.4',
-        long: 'M60 19Q52 26 44 33M27.6 58Q26 76 30 94M72.4 58Q74 76 70 94',
-        bob: 'M46 22Q42 30 42 39M55 21Q58 30 58 39M28.6 50Q29 62 27 70M71.4 50Q71 62 73 70',
-        ponytail: 'M70 33l4.4-3M78 44Q81 56 76 66',
-        waves: 'M27 54q-4 7 1 14q-4 7 0 14M73 54q4 7-1 14q4 7 0 14',
-        curly: 'M24 56q-3 7 2 12M76 56q3 7-2 12M30 30q3-4 7-2',
-        pixie: 'M52 17Q46 26 40 38',
-      }[hair],
-      // The bald line is a shine on the skull, in the skin's own light.
-      hair === 'bald' ? sk.hi : INK,
-      hair === 'bald' ? 2 : 1.1,
+        fringe: 'M45 22Q42 30 43 37M56 22Q57 30 54 37',
+        part: 'M47 16Q45 25 37 33',
+        swirl: 'M62 16Q47 15 46.6 27Q47.6 35.6 52.6 33.4Q55.4 30.4 51.6 28.4',
+        crop: 'M40 25L42 28M50 23V27M60 25L58 28',
+        spiky: 'M42 26L44 20M56 24L58 18',
+        bald: '',
+        long: 'M60 17Q52 25 43 32M26 58Q24 78 29 98M74 58Q76 78 71 98',
+        bob: 'M46 20Q42 29 42 39M55 19Q58 29 58 39',
+        ponytail: 'M70 31l5-3.4M80 42Q84 56 78 70',
+        waves: 'M25 54q-4 7 1 14q-4 7 0 16M75 54q4 7-1 14q4 7 0 16',
+        curly: 'M22 54q-3 7 2 14M78 54q3 7-2 14M29 30q4-5 8-2',
+        pixie: 'M52 15Q46 25 39 38',
+        bun: 'M45 10Q50 14 55 10M50 21V29',
+        afro: 'M24 24q4-7 10-8M70 18q5 3 7 9M45 12q5-3 10 0M20 46q1 5 5 8M80 46q-1 5-5 8',
+        braids: 'M50 15V21M21 62L29 58M21 72L31 69M21 82L30 79M79 62L71 58M79 72L69 69M79 82L70 79',
+        beanie: '',
+      }[p.hair],
+      1.6,
     )
-    L += {
-      easy: ln('M39 48Q42 50.6 45 48M55 48Q58 50.6 61 48', INK, 1.5),
-      dots: ci(42, 48.4, 1.7, INK) + ci(58, 48.4, 1.7, INK),
-      lids:
-        p(
-          'M38.8 47.6H45.2Q44.8 51.4 42 51.4Q39.2 51.4 38.8 47.6ZM54.8 47.6H61.2Q60.8 51.4 58 51.4Q55.2 51.4 54.8 47.6Z',
-          '#fffdfa',
-        ) +
-        ln('M38.2 47.6H45.8M54.2 47.6H61.8', INK, 1.5) +
-        ci(42, 49.6, 1.2, INK) +
-        ci(58, 49.6, 1.2, INK),
-      wink: ci(42, 48.4, 1.7, INK) + ln('M55 48Q58 50.6 61 48', INK, 1.5),
-    }[eyes]
-    if (!men && eyes !== 'easy')
-      L += ln(
-        'M38.6 47.4L36.8 45.8M39.8 46.4L38.8 44.4M61.4 47.4L63.2 45.8M60.2 46.4L61.2 44.4',
-        INK,
-        0.9,
-      )
-    if (ear) L += ln('M29.4 57.4a2.6 2.6 0 1 0 .1 0', INK, 1)
-    L += ln('M51 50.6Q53.8 55.6 52.8 58Q51.6 59.6 49 58.6', INK, 1.1)
-    L += {
-      smile: ln('M45 63.6Q50 67.6 55 63.6', INK, 1.2),
-      grin:
-        p('M44.6 63.2Q50 69.2 55.4 63.2Z', sk.mouth) +
-        ln('M44.6 63.2Q50 69.2 55.4 63.2Z', INK, 1.1),
-      smirk: ln('M45.6 64.6Q51 65.6 55.6 62.2', INK, 1.2),
-      calm: ln('M46 64.4Q50 65 54 64.4', INK, 1.2),
-    }[mouth]
-    s += `<g ${O}>${L}</g>`
-    return framed(
-      id,
-      shapeOf(opts.shape),
-      lch(gl, 0.03, gh),
-      [],
-      (opts.shape === 'none' ? '' : s0) +
-        `<g transform="translate(50 60) scale(1.1) translate(-50 -60)">${s}</g>`,
-      { variant, hair, haircolor, eyes, beard, mouth, print, skin: sk.i },
-      keepOf(sk, t),
+    if (p.hair === 'bald') art += ln('M38 32.6Q43 26.8 51 26.4', sk.hi, 2.6)
+    if (p.beard === 'beard')
+      art += blk(J('30 50 39 66 50 63 61 66 70 50 70 65 60 82 40 82 30 65', 0.6), B)
+    if (p.beard === 'goatee') art += blk(J('43 70 50 68 57 70 56 79 50 83 44 79', 0.4), B)
+    // Features. Skin darker than the ink could print takes a light line instead, so the face always reads.
+    const night = skin[0] < 0.5
+    const F = lineFor(skin, INK)
+    const fl = (d: string, w = 2.3) => ln(d, F, w)
+    const eyeW = (x: number) => ci(x, 49, 5, W)
+    const iris = lch(0.66, 0.16, o)
+    let colour = ''
+    let face = ''
+    const open = (x: number, kind: string) => {
+      if (kind === 'print') {
+        // The eye is a misprint too: its colour stays put while its ink ring slides off.
+        colour += ci(x, 49, 5.2, W) + ci(x, 49, 3.6, iris)
+        face += ci(x, 49, 5, 'none', `stroke="${INK}" stroke-width="1.7"`) + ci(x, 49, 2.1, INK)
+      } else if (kind === 'easy') face += fl(`M${x - 4.4} 48Q${x} 52.6 ${x + 4.4} 48`)
+      else if (kind === 'dots') {
+        if (night) colour += ci(x, 49, 4, W)
+        face += ci(x, 49, 2.8, INK)
+      } else if (kind === 'happy') face += fl(`M${x - 4.4} 51Q${x} 44.6 ${x + 4.4} 51`)
+      else if (kind === 'lids') {
+        colour += path(`M${x - 5} 48H${x + 5}Q${x + 4} 54 ${x} 54Q${x - 4} 54 ${x - 5} 48Z`, W)
+        face += fl(`M${x - 5.4} 48H${x + 5.4}`) + ci(x, 50.4, 2.1, INK)
+      } else if (kind === 'side') {
+        colour += eyeW(x)
+        face += ci(x + 1.8, 49, 2.6, INK)
+      } else if (kind === 'wide') {
+        colour += ci(x, 49, night ? 5.4 : 6, W)
+        face +=
+          ci(x, 49, night ? 5.2 : 5.8, 'none', `stroke="${INK}" stroke-width="1.6"`) +
+          ci(x, 49, 1.9, INK)
+      } else {
+        const s = x < 50 ? -1 : 1
+        face += fl(
+          `M${x - 4.4} 48Q${x} 52.6 ${x + 4.4} 48M${x + s * 4} 49.6L${x + s * 6.4} 52M${x + s * 1.4} 50.8L${x + s * 2.4} 53.6`,
+          2,
+        )
+      }
+    }
+    if (p.eyes === 'wink') {
+      open(40.5, 'print')
+      open(59.5, 'happy')
+    } else for (const x of [40.5, 59.5]) open(x, p.eyes)
+    face +=
+      fl('M36.6 41.4Q40.4 38.8 44.4 40.2M55.6 40.2Q59.6 38.8 63.4 41.4', 2) +
+      fl('M51 52Q54.4 57.6 52.6 59.6Q51 60.8 48.8 59.6', 1.8)
+    const lips = lipsFor(skin, lch(0.63, 0.18, 18))
+    const on = p.beard === 'beard' && B !== S
+    const ml = on ? (hair[0] < 0.55 ? lineOn(B) : INK) : F
+    const mouth = {
+      smile: () => (face += ln('M44 65Q50 70.6 56 65', ml, 2.3)),
+      grin: () => {
+        // Inside a mouth nothing is misprinted: teeth past the lip line would look like fangs.
+        face += path('M43.4 64.4Q50 66 56.6 64.4Q55 71.6 50 71.6Q45 71.6 43.4 64.4Z', W)
+        face += ln('M43.4 64.4Q50 66 56.6 64.4Q55 71.6 50 71.6Q45 71.6 43.4 64.4Z', INK, 1.7)
+      },
+      smirk: () => (face += ln('M45 66.4Q51.6 67.6 56.6 63.2', ml, 2.3)),
+      calm: () => (face += ln('M45.4 66.2Q50 67.2 54.6 66.2', ml, 2.3)),
+      laugh: () => {
+        // One straight row of teeth across the top, and a tongue that stays clear of it.
+        face +=
+          path('M43 64Q50 65.6 57 64Q56 73 50 73Q44 73 43 64Z', lch(0.34, 0.1, 15)) +
+          path('M43.2 64.2Q50 65.8 56.8 64.2L56.5 67.2H43.5Z', W) +
+          path('M46.6 71.8Q50 69.4 53.4 71.8Q51.8 73 50 73Q48.2 73 46.6 71.8Z', lips)
+        face += ln('M43 64Q50 65.6 57 64Q56 73 50 73Q44 73 43 64Z', INK, 1.5)
+      },
+      oh: () => {
+        colour += ci(50, 67, 3.4, lips)
+        face += ci(50, 67, 3.2, 'none', `stroke="${INK}" stroke-width="1.8"`)
+      },
+      tongue: () => {
+        colour += path('M48.4 67H54.6V70.6A3.1 3.1 0 0 1 48.4 70.6Z', lips)
+        face += ln('M43.6 65Q50 69.4 56.4 65', ml, 2.3)
+      },
+    }[p.mouth]
+    mouth()
+    if (p.beard === 'moustache' || p.beard === 'goatee')
+      art += blk('M40.6 64Q45 58.4 50 61Q55 58.4 59.4 64Q54 63.4 50 63.6Q46 63.4 40.6 64Z', B)
+    // Glasses: the lens is a tint on the colour plate and the frame is ink, so they never quite meet.
+    const lens = (d: string, tint: string, more = '') => {
+      colour += path(d, tint, more)
+      face += ln(d, INK, 2) + ln('M47 48Q50 46 53 48M33 47L28.6 45.6M67 47L71.4 45.6', INK, 1.9)
+    }
+    const ring =
+      'M33 49a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0-14.6 0ZM52.4 49a7.3 7.3 0 1 0 14.6 0a7.3 7.3 0 1 0-14.6 0Z'
+    const sq = 'M33 43H47.4V55H33ZM52.6 43H67V55H52.6Z'
+    if (p.extra === 'glasses') lens(ring, spot, 'fill-opacity=".38"')
+    if (p.extra === 'square') lens(sq, spot, 'fill-opacity=".38"')
+    if (p.extra === 'shades') {
+      colour +=
+        path(
+          'M32 43H48Q48 55.6 40 55.6Q32 55.6 32 43ZM52 43H68Q68 55.6 60 55.6Q52 55.6 52 43Z',
+          col([0.5, 0.17, o]),
+        ) + ln('M36 51L41 45M56 51L61 45', lch(0.86, 0.1, o), 2.2)
+    }
+    const shade =
+      p.extra === 'shades'
+        ? ln(
+            'M32 43H48Q48 55.6 40 55.6Q32 55.6 32 43ZM52 43H68Q68 55.6 60 55.6Q52 55.6 52 43ZM48 45Q50 43.6 52 45M32 45L28.6 44.4M68 45L71.4 44.4',
+            INK,
+            2.1,
+          )
+        : ''
+    if (shade) {
+      p.eyes = PARTS.eyes.includes(opts.eyes!) ? p.eyes : 'easy'
+      face =
+        face.slice(
+          face.indexOf(fl('M36.6 41.4Q40.4 38.8 44.4 40.2M55.6 40.2Q59.6 38.8 63.4 41.4', 2)),
+        ) + shade
+    }
+    if (p.extra === 'hoops')
+      art +=
+        two(ci(27, 63, 4, 'none', `stroke="${spot}" stroke-width="2.4"`)) +
+        `<g ${ON}>${two(ci(27, 63, 4, 'none', `stroke="${INK}" stroke-width="1.2"`))}</g>`
+    if (p.extra === 'flower')
+      art +=
+        blk('M70 24a5 5 0 1 1 7 -5a5 5 0 1 1 5 7a5 5 0 1 1 -6 6a5 5 0 1 1 -6 -8Z', W) +
+        ci(76, 25, 3, spot)
+    if (p.extra === 'pencil')
+      art +=
+        blk('M70 46L88 28L93 33L75 51L68 53Z', lch(0.84, 0.15, 88)) +
+        path('M88 28L93 33L96 30L91 25Z', spot)
+    // The ground: one shape in the seed's own ink, and the printer's registration mark in a corner.
+    const P = lch(
+      deep ? 0.53 : tone === 'mid' ? 0.9 : 0.82,
+      deep ? 0.13 : 0.1,
+      tone === 'pale' ? h : h + 24,
     )
+    const ground = {
+      ...GROUND,
+      dots: ln(
+        'M6 10H104M15 27H104M6 44H104M15 61H104M6 78H104M15 95H104',
+        P,
+        9,
+        'stroke-dasharray="0 18"',
+      ),
+      waves: ln(
+        [10, 32, 54, 76, 98].map((y) => `M-4 ${y}q8-9 16 0t16 0t16 0t16 0t16 0t16 0t16 0`).join(''),
+        P,
+        5.4,
+      ),
+      rays: Array.from(
+        { length: 12 },
+        (_, i) =>
+          `<path d="M44 56L50 -30L56 56Z" fill="${P}" transform="rotate(${i * 30} 50 56)"/>`,
+      ).join(''),
+      checker: path(
+        Array.from(
+          { length: 18 },
+          (_, i) => `M${(i % 3) * 34 + (((i / 3) | 0) % 2) * 17} ${((i / 3) | 0) * 17}h17v17h-17Z`,
+        ).join(''),
+        P,
+      ),
+    }[p.print]
+    const floor = ground.startsWith('<') ? ground : path(ground, P)
+    return {
+      body:
+        floor +
+        `<g transform="translate(50 62) scale(1.06) translate(-50 -60)">` +
+        `<path d="${under}" fill="${spot}" transform="${OFF}"/>` +
+        art +
+        colour +
+        `<g ${ON}>${line}${face}</g></g>`,
+      picks,
+      keep,
+    }
   },
-}
+})

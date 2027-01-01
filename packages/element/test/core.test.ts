@@ -48,3 +48,14 @@ test('element/core: an unregistered look falls back to a registered style, not m
   )
   host.remove()
 })
+
+test('element/core: a style registered under a name that is taken replaces it', () => {
+  register(clay)
+  const host = mount({ seed: 'ada', look: 'clay' })
+  const before = svg(host)
+  register({ ...pixel, name: 'clay' })
+  expect(svg(host)).not.toBe(before)
+  register(clay)
+  expect(svg(host)).toBe(before)
+  host.remove()
+})

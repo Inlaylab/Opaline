@@ -4,8 +4,6 @@ import { createAvatar, type Style } from '../src/index.ts'
 import { CAST } from '../src/parts/cast.ts'
 import { PERSONA } from '../src/parts/persona.ts'
 import { starD } from '../src/parts/shapes.ts'
-import { BEASTIES_EYES, BEASTIES_MOUTHS, BEASTIES_PATTERNS } from '../src/styles/beasties.ts'
-import { FACES_MOUTHS } from '../src/styles/faces.ts'
 import { SHAPELINGS_BODIES } from '../src/styles/shapelings.ts'
 
 // Art-safety guards: no cross brows, clenched or sharp teeth, tears or five/six/eight-point stars.
@@ -22,9 +20,12 @@ test('cast and persona faces never use a cross brow or a clenched mouth', () => 
 })
 
 test('removed values stay removed', () => {
-  const gone = ['tusks', 'chomp', 'grimace', 'teary', 'star', 'teeth']
-  for (const list of [BEASTIES_EYES, BEASTIES_MOUTHS, BEASTIES_PATTERNS, FACES_MOUTHS])
-    for (const v of gone) expect(list).not.toContain(v)
+  const gone = ['tusks', 'chomp', 'grimace', 'teary', 'fangs', 'angry']
+  for (const style of Object.values(STYLES))
+    for (const list of [style.options!.eyes, style.options!.mouth] as (
+      readonly string[] | undefined
+    )[])
+      for (const v of gone) expect(list ?? [], style.name).not.toContain(v)
   expect(SHAPELINGS_BODIES).not.toContain('star')
   expect(SHAPELINGS_BODIES).toContain('sun')
 })

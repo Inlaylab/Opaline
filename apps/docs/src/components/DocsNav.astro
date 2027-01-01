@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content'
 import { STYLE_INFO } from '../data/catalog'
-import { DOC_PAGES, FRAMEWORK_PAGES, LOOK_UP, REFERENCE, START, UNDERSTAND } from '../data/docs'
+import { DOC_PAGES, FRAMEWORK_PAGES, LOOK_UP, OTHER_GUIDES, REFERENCE, START, UNDERSTAND } from '../data/docs'
 
 /** The docs sidebar: search, every docs page by group, and the headings of the current page. */
 type Props = { current: string; onPage?: [string, string][] }
@@ -16,7 +16,7 @@ const index: Entry[] = [
   ...REFERENCE.map(([id, label]) => ({ t: label, s: 'Reference', h: `${page('reference')}#${id}` })),
 ]
 for (const g of await getCollection('guides')) {
-  const name = FRAMEWORK_PAGES.find(([id]) => id === g.id)?.[1] ?? g.id
+  const name = [...FRAMEWORK_PAGES, ...OTHER_GUIDES].find(([id]) => id === g.id)?.[1] ?? g.id
   index.push({ t: name, s: 'Guide', h: `${BASE}docs/${g.id}/` })
   const { headings } = await render(g)
   for (const h of headings.filter((x) => x.depth === 2))
@@ -26,7 +26,7 @@ for (const s of STYLE_INFO) index.push({ t: s.name, s: 'Style', h: `${BASE}style
 const PAGE_GROUPS: [string, [string, string][]][] = [
   ['Start', START],
   ['Frameworks', FRAMEWORK_PAGES],
-  ['Understand', UNDERSTAND],
+  ['Understand', [...UNDERSTAND, ...OTHER_GUIDES]],
   ['Reference', LOOK_UP],
 ]
 // A guide in no group, such as the migration one, lists its sections after all of them.

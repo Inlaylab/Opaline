@@ -1,14 +1,13 @@
 import { expect, test } from 'vitest'
-import { createAvatar } from '../src/index.ts'
+import { createAvatar, type Style } from '../src/index.ts'
 import { aura } from '../src/styles/aura.ts'
 import { gradient } from '../src/styles/gradient.ts'
-import { morph } from '../src/styles/morph.ts'
-import { clay } from '../src/styles/clay.ts'
+import { critters } from '../src/styles/critters.ts'
 
 const bodyPath = (svg: string) => /<path d="(M[^"]+)"/.exec(svg)?.[1]
 
 test('face: false drops the face and its pick', () => {
-  for (const style of [morph, gradient]) {
+  for (const style of [gradient]) {
     const a = createAvatar(style, { seed: 'a', face: false })
     expect(a.svg).not.toContain('fill="#fff"')
     expect(a.toJSON()).not.toHaveProperty('expression')
@@ -16,7 +15,7 @@ test('face: false drops the face and its pick', () => {
 })
 
 test('faces are on by default with an expression pick', () => {
-  expect(createAvatar(morph, { seed: 'a' }).toJSON()).toHaveProperty('expression')
+  expect(createAvatar(gradient, { seed: 'a' }).toJSON()).toHaveProperty('expression')
 })
 
 test('aura never has a face', () => {
@@ -25,15 +24,14 @@ test('aura never has a face', () => {
   expect(a.svg).not.toContain('scale(')
 })
 
-test('aura carries the opaline sheen, morph has no gradients', () => {
+test('aura carries the opaline sheen', () => {
   expect(createAvatar(aura, { seed: 'a' }).svg).toContain('stop-opacity="0.42"')
-  expect(createAvatar(morph, { seed: 'a' }).svg).not.toContain('radialGradient')
 })
 
 test('tint backdrop adds a full circle before the body, not on aura', () => {
-  const svg = createAvatar(morph, { seed: 'a', backdrop: 'tint' }).svg
+  const svg = createAvatar(gradient, { seed: 'a', backdrop: 'tint' }).svg
   expect(svg).toMatch(
-    /aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var\(--avatar-bg, #[0-9a-f]{6}\)"\/><path/,
+    /aria-hidden="true">(?:<defs>.*<\/defs>)?<circle cx="50" cy="50" r="50" fill="var\(--avatar-bg, #[0-9a-f]{6}\)"\/><path/,
   )
   expect(createAvatar(aura, { seed: 'a', backdrop: 'tint' } as never).svg).not.toContain(
     '--avatar-bg',
@@ -41,7 +39,7 @@ test('tint backdrop adds a full circle before the body, not on aura', () => {
 })
 
 test('defaults: vivid palette, circle aura', () => {
-  expect(createAvatar(morph, { seed: 'a' }).toJSON()).toMatchObject({ palette: 'vivid' })
+  expect(createAvatar(gradient, { seed: 'a' }).toJSON()).toMatchObject({ palette: 'vivid' })
   expect(createAvatar(aura, { seed: 'a' }).toJSON()).toMatchObject({
     palette: 'vivid',
     shape: 'circle',
@@ -55,32 +53,26 @@ test('aura squircle has no rim', () => {
 })
 
 test('changing face options never moves the shape', () => {
-  const on = createAvatar(morph, { seed: 'a' }).svg
-  const off = createAvatar(morph, { seed: 'a', face: false }).svg
-  const calm = createAvatar(morph, { seed: 'a', mood: 'calm' }).svg
+  const on = createAvatar(gradient, { seed: 'a' }).svg
+  const off = createAvatar(gradient, { seed: 'a', face: false }).svg
+  const calm = createAvatar(gradient, { seed: 'a', mood: 'calm' }).svg
   expect(bodyPath(off)).toBe(bodyPath(on))
   expect(bodyPath(calm)).toBe(bodyPath(on))
 })
 
-test('body color is --avatar-c1', () => {
-  expect(createAvatar(morph, { seed: 'a' }).svg).toMatch(
-    /<path d="M[^"]+" fill="var\(--avatar-c1, #[0-9a-f]{6}\)"/,
-  )
-})
-
 test('unknown option strings fall back to defaults instead of throwing', () => {
-  const plain = createAvatar(morph, { seed: 'a' }).toJSON()
+  const plain = createAvatar(gradient, { seed: 'a' }).toJSON()
   for (const bad of ['nope', '__proto__', 'constructor', 'toString']) {
-    const opts = { seed: 'a', palette: bad, mood: bad, expression: bad, family: bad } as never
-    const a = createAvatar(morph, opts)
+    const opts = { seed: 'a', palette: bad, mood: bad, expression: bad, form: bad } as never
+    const a = createAvatar(gradient, opts)
     expect(a.toJSON()).toMatchObject({ palette: 'vivid', hue: plain.hue })
     expect(() => createAvatar(aura, { seed: 'a', palette: bad, shape: bad } as never)).not.toThrow()
   }
 })
 
 test('an unknown mood picks from all expressions', () => {
-  const free = createAvatar(morph, { seed: 'a' }).toJSON()
-  expect(createAvatar(morph, { seed: 'a', mood: 'angry' } as never).toJSON().expression).toBe(
+  const free = createAvatar(gradient, { seed: 'a' }).toJSON()
+  expect(createAvatar(gradient, { seed: 'a', mood: 'angry' } as never).toJSON().expression).toBe(
     free.expression,
   )
 })
@@ -106,7 +98,7 @@ test('aura falls back to the circle for an unknown shape', () => {
 const ids = (s: string) => s.replace(/a[0-9a-z]{7}-/g, 'ID-')
 const tint = /fill="var\(--avatar-bg, #[0-9a-f]{3,6}\)"/
 
-for (const style of [morph, gradient, clay]) {
+for (const style of [gradient, critters] as Style<any>[]) {
   test(`${style.name}: a set shape draws the tint tile in that shape, before the body`, () => {
     const svg = createAvatar(style, { seed: 'a', shape: 'square' }).svg
     expect(svg).toMatch(

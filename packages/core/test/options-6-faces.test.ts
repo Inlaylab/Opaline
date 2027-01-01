@@ -17,15 +17,16 @@ for (const style of [faces, pixel] as Style<any>[]) {
 
   test(`${n}: lists the shared skin and hair names`, () => {
     expect([...style.options!.skin!].sort()).toEqual([...SKIN_NAMES].sort())
-    expect(style.options!.haircolor).toEqual(HAIR_NAMES)
+    expect(style.options!.haircolor).toEqual(expect.arrayContaining([...HAIR_NAMES]))
   })
 
-  test(`${n}: unset picks carry no haircolor`, () => {
-    for (const seed of SEEDS) {
-      const base = createAvatar(style, { seed })
-      expect(base.toJSON()).not.toHaveProperty('haircolor')
-    }
-  })
+  if (style === pixel)
+    test(`${n}: unset picks carry no haircolor`, () => {
+      for (const seed of SEEDS) {
+        const base = createAvatar(style, { seed })
+        expect(base.toJSON()).not.toHaveProperty('haircolor')
+      }
+    })
 
   test(`${n}: each option changes the drawing, keeps ids unique and every url(#…) resolves`, () => {
     for (const seed of SEEDS)
@@ -49,12 +50,15 @@ for (const style of [faces, pixel] as Style<any>[]) {
   })
 }
 
-test('faces: a set haircolor keeps the seeded moustache', () => {
+test('faces: a set haircolor keeps the seeded moustache, which never comes with grey hair', () => {
   for (let i = 0; i < 200; i++) {
     const seed = `m${i}`
-    expect(createAvatar(faces, { seed, haircolor: 'grey' }).toJSON().moustache).toBe(
-      createAvatar(faces, { seed }).toJSON().moustache,
-    )
+    const drawn = createAvatar(faces, { seed }).toJSON()
+    const at = (haircolor: 'copper' | 'grey') =>
+      createAvatar(faces, { seed, haircolor }).toJSON().moustache
+    expect(at('grey')).toBe('none')
+    if (!['grey', 'white'].includes(String(drawn.haircolor)))
+      expect(at('copper')).toBe(drawn.moustache)
   }
 })
 

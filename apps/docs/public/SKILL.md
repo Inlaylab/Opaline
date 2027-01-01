@@ -115,9 +115,10 @@ Use a stable user ID. An email or a name can change, and the avatar changes with
 
 If the user has not picked a style, use one for the whole app and say which. Every style is at https://opaline.inlaylab.dev/styles/ and is imported from `@inlaylab/opaline/<style>`.
 
-- People and characters: `folk`, `moji`, `critters`, `clay`
+- Small sizes, such as lists, comments and chat: `pip`, `initials`, `morph`, `faces`, `studio`, `moji`, `folk` (all still clear at 24px)
+- People and characters at 40px and up: `minis`, `pockets`, `critters`, `clay`
 - Quiet, for business apps: `initials`, `gradient`, `glass`
-- Bots and AI agents: `automata`, `visor`, `rovers`
+- Bots and AI agents: `automata`, `rovers`
 
 `initials` and `glass` draw letters taken from the seed. With a user ID as the seed, pass the letters too, or they come from the ID:
 

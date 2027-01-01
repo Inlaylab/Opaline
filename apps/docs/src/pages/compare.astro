@@ -22,14 +22,14 @@ const ROWS: [string, Cell, Cell, Cell][] = [
   ['Avatar group', ['Built in, with a +N chip', 'yes'], ['No', 'no'], ['No', 'no']],
   ['Initials', ['Yes, with letters that clear WCAG AA', 'yes'], ['Yes, an initials style', 'yes'], ['No', 'no']],
   ['Theming', 'CSS variables, so dark mode needs no re-render', 'Options per style, such as backgroundColor', 'A colors prop with your palette'],
-  ['Same seed, same image', 'Byte-identical SVG for all of 2.x, checked by checksums in CI', 'Seeded and deterministic', 'Deterministic from the name'],
+  ['Same seed, same image', 'Byte-identical SVG for all of 3.x, checked by checksums in CI', 'Seeded and deterministic', 'Deterministic from the name'],
   ['License', ['MIT for code and art', 'yes'], 'Code MIT; art licensed per style: 50 of 69 are CC0, 14 are CC BY 4.0 and need attribution, 5 have other terms', 'MIT'],
 ]
 const cell = (c: Cell) => (typeof c === 'string' ? { text: c, tone: '' } : { text: c[0], tone: c[1] })
 ---
 
 <Base page="compare" title="Opaline vs DiceBear vs Boring Avatars: avatar libraries compared | Opaline" description="Opaline, DiceBear and Boring Avatars side by side: styles, framework components, output formats, photos, groups, licensing and seed stability.">
-  <PageHead title="Opaline, DiceBear and Boring Avatars" tone="mint" tag="@olu" faces={[['pip', 'Ada'], ['critters', 'Olu'], ['folk', 'Priya']]}>
+  <PageHead title="Opaline, DiceBear and Boring Avatars" tone="mint" tag="@olu" faces={[['pip', 'Ada'], ['studio', 'Olu'], ['pockets', 'Priya']]}>
     All three turn a string into an avatar. They differ in what the avatars look like, where they run and what they promise. Pick the right one, even when it is not us.
   </PageHead>
 

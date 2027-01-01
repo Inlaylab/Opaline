@@ -76,7 +76,7 @@ test('element: a word tone reaches Automata', () => {
     host.remove()
     return svg.replace(/a[0-9a-z]{7}-[a-z0-9]+(-[\w-]+)?/g, 'ID')
   }
-  expect(tone('tone="pro"')).not.toBe(tone('tone="friendly"'))
+  expect(tone('tone="deep"')).not.toBe(tone('tone="pale"'))
 })
 
 runGroupContract({

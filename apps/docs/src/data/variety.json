@@ -15,7 +15,7 @@
     "over": 1000000000
   },
   "pip": {
-    "over": 1000000000
+    "about": 200000000
   },
   "critters": {
     "over": 1000000000
@@ -42,12 +42,9 @@
     "over": 1000000000
   },
   "faces": {
-    "about": 13000000
+    "over": 1000000000
   },
   "automata": {
-    "over": 700000000
-  },
-  "beasties": {
     "over": 1000000000
   },
   "glass": {
@@ -66,7 +63,7 @@
     "over": 1000000000
   },
   "vapor": {
-    "about": 3300000
+    "over": 1000000000
   },
   "offset": {
     "over": 1000000000
@@ -95,44 +92,35 @@
   "shapelings": {
     "about": 1100000
   },
-  "blocks": {
-    "about": 1200000
-  },
   "snacks": {
     "about": 1500000
   },
   "mascots": {
-    "about": 12000000
+    "over": 1000000000
   },
   "peekers": {
     "about": 100000000
   },
   "grain": {
-    "over": 1000000000
+    "about": 90000000
   },
   "reel": {
-    "about": 100000000
-  },
-  "visor": {
-    "over": 600000000
+    "over": 300000000
   },
   "rovers": {
-    "about": 60000000
+    "over": 600000000
   },
   "beam": {
-    "about": 1700000
-  },
-  "mood": {
-    "over": 1000000000
+    "over": 700000000
   },
   "blueprint": {
-    "about": 38000
+    "over": 600000000
   },
   "tiles": {
     "over": 1000000000
   },
   "massing": {
-    "over": 1000000000
+    "about": 300000000
   },
   "guild": {
     "about": 160000
@@ -141,31 +129,31 @@
     "about": 240000
   },
   "postage": {
-    "about": 68000
+    "over": 400000000
   },
   "millefiori": {
     "over": 700000000
   },
   "paws": {
-    "about": 3100000
+    "about": 33000000
   },
   "beaks": {
-    "about": 24000000
+    "about": 4000000
   },
   "socks": {
-    "over": 1000000000
+    "over": 700000000
   },
   "mugs": {
-    "about": 100000000
+    "about": 80000000
   },
   "sleeves": {
-    "about": 860000
+    "about": 13000000
   },
   "patio": {
     "about": 620000
   },
   "impasto": {
-    "over": 1000000000
+    "about": 1800000
   },
   "dinos": {
     "over": 1000000000
@@ -178,5 +166,20 @@
   },
   "rides": {
     "over": 1000000000
+  },
+  "pockets": {
+    "about": 80000000
+  },
+  "softies": {
+    "about": 500000000
+  },
+  "minis": {
+    "over": 1000000000
+  },
+  "skies": {
+    "over": 700000000
+  },
+  "orbits": {
+    "over": 500000000
   }
 }

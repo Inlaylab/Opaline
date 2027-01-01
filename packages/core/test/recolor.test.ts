@@ -23,15 +23,13 @@ for (const [name, style] of Object.entries(STYLES) as [string, Style<any>][]) {
   )
   if (!presets.length) continue
 
-  // Faces presets dye seeded hair (it has nothing else to recolour); a set haircolor is kept.
-  const opts = name === 'faces' ? { haircolor: 'blond' } : {}
   test(`${name}: every preset keeps skin and hair (except gray and duo) and every link`, () => {
     for (const seed of SEEDS) {
-      const keep = keepOf(style, seed, opts).filter((k) =>
-        hexes(createAvatar(style, { seed, ...opts }).svg).has(k),
+      const keep = keepOf(style, seed, {}).filter((k) =>
+        hexes(createAvatar(style, { seed }).svg).has(k),
       )
       for (const palette of presets) {
-        const svg = createAvatar(style, { seed, palette, ...opts }).svg
+        const svg = createAvatar(style, { seed, palette }).svg
         const found = hexes(svg)
         if (palette !== 'gray' && palette !== 'duo')
           for (const k of keep) expect(found, `${name} ${palette} ${seed} keeps ${k}`).toContain(k)
@@ -49,30 +47,6 @@ for (const [name, style] of Object.entries(STYLES) as [string, Style<any>][]) {
           expect(hexToOklch(hex).c, `${name} ${seed} ${hex}`).toBeLessThan(0.01)
     })
 }
-
-test('faces: a preset dyes seeded hair and keeps the skin', () => {
-  const { faces } = STYLES
-  for (const seed of SEEDS) {
-    const look = { hair: 'bangs' } as const
-    const used = hexes(createAvatar(faces, { seed, ...look }).svg)
-    const set = new Set(keepOf(faces, seed, { ...look, haircolor: 'white' }))
-    const all = keepOf(faces, seed, look).filter((k) => used.has(k))
-    const skin = all.filter((k) => set.has(k))
-    const hair = all.filter((k) => !set.has(k))
-    expect(skin.length, seed).toBeGreaterThan(0)
-    for (const palette of ['pastel', 'muted', 'warm', 'cool', 'bold', 'earth'] as const) {
-      const found = hexes(createAvatar(faces, { seed, ...look, palette }).svg)
-      expect(
-        skin.filter((k) => !found.has(k)),
-        `${seed} ${palette}`,
-      ).toEqual([])
-      expect(
-        hair.some((k) => !found.has(k)),
-        `${seed} ${palette} hair`,
-      ).toBe(true)
-    }
-  }
-})
 
 test('recolor rewrites colours, never the #id of a link', () => {
   const svg =

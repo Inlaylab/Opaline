@@ -1,461 +1,350 @@
-import type { Rendered, Style } from '../create.ts'
-import { escapeXml } from '../svg.ts'
-import { known } from '../parts/known.ts'
-import { ci, ell, f1, framed, ln, mir, mixHex as t, p, rr, two } from '../parts/kit.ts'
-import { PRESETS, type PaletteName } from '../parts/palette.ts'
-import { SHAPES, type Shape } from '../parts/tile.ts'
-import { FONT } from './initials.ts'
+import type { Style } from '../create.ts'
+import { col, family, type FamilyOptions, type Lch } from '../parts/family.ts'
+import { ci, ell, ln, p as path, two } from '../parts/kit.ts'
+import { PRESETS } from '../parts/palette.ts'
+import { lch } from './paint.ts'
 
-export type PostageSubject =
-  | 'hills'
-  | 'coast'
-  | 'pines'
-  | 'bird'
-  | 'fish'
-  | 'butterfly'
-  | 'lemon'
-  | 'tulip'
-  | 'balloon'
-  | 'snail'
-  | 'pear'
-  | 'dunes'
-  | 'lighthouse'
-  | 'whale'
-  | 'cherries'
-  | 'mushroom'
-  | 'kite'
-  | 'cactus'
-export type PostageMark = 'none' | 'waves' | 'ring'
-export type PostageScheme =
-  | 'citrus'
-  | 'marine'
-  | 'blush'
-  | 'meadow'
-  | 'violet'
-  | 'brick'
-  | 'mint'
-  | 'ink'
-  | 'sunset'
-  | 'glacier'
-export type PostageOptions = {
-  subject?: PostageSubject
-  /** The postmark cancelling the stamp. */
-  mark?: PostageMark
-  scheme?: PostageScheme
-  /** The face value in the corner, up to four characters. Seeded when unset. */
-  value?: string | number
-  palette?: PaletteName
-  /** Unset: the stamp alone, slightly turned. A shape lays it on an envelope tile. */
-  shape?: Shape
+const PARTS = {
+  subject: [
+    'whale',
+    'cat',
+    'bird',
+    'moon',
+    'mountain',
+    'pear',
+    'snail',
+    'boat',
+    'flower',
+    'mushroom',
+    'teacup',
+    'fish',
+    'cactus',
+    'bear',
+    'sun',
+    'balloon',
+    'butterfly',
+    'fox',
+    'cloud',
+    'acorn',
+  ],
+  mark: ['ring', 'waves', 'none', 'heart', 'date', 'air'],
+  scheme: ['own', 'mate', 'sky', 'sand', 'rose', 'forest', 'night', 'plum', 'lemon', 'teal'],
+  card: ['frame', 'band', 'corner', 'arch', 'oval'],
+} as const
+const PAPER = '#fffaf0'
+/** Value on the stamp: a stroke for each numeral, drawn on a 6 by 9 grid. */
+const DIGITS: Record<string, string> = {
+  '1': 'M1 2L3.4 0V9',
+  '2': 'M0 2C0 -1 6 -1 6 2.4C6 5 0 6 0 9H6',
+  '3': 'M0 0H6L3 3.6C7 3.6 7 9 3 9C1.4 9 .4 8.4 0 7.4',
+  '5': 'M5.6 0H1L.6 4C7 2.6 7 9 3 9C1.4 9 .4 8.4 0 7.4',
+  '7': 'M0 0H6L2.4 9',
+  '9': 'M5.8 3A2.9 2.9 0 1 0 2.9 6C5.4 6 5.8 3 5.8 3C5.8 6 5 8 3 9',
 }
 
-/** Main, second, third, paper, ink and, when it differs from the third, the sun. */
-const SCHEMES: Record<PostageScheme, readonly string[]> = {
-  citrus: ['#f6c945', '#e8663c', '#2f7f78', '#fdf3d8', '#1f3b46', '#e8663c'],
-  marine: ['#7cc4d6', '#1f5f86', '#f0a04b', '#f8f1de', '#14304a'],
-  blush: ['#f4b6a8', '#c9435a', '#3e7c73', '#fff1e6', '#4a1f35', '#c9435a'],
-  meadow: ['#b9d08b', '#3f7f56', '#f0b340', '#fbf6df', '#1f4336'],
-  violet: ['#c5b3e3', '#6a4a9c', '#f2a65a', '#faf2ea', '#2f2150'],
-  brick: ['#e9a27a', '#b0412e', '#2f6a80', '#fbeeda', '#46201d', '#fbe3ba'],
-  mint: ['#a9dbc6', '#22806f', '#ef7f63', '#fbf5e6', '#123f3d'],
-  ink: ['#d9d3c4', '#2c3850', '#d9573a', '#fbf7ec', '#1a2133'],
-  sunset: ['#f4a261', '#c8553d', '#2a6f73', '#fbf1e3', '#2b1d2e', '#f6d06b'],
-  glacier: ['#a7d3e6', '#2f6d97', '#e8735a', '#f6fbfd', '#173347'],
-}
-export const POSTAGE_SUBJECTS: readonly PostageSubject[] = [
-  'hills',
-  'coast',
-  'pines',
-  'bird',
-  'fish',
-  'butterfly',
-  'lemon',
-  'tulip',
-  'balloon',
-  'snail',
-  'pear',
-  'dunes',
-  'lighthouse',
-  'whale',
-  'cherries',
-  'mushroom',
-  'kite',
-  'cactus',
-]
-export const POSTAGE_MARKS: readonly PostageMark[] = ['none', 'waves', 'ring']
-export const POSTAGE_SCHEMES = Object.keys(SCHEMES) as readonly PostageScheme[]
-const VALUES = ['1', '2', '3', '5', '7', '9', '12', '20', '25', '40', '60', '75']
+export type PostageOptions = FamilyOptions<typeof PARTS>
 
-const W = 82
-const H = 96
-/** The perforated edge: half-round bites all the way round. */
-const EDGE = (() => {
-  const x0 = (100 - W) / 2
-  const y0 = (100 - H) / 2
-  const nx = 9
-  const ny = 11
-  const r = 2.75
-  const sx = W / nx
-  const sy = H / ny
-  let d = `M${x0} ${y0}`
-  for (let i = 0; i < nx; i++) {
-    const m = x0 + sx * (i + 0.5)
-    d += `H${f1(m - r)}A${r} ${r} 0 0 0 ${f1(m + r)} ${y0}`
-  }
-  d += `H${x0 + W}`
-  for (let i = 0; i < ny; i++) {
-    const m = y0 + sy * (i + 0.5)
-    d += `V${f1(m - r)}A${r} ${r} 0 0 0 ${x0 + W} ${f1(m + r)}`
-  }
-  d += `V${y0 + H}`
-  for (let i = nx - 1; i >= 0; i--) {
-    const m = x0 + sx * (i + 0.5)
-    d += `H${f1(m + r)}A${r} ${r} 0 0 0 ${f1(m - r)} ${y0 + H}`
-  }
-  d += `H${x0}`
-  for (let i = ny - 1; i >= 0; i--) {
-    const m = y0 + sy * (i + 0.5)
-    d += `V${f1(m + r)}A${r} ${r} 0 0 0 ${x0} ${f1(m - r)}`
-  }
-  return d + 'Z'
-})()
-const FRAME = 'M16 9H84V91H16Z'
-
-/** Perforated stamps with a small picture, a face value and sometimes a postmark. */
-export const postage: Style<PostageOptions> = {
+/** Postage: one big stamp, torn off the sheet and already on its way to you. */
+export const postage: Style<PostageOptions> = /* @__PURE__ */ family({
   name: 'postage',
-  options: {
-    subject: POSTAGE_SUBJECTS,
-    mark: POSTAGE_MARKS,
-    scheme: POSTAGE_SCHEMES,
-    palette: PRESETS.all,
-    shape: Object.keys(SHAPES),
-  },
-  render({ rng, id }, opts): Rendered {
-    // Every draw is always taken, in this order, so a set option never shifts the others.
-    const g = rng.fork('postage')
-    const sjD = g.pick(POSTAGE_SUBJECTS)
-    const subject = POSTAGE_SUBJECTS.includes(opts.subject as PostageSubject) ? opts.subject! : sjD
-    const skD = g.pick(POSTAGE_SCHEMES)
-    const scheme = POSTAGE_SCHEMES.includes(opts.scheme as PostageScheme) ? opts.scheme! : skD
-    // Waves come up twice as often as a ring or none.
-    const mkD = g.pick(['none', 'waves', 'ring', 'waves'] as const)
-    const mark = POSTAGE_MARKS.includes(opts.mark as PostageMark) ? opts.mark! : mkD
-    const valD = g.pick(VALUES)
-    const rot = g.float(-7, 7)
-    const flip = g.next() < 0.5
-    const vr = g.next()
-    const corner = g.next() < 0.5
-    const env = rng.fork('postage-env').pick(['#e8d9bd', '#cfe0e4', '#ecd0c6', '#d6dcc2'])
-    const [A, B, C, P, I, SU = C] = SCHEMES[scheme] as [
-      string,
-      string,
-      string,
-      string,
-      string,
-      string?,
-    ]
-    const asked = opts.value == null ? '' : String(opts.value).trim()
-    const v = (asked || valD).slice(0, 4)
-    const hi = t(A, '#ffffff', 0.45)
-    const mid = t(A, B, 0.45)
-    const sun = (x: number, y: number, r: number) => ci(x, y, r, SU)
-
-    const S: Record<PostageSubject, () => string> = {
-      hills: () =>
-        p(FRAME, hi) +
-        sun(62, 34, 11) +
-        p('M10 58Q28 38 46 54T90 46V91H10Z', A) +
-        p('M10 70Q30 52 52 66T90 60V91H10Z', mid) +
-        p('M10 82Q34 64 58 78T90 74V91H10Z', B) +
-        [
-          [27, 66],
-          [33, 63],
-          [70, 70],
-        ]
-          .map(
-            ([x, y]) => p(`M${x} ${y! - 10}q5 7 0 11q-5 -4 0 -11Z`, I) + ln(`M${x} ${y}v3`, I, 1.2),
-          )
-          .join(''),
-      coast: () =>
-        p(FRAME, hi) +
-        sun(50, 42, 14) +
-        p('M10 52H90V91H10Z', B) +
-        [
-          [52, 34],
-          [58, 26],
-          [65, 18],
-          [73, 11],
-        ]
-          .map(([y, w]) => ln(`M${50 - w!} ${y! + 2}H${50 + w!}`, t(SU, '#ffffff', 0.25), 2.2))
-          .join('') +
-        p('M10 78Q22 70 34 77T58 77T90 74V95H10Z', P) +
-        p('M10 84Q26 76 42 83T90 82V95H10Z', A),
-      pines: () =>
-        p(FRAME, I) +
-        ci(64, 30, 10, P) +
-        p('M10 66Q34 50 58 62T90 58V91H10Z', t(I, B, 0.55)) +
-        [
-          [28, 42, 1],
-          [45, 50, 0.8],
-          [72, 48, 0.86],
-          [58, 58, 0.6],
-        ]
-          .map(
-            ([x, y, s]) =>
-              `<g transform="translate(${x} ${y}) scale(${s})">${p('M0 -14L8 2H4L11 16H5L13 32H-13L-5 16H-11L-4 2H-8Z', B) + p('M0 -14L8 2H4L11 16H5L13 32H0Z', t(B, I, 0.35))}</g>`,
-          )
-          .join('') +
-        p('M10 82Q40 72 90 80V95H10Z', A) +
-        [
-          [24, 22],
-          [36, 16],
-          [48, 27],
-          [78, 18],
-        ]
-          .map(([x, y]) => ci(x!, y!, 1, P))
-          .join(''),
-      bird: () =>
-        p(FRAME, A) +
-        ln('M14 76Q46 66 88 74', I, 3.4) +
-        p('M66 71q9 -9 16 -5q-5 8 -16 5ZM30 73q-9 5 -13 0q5 -6 13 0Z', B) +
-        p('M26 80L40 58C36 44 46 30 58 30C68 30 73 37 72 46C71 62 58 71 45 70L32 84Z', B) +
-        p('M72 46C71 62 58 71 45 70C52 64 56 56 58 50C62 52 68 50 72 46Z', C) +
-        p('M40 58C44 46 56 46 60 54C56 64 46 66 40 66Z', t(B, I, 0.4)) +
-        p('M71 38L81 41.6L72 45Z', P) +
-        ci(63.6, 39.6, 2.6, P) +
-        ci(64.2, 39.6, 1.5, I) +
-        ln('M50 70V75M56 68.6V74', I, 1.7),
-      fish: () =>
-        p(FRAME, mid) +
-        [20, 34, 66, 80]
-          .map((y, i) =>
-            ln(
-              `M${i % 2 ? 14 : 22} ${y}q6 -5 12 0t12 0t12 0t12 0t12 0`,
-              t(A, '#ffffff', 0.3),
-              1.8,
-              'opacity=".7"',
-            ),
-          )
-          .join('') +
-        p('M20 50C30 34 52 32 66 48L80 37C78 46 78 54 80 63L66 52C52 68 30 66 20 50Z', C) +
-        p('M20 50C30 34 52 32 66 48L80 37C78 42 77.6 46 77.4 50Z', t(C, '#ffffff', 0.28)) +
-        [42, 50, 58]
-          .map((x) => ln(`M${x} ${x === 58 ? 44 : 40}q5 10 0 ${x === 58 ? 12 : 20}`, P, 2))
-          .join('') +
-        ci(31, 47.4, 3.4, P) +
-        ci(30.6, 47.4, 1.9, I) +
-        ci(18, 38, 1.8, P) +
-        ci(22, 30, 2.6, P),
-      butterfly: () =>
-        p(FRAME, P) +
-        p(FRAME, A, 'opacity=".55"') +
-        two(
-          p('M49 50C44 30 28 22 20 28C16 40 26 54 48 54Z', B) +
-            p('M49 54C36 52 26 60 29 72C36 80 47 72 49.6 58Z', C) +
-            ci(30, 37, 4.4, P) +
-            ci(38, 43, 2.6, A) +
-            ci(37, 66, 3.4, P) +
-            ln('M49.6 40Q46 30 41 27', I, 1.4) +
-            ci(41, 27, 1.5, I),
-        ) +
-        p('M50 38C53 44 53 62 50 72C47 62 47 44 50 38Z', I),
-      lemon: () => {
-        const y = t(C, '#f7d84a', 0.6)
-        return (
-          p(FRAME, A) +
-          p('M56 28C70 14 84 20 86 24C80 36 66 38 56 32Z', B) +
-          ln('M57 31Q70 27 82 23', t(B, '#ffffff', 0.35), 1.4) +
-          p(
-            'M22 62C20 46 34 28 54 30C60 28 64 30 63 34C76 46 72 68 54 74C44 78 34 78 29 74C24 75 20 70 22 62Z',
-            y,
-          ) +
-          p('M63 34C76 46 72 68 54 74C44 78 34 78 29 74C50 74 64 58 63 34Z', t(y, I, 0.18)) +
+  parts: PARTS,
+  palettes: PRESETS.characters,
+  draw({ g, p, h, o, deep, inside }) {
+    const lean = g.pick([-9, -6, -3, 4, 7, 10])
+    const value = g.pick(Object.keys(DIGITS))
+    const B: Lch = (
+      {
+        own: [0.74, 0.13, h],
+        mate: [0.8, 0.12, o],
+        sky: [0.8, 0.09, 230],
+        sand: [0.88, 0.07, 80],
+        rose: [0.8, 0.11, 10],
+        forest: [0.56, 0.11, 155],
+        night: [0.36, 0.1, 272],
+        plum: [0.46, 0.13, 335],
+        lemon: [0.9, 0.13, 98],
+        teal: [0.66, 0.1, 195],
+      } satisfies Record<string, Lch>
+    )[p.scheme]
+    const dark = B[0] < 0.6
+    const ground = col(B)
+    const low = col([B[0] - 0.09, B[1] + 0.01, B[2] - 10])
+    const a: Lch =
+      Math.abs(((((h - B[2]) % 360) + 540) % 360) - 180) < 40 && p.scheme !== 'own'
+        ? [0.8, 0.14, o + 150]
+        : p.scheme === 'own'
+          ? [0.86, 0.12, o]
+          : [0.76, 0.15, h]
+    const A = col(a)
+    const A2 = col([a[0] - 0.14, a[1], a[2] - 8])
+    const INK = lch(0.25, 0.05, B[2])
+    const W = '#fff8e8'
+    const red = lch(0.62, 0.2, 26)
+    const green = lch(0.64, 0.14, 145)
+    // The drawing, then where an animal's eyes go. Nothing else on a stamp has a face.
+    type Obj = [string, ...(readonly [number, number])[]]
+    const [art, ...eyes] = (
+      {
+        whale: () => [
+          path('M14 74Q24 68 34 74T54 74T74 74T94 74V94H14Z', low) +
+            ln('M44 30C42 20 34 20 32 26M44 30C46 20 54 20 56 26', W, 3) +
+            path(
+              'M20 54C20 36 36 32 50 34C64 36 70 46 74 48C80 46 80 38 86 34C90 52 82 76 52 76C32 76 20 68 20 54Z',
+              A,
+            ) +
+            path('M22 62C34 70 60 70 78 62C72 72 62 76 52 76C36 76 26 70 22 62Z', W),
+          [36, 52],
+        ],
+        cat: () => [
+          path('M28 92C26 74 34 64 50 64C66 64 74 74 72 92Z', A2) +
+            path('M28 50L27 24L42 34H58L73 24L72 50C74 62 64 70 50 70C36 70 26 62 28 50Z', A) +
+            path('M44 34H56L50 44Z', A2) +
+            ln('M34 57L24 55M34 60L25 63M66 57L76 55M66 60L75 63', INK, 1.4),
+          [40, 51],
+          [60, 51],
+        ],
+        bird: () => [
+          ln('M16 82L84 70', lch(0.45, 0.07, 55), 3.6) +
+            path('M70 74C66 66 70 60 76 58C80 64 78 70 70 74Z', green) +
+            path(
+              'M36 34C50 28 64 40 64 54C70 58 78 58 84 56C76 74 58 80 46 76C30 70 24 46 36 34Z',
+              A,
+            ) +
+            path('M44 56C54 52 66 56 70 62C62 72 48 70 44 56Z', A2) +
+            path('M31 42L18 46L30 50Z', lch(0.78, 0.16, 65)),
+          [41, 43],
+        ],
+        moon: () => [
           [
-            [36, 50],
-            [44, 43],
-            [42, 58],
-            [33, 60],
-            [52, 52],
+            [24, 32],
+            [78, 30],
+            [74, 78],
+            [22, 74],
           ]
-            .map(([x, yy]) => ci(x!, yy!, 1, I, 'opacity=".35"'))
-            .join('')
-        )
-      },
-      tulip: () =>
-        p(FRAME, A) +
-        ln('M50 92C51 76 50 62 50 50', B, 4) +
-        p('M50 88C36 82 28 66 30 52C42 58 50 70 50 88Z', B) +
-        p('M51 88C62 80 72 70 71 58C60 62 52 74 51 88Z', t(B, I, 0.3)) +
-        p(
-          'M34 28C38 30 41 30 43 22C46 18 54 18 57 22C59 30 62 30 66 28C70 46 62 56 50 56S30 46 34 28Z',
-          C,
-        ) +
-        p('M50 56C62 56 70 46 66 28C62 30 59 30 57 22C60 40 58 50 50 56Z', t(C, I, 0.2)) +
-        ln('M43 24C42 38 45 48 50 54', t(C, '#ffffff', 0.4), 1.6),
-      balloon: () =>
-        p(FRAME, hi) +
-        p('M14 74C18 66 28 66 31 71C38 68 44 73 43 79H14Z', P) +
-        p('M60 40C63 34 71 34 73 38C79 36 84 41 88 46H60Z', P, 'opacity=".85"') +
-        p('M50 18C66 18 74 29 74 40C74 52 60 60 56 68H44C40 60 26 52 26 40C26 29 34 18 50 18Z', B) +
-        p('M50 18C58 18 61 29 61 40C61 52 55 60 53 68H47C45 60 39 52 39 40C39 29 42 18 50 18Z', C) +
-        ln('M45 68L46.6 75M55 68L53.4 75', I, 1.2) +
-        p(rr(44.6, 75, 10.8, 8, 2), I) +
-        p('M10 88Q40 80 90 87V95H10Z', B),
-      snail: () =>
-        p(FRAME, A) +
-        p('M10 76Q46 70 90 76V95H10Z', B) +
-        p(
-          'M20 76C22 70 32 69 42 70H60C68 70 70 60 70 50C70 42 80 42 80 50C80 66 74 78 60 78H24C20 78 19 77.6 20 76Z',
-          P,
-        ) +
-        ln('M73 44L70 34M78 45L81 35', P, 2.4) +
-        ci(70, 33, 2, I) +
-        ci(81, 34, 2, I) +
-        ci(44, 51, 21, C) +
-        ln(
-          'M44 72A21 21 0 1 1 65 51C65 64 48 68 41 60C34 52 40 42 48 44C55 46 53 55 47 54',
-          t(C, I, 0.5),
-          3,
-        ),
-      pear: () =>
-        p(FRAME, hi) +
-        p('M10 76H90V95H10Z', A) +
-        ell(53, 78, 24, 4, I, 'opacity=".18"') +
-        p(
-          'M50 26C58 26 59 36 60 44C62 52 71 56 71 66C71 76 62 80 50 80S29 76 29 66C29 56 38 52 40 44C41 36 42 26 50 26Z',
-          mid,
-        ) +
-        p(
-          'M50 26C58 26 59 36 60 44C62 52 71 56 71 66C71 76 62 80 50 80C64 70 54 50 50 26Z',
-          B,
-          'opacity=".75"',
-        ) +
-        ln('M50 27C50 21 52 17 56 15', I, 2.6) +
-        p('M54 21C60 12 72 13 76 17C71 26 61 27 54 21Z', C),
-      dunes: () =>
-        p(FRAME, A) +
-        sun(36, 34, 10) +
-        p('M10 60C30 44 44 46 58 58C70 50 80 50 90 56V91H10Z', P) +
-        p('M58 58C50 66 52 76 62 91H90V56C80 50 70 50 58 58Z', mid) +
-        p('M10 76C28 62 44 66 60 78C70 84 80 84 90 82V95H10Z', B) +
-        p('M10 76C28 62 44 66 60 78C44 74 30 80 24 95H10Z', C),
-      // Round 9 additions: a lighthouse, a whale, cherries, a mushroom, a kite and a cactus.
-      lighthouse: () =>
-        p(FRAME, hi) +
-        p('M44 29L16 18V38Z', t(SU, '#ffffff', 0.35), 'opacity=".75"') +
-        p('M56 29L84 18V38Z', t(SU, '#ffffff', 0.35), 'opacity=".75"') +
-        ln('M24 22q3 -3 6 0q3 -3 6 0M66 46q2.4 -2.4 4.8 0q2.4 -2.4 4.8 0', I, 1.2) +
-        p('M10 70Q30 64 50 70T90 68V95H10Z', B) +
-        p('M28 76C30 68 38 66 46 68C54 64 64 68 66 76Z', t(I, A, 0.35)) +
-        p('M43 70L46 34H54L57 70Z', P) +
-        p('M44.2 58H55.8L56.4 64H43.6ZM45.2 46H54.8L55.2 52H44.8Z', C) +
-        p(rr(44, 26, 12, 8, 1.5), I) +
-        p('M45.6 27.6H54.4V32.4H45.6Z', SU) +
-        p('M42 26L50 19L58 26Z', C) +
-        p('M10 84Q30 78 50 84T90 82V95H10Z', t(B, I, 0.25)),
-      whale: () =>
-        p(FRAME, hi) +
-        sun(70, 24, 8) +
-        p('M10 58Q30 52 50 58T90 56V95H10Z', B) +
-        ln('M42 40Q38 30 32 30M42 40Q46 30 52 30M42 40V33', t(B, '#ffffff', 0.25), 2) +
-        p(
-          'M20 62C20 48 34 42 50 44C64 46 72 54 74 58L84 50C85 58 83 63 80 66L86 73C80 74 75 71 72 68C64 74 54 76 42 75C28 74 20 70 20 62Z',
-          C,
-        ) +
-        p('M24 66C34 71 50 72 62 68C56 73 48 75 40 75C32 74 26 71 24 66Z', P) +
-        ci(32, 57, 1.8, I) +
-        p('M10 82Q26 76 42 82T74 82T90 80V95H10Z', t(B, I, 0.3)),
-      cherries: () =>
-        p(FRAME, A) +
-        p('M10 84Q40 78 90 84V95H10Z', t(A, I, 0.15)) +
-        ln('M40 60Q44 36 58 26M62 62Q60 40 58 26', I, 1.8) +
-        p('M58 26C66 18 78 20 80 24C72 32 64 32 58 26Z', C) +
-        ln('M60 26Q70 24 78 23', t(C, '#ffffff', 0.35), 1) +
-        ci(40, 64, 11, B) +
-        ci(62, 66, 11, t(B, I, 0.18)) +
-        ci(36, 60, 2.4, P, 'opacity=".8"') +
-        ci(58, 62, 2.4, P, 'opacity=".8"'),
-      mushroom: () =>
-        p(FRAME, hi) +
-        p('M10 78Q40 70 90 78V95H10Z', C) +
-        p('M42 56C43 66 41 72 40 80H60C59 72 57 66 58 56Z', P) +
-        p('M24 58C24 38 36 28 50 28S76 38 76 58C64 62 36 62 24 58Z', B) +
-        ci(40, 42, 4, P) +
-        ci(56, 37, 3.2, P) +
-        ci(65, 50, 3.6, P) +
-        ci(48, 52, 2.4, P) +
-        p('M72 80C72 76 72 74 73 70H77C78 74 78 76 78 80Z', P) +
-        p('M68 71C68 64 72 61 75 61S82 64 82 71C78 73 72 73 68 71Z', t(B, I, 0.2)) +
-        [
-          [24, 26],
-          [33, 18],
-          [76, 22],
-        ]
-          .map(([x, y]) => ci(x!, y!, 1.3, t(C, I, 0.2)))
-          .join(''),
-      kite: () =>
-        p(FRAME, hi) +
-        p('M18 76C20 70 28 70 31 73C36 70 42 73 42 78H18Z', P) +
-        p('M62 30C64 25 70 25 72 28C77 26 82 30 84 34H62Z', P, 'opacity=".85"') +
-        ln('M50 64Q60 80 82 92', I, 0.9) +
-        ln('M50 64Q44 72 52 78T48 90', I, 1.4) +
-        p('M46 72L42 70L43 75ZM50 82L54 80L53 85Z', SU) +
-        p('M50 18L68 40L50 64L32 40Z', B) +
-        p('M50 18L68 40H50Z', C) +
-        p('M32 40H50V64Z', t(B, I, 0.25)) +
-        ln('M50 18V64M32 40H68', I, 1.2),
-      cactus: () =>
-        p(FRAME, A) +
-        sun(66, 28, 9) +
-        p('M10 74Q40 66 90 74V95H10Z', P) +
-        ln('M44 60H39Q35 60 35 56V48', C, 6) +
-        ln('M56 54H61Q65 54 65 50V44', C, 6) +
-        p('M44 80V40A6 6 0 0 1 56 40V80Z', C) +
-        ln('M50 40V78', t(C, '#ffffff', 0.35), 1) +
-        ci(50, 34, 2.6, B) +
-        p('M22 86Q30 80 40 86ZM62 88Q70 82 80 88Z', t(P, I, 0.15)),
-    }
-    const art = S[subject]()
-    const bx = 15.5
-    const by = 9
-    const bw = 69
-    const bh = 82
-    const vx = corner ? 22 : 78
-    const marks: Record<PostageMark, string> = {
+            .map(([x, y]) => ci(x!, y!, 1.8, W))
+            .join('') +
+            ci(50, 54, 25, lch(0.93, 0.08, 95)) +
+            path('M50 29A25 25 0 0 1 50 79C66 68 66 40 50 29Z', lch(0.84, 0.1, 88)) +
+            ci(36, 42, 4, lch(0.84, 0.1, 88)) +
+            ci(62, 74, 3, lch(0.76, 0.1, 80)),
+        ],
+        mountain: () => [
+          ci(70, 36, 10, lch(0.88, 0.14, 88)) +
+            path('M10 94L62 40L96 94Z', A2) +
+            path('M10 94L42 28L76 94Z', A) +
+            path('M42 28L31 51L37 47L42 53L48 47L53.6 50.6Z', W),
+        ],
+        pear: () => [
+          path(
+            'M50 32C59 32 60 42 62 50C66 56 72 62 72 72C72 84 62 90 50 90C38 90 28 84 28 72C28 62 34 56 38 50C40 42 41 32 50 32Z',
+            A,
+          ) +
+            path(
+              'M56 33C60 42 60 48 62 52C70 62 62 84 50 90C62 90 72 84 72 72C72 62 66 56 62 50C60 42 59 34 56 33Z',
+              A2,
+            ) +
+            ln('M50 32Q50 26 54 22', lch(0.42, 0.07, 55), 3) +
+            path('M53 27C60 16 72 20 74 24C68 32 60 32 53 27Z', green),
+        ],
+        snail: () => [
+          ln('M28 52L22 40M34 51L35 38', W, 3) +
+            ci(22, 39, 2.6, W) +
+            ci(35, 37, 2.6, W) +
+            path(
+              'M20 62C20 50 38 50 40 62C42 72 48 78 58 78H84C84 86 76 88 66 88H36C24 88 20 74 20 62Z',
+              W,
+            ) +
+            ci(60, 58, 23, A) +
+            ln('M60 73A15 15 0 1 1 75 58A10 10 0 1 1 62 48', A2, 3.4),
+        ],
+        boat: () => [
+          path('M14 76Q24 70 34 76T54 76T74 76T94 76V96H14Z', low) +
+            ln('M52 66V24', lch(0.42, 0.07, 55), 3) +
+            path('M54 26L78 60H54Z', W) +
+            path('M49 32V60H30Z', A) +
+            path('M22 64H82C80 78 70 84 52 84C34 84 24 78 22 64Z', red),
+        ],
+        flower: () => [
+          ln('M50 64V96', green, 4) +
+            path(
+              'M50 88C40 88 34 80 34 74C44 74 50 80 50 88ZM50 82C60 82 66 74 66 68C56 68 50 74 50 82Z',
+              green,
+            ) +
+            Array.from(
+              { length: 9 },
+              (_, i) =>
+                `<g transform="rotate(${i * 40} 50 48)">${ell(50, 29, 7, 11, i % 2 ? A : A2)}</g>`,
+            ).join('') +
+            ci(50, 48, 15, lch(0.87, 0.14, 90)),
+        ],
+        mushroom: () => [
+          path('M40 58H60C60 74 62 82 66 90H34C38 82 40 74 40 58Z', W) +
+            path('M50 26C74 26 84 44 82 56C80 64 20 64 18 56C16 44 26 26 50 26Z', red) +
+            ci(36, 44, 5, W) +
+            ci(56, 37, 6, W) +
+            ci(71, 50, 4, W),
+        ],
+        teacup: () => [
+          ln('M40 36Q36 30 40 25T40 16M56 36Q52 30 56 25T56 16', W, 3) +
+            path('M70 50C88 46 88 74 66 72L67 66C78 68 78 52 70 57Z', W) +
+            path('M24 42H74C74 66 64 78 49 78C34 78 24 66 24 42Z', A) +
+            path('M24 42H74V48H24Z', A2) +
+            ell(49, 82, 32, 5, W),
+        ],
+        fish: () => [
+          ci(24, 34, 3, W, 'fill-opacity=".7"') +
+            ci(30, 26, 2, W, 'fill-opacity=".7"') +
+            path('M70 54L88 38V72Z', A2) +
+            path('M46 36L60 26L66 42Z', A2) +
+            path('M18 56C26 36 54 30 76 54C54 80 26 76 18 56Z', A) +
+            ln('M56 44Q62 55 56 66', A2, 3.4),
+          [32, 53],
+        ],
+        cactus: () => [
+          path('M10 82H94V96H10Z', lch(0.84, 0.09, 75)) +
+            path(
+              'M40 84V66C28 66 24 60 24 48H32C32 54 34 56 40 56V42C40 26 62 26 62 42V60C68 60 70 56 70 50H78C78 62 74 70 62 70V84Z',
+              lch(0.62, 0.13, 150),
+            ) +
+            [0, 72, 144, 216, 288]
+              .map(
+                (t) =>
+                  `<g transform="rotate(${t} 51 29)">${ell(51, 24, 2.8, 4.4, lch(0.72, 0.18, 0))}</g>`,
+              )
+              .join(''),
+        ],
+        bear: () => [
+          path('M20 96C20 78 34 70 50 70C66 70 80 78 80 96Z', A2) +
+            two(ci(30, 34, 9, A) + ci(30, 34, 4.6, A2)) +
+            path(
+              'M50 28C68 28 76 40 76 52C76 66 64 74 50 74C36 74 24 66 24 52C24 40 32 28 50 28Z',
+              A,
+            ) +
+            ell(50, 61, 11, 8, W) +
+            ell(50, 57.6, 4, 2.8, INK),
+          [40, 48],
+          [60, 48],
+        ],
+        sun: () => [
+          Array.from(
+            { length: 14 },
+            (_, i) =>
+              `<path d="M46 30L50 18L54 30Z" fill="${W}" transform="rotate(${i * 25.7} 50 54)"/>`,
+          ).join('') +
+            ci(50, 54, 22, lch(0.86, 0.15, 86)) +
+            path('M50 32A22 22 0 0 1 50 76C64 66 64 42 50 32Z', lch(0.78, 0.16, 74)),
+        ],
+        balloon: () => [
+          path('M8 84Q28 74 50 84T98 82V98H8Z', low) +
+            ln('M40 64L44 76M60 64L56 76', W, 1.8) +
+            path('M43 76H57V86H43Z', lch(0.55, 0.09, 55)) +
+            path(
+              'M50 20C68 20 76 32 74 46C72 56 64 62 60 66H40C36 62 28 56 26 46C24 32 32 20 50 20Z',
+              A,
+            ) +
+            path('M50 20C42 30 42 54 46 66H54C58 54 58 30 50 20Z', W),
+        ],
+        butterfly: () => [
+          two(
+            path('M48 50C38 22 14 24 16 42C18 56 36 58 48 54Z', A) +
+              path('M48 54C34 54 22 64 28 76C36 86 46 70 49 60Z', A2) +
+              ci(28, 40, 4.6, W),
+          ) +
+            ln('M49 36Q46 26 40 24M51 36Q54 26 60 24', INK, 2) +
+            ell(50, 54, 5.4, 19, INK) +
+            ci(50, 39, 8, lch(0.86, 0.12, 80)),
+        ],
+        fox: () => [
+          path('M24 96C24 82 36 74 50 74C64 74 76 82 76 96Z', lch(0.66, 0.17, 45)) +
+            path(
+              'M26 24L42 36H58L74 24L76 50C74 62 58 72 50 78C42 72 26 62 24 50Z',
+              lch(0.7, 0.18, 48),
+            ) +
+            path(
+              'M25 52C36 50 44 58 50 78C42 72 27 62 25 52ZM75 52C64 50 56 58 50 78C58 72 73 62 75 52Z',
+              W,
+            ) +
+            ell(50, 75, 3.6, 2.8, INK),
+          [39, 51],
+          [61, 51],
+        ],
+        cloud: () => [
+          ln('M30 76L26 86M44 78L40 88M58 78L54 88M72 76L68 86', A, 3.6) +
+            path(
+              'M30 72C14 72 14 52 28 50C28 34 48 30 56 42C66 36 78 44 76 54C88 58 84 72 74 72Z',
+              W,
+            ) +
+            path(
+              'M30 72C22 72 18 67 18 62C34 68 66 68 82 62C82 68 80 72 74 72Z',
+              lch(0.88, 0.04, 240),
+            ),
+        ],
+        acorn: () => [
+          path('M30 50H70C72 72 60 86 50 92C40 86 28 72 30 50Z', lch(0.72, 0.12, 68)) +
+            path('M56 50H70C72 72 60 86 50 92C58 80 60 64 56 50Z', lch(0.62, 0.12, 60)) +
+            path('M26 50C24 32 38 30 50 30C62 30 76 32 74 50Q50 58 26 50Z', lch(0.45, 0.08, 52)) +
+            ln('M50 30V22', lch(0.45, 0.08, 52), 4) +
+            path('M52 25C58 14 70 16 74 20C68 30 60 30 52 25Z', green),
+        ],
+      } satisfies Record<(typeof PARTS.subject)[number], () => Obj>
+    )[p.subject]()
+    const gaze = eyes.map(([x, y]) => ci(x, y, 2.9, INK) + ci(x - 0.9, y - 1, 0.9, W)).join('')
+    const plate = {
+      frame: 'M14 14H86V88H14Z',
+      band: 'M14 14H86V88H14Z',
+      corner: 'M14 14H86V88H14Z',
+      arch: 'M14 88V44C14 24 30 14 50 14C70 14 86 24 86 44V88Z',
+      oval: 'M50 13C74 13 86 30 86 51C86 72 74 89 50 89C26 89 14 72 14 51C14 30 26 13 50 13Z',
+    }[p.card]
+    const on = dark ? W : INK
+    const num = (x: number, y: number, s: number, c: string) =>
+      `<g transform="translate(${x} ${y}) scale(${s})">${ln(DIGITS[value]!, c, 1.9)}</g>`
+    const trim = {
+      frame: ln('M18 18H82V84H18Z', on, 1.4, 'stroke-opacity=".55"') + num(21.6, 21.6, 1, on),
+      band:
+        path('M14 14H30V88H14Z', INK) +
+        num(19, 19, 1, W) +
+        ln('M19 82H25M19 77H25M19 72H25', W, 1.5),
+      corner: path('M62 14H86V38Z', INK) + num(75.6, 17, 0.84, W),
+      arch: path('M14 14H30Q14 22 14 38ZM86 14H70Q86 22 86 38Z', low) + num(77, 78, 0.84, on),
+      oval: num(15, 15, 0.9, INK) + num(79, 79, 0.9, INK),
+    }[p.card]
+    // The perforation: ten bites a side, cut into the paper itself so the background shows through.
+    const teeth = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    const bumpy =
+      `M8 8` +
+      teeth.map(() => 'a2.4 2.4 0 0 0 4.8 0h3.6').join('') +
+      'V8' +
+      teeth.map(() => 'a2.4 2.4 0 0 0 0 4.8v3.8').join('') +
+      'H92' +
+      teeth.map(() => 'a2.4 2.4 0 0 0 -4.8 0h-3.6').join('') +
+      teeth.map(() => 'a2.4 2.4 0 0 0 0 -4.8v-3.8').join('') +
+      'Z'
+    const post = lch(0.25, 0.04, 265)
+    const mark = {
       none: '',
-      waves: `<g fill="none" stroke="${I}" stroke-width="1.7" opacity=".72" stroke-linecap="round" transform="rotate(${f1(-14 + vr * 10)} 50 50)">${[0, 1, 2, 3].map((i) => `<path d="M-6 ${54 + i * 7}q7 -4.6 14 0t14 0t14 0t14 0"/>`).join('')}</g>`,
-      ring: `<g fill="none" stroke="${I}" opacity=".72" transform="translate(${corner ? 70 : 30} 74)"><circle r="19" stroke-width="1.8"/><circle r="13.4" stroke-width="1"/><path d="M-13.4 -3.8H13.4M-13.4 3.8H13.4" stroke-width="1.2"/></g>`,
+      ring: `<g fill="none" stroke="${post}" stroke-opacity=".62"><circle cx="84" cy="20" r="17" stroke-width="2"/><circle cx="84" cy="20" r="11" stroke-width="1.3"/><path d="M76 17H92M76 20H92M76 23H92" stroke-width="1.5"/></g>`,
+      waves: ln(
+        'M56 12Q62 8 68 12T80 12T92 12T104 12M56 18Q62 14 68 18T80 18T92 18T104 18M56 24Q62 20 68 24T80 24T92 24T104 24',
+        post,
+        1.8,
+        'stroke-opacity=".6"',
+      ),
+      heart:
+        `<g fill="none" stroke="${red}" stroke-opacity=".8"><circle cx="85" cy="82" r="13" stroke-width="2"/></g>` +
+        path('M85 90C77 84 79 76 85 80C91 76 93 84 85 90Z', red, 'fill-opacity=".8"'),
+      date: `<g transform="rotate(12 82 84)">${path('M66 76H100V92H66Z', 'none', `stroke="${post}" stroke-width="1.8" stroke-opacity=".65"`)}${ln('M70 81H76M80 81H85M89 81H95M70 87H95', post, 2, 'stroke-opacity=".65"')}</g>`,
+      air:
+        ln('M-2 104L10 92M8 108L20 96M90 4L102 -8M80 2L92 -10', red, 4) +
+        path(
+          'M68 78L96 68L86 92L81 83Z',
+          W,
+          `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`,
+        ) +
+        ln('M81 83L96 68', INK, 1.4),
+    }[p.mark]
+    return {
+      body: `<g transform="translate(6.5 6.5) scale(.87) rotate(${lean} 50 50)">${path(bumpy, lch(deep ? 0.26 : 0.6, 0.08, h), 'fill-opacity=".4" transform="translate(2.6 3)"')}${path(bumpy, PAPER)}${inside(plate, path('M8 8H92V94H8Z', ground) + path('M8 66Q30 58 52 66T96 64V96H8Z', low, 'fill-opacity=".55"') + art + gaze)}${trim}${mark}</g>`,
     }
-    const txt = subject === 'pines' || subject === 'fish' ? P : I
-    const K = (n: string) => id('po' + n)
-    const stamp =
-      `<path d="${EDGE}" fill="#fdfaf2"/>` +
-      `<g clip-path="url(#${K('b')})"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="${A}"/>${flip ? mir(art) : art}</g>` +
-      `<text x="${vx}" y="21" font-family="${FONT}" font-size="${v.length > 2 ? 10.5 : 13}" font-weight="800" text-anchor="${corner ? 'start' : 'end'}" dominant-baseline="central" fill="${txt}" stroke="${txt === I ? t(A, '#ffffff', 0.5) : I}" stroke-width="2.4" stroke-linejoin="round" paint-order="stroke">${escapeXml(v)}</text>` +
-      `<g clip-path="url(#${K('e')})">${marks[mark]}</g>`
-    const defs = [
-      `<clipPath id="${K('b')}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}"/></clipPath>`,
-      `<clipPath id="${K('e')}"><path d="${EDGE}"/></clipPath>`,
-    ]
-    const picks: Record<string, unknown> = { subject, mark, scheme, value: v }
-    const tile = known(SHAPES, opts.shape)
-    if (!tile)
-      return {
-        defs: defs.join(''),
-        body: `<path d="${EDGE}" fill="#000000" opacity=".16" transform="translate(.9 1.5)"/>${stamp}`,
-        picks,
-      }
-    picks.shape = tile
-    return framed(
-      id,
-      tile,
-      env,
-      defs,
-      `<g transform="translate(50 50) rotate(${f1(rot)}) scale(.8) translate(-50 -50)"><path d="${EDGE}" fill="#000000" opacity=".2" transform="translate(1.4 2.6)"/>${stamp}</g>`,
-      picks,
-      undefined,
-      tile,
-    )
   },
-}
+})

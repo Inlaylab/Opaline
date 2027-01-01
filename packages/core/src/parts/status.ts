@@ -10,20 +10,25 @@ export const STATUSES: Record<Status, true> = {
 }
 
 const RING = 'var(--avatar-status-ring, #fff)'
-const X = 83
-const Y = 83
-/** Each state has its own shape as well as its colour: a dot, a crescent, a bar, a ring. */
-const BADGES: Record<Status, string> = {
-  online: `<circle cx="${X}" cy="${Y}" r="7.5" fill="#2fb36b"/>`,
-  away: `<circle cx="${X}" cy="${Y}" r="7.5" fill="#f0a020"/><circle cx="${X - 3.4}" cy="${Y - 3.4}" r="5.6" fill="${RING}"/>`,
-  busy: `<circle cx="${X}" cy="${Y}" r="7.5" fill="#e0453a"/><rect x="${X - 4.5}" y="${Y - 1.4}" width="9" height="2.8" rx="1.4" fill="#fff"/>`,
-  offline: `<circle cx="${X}" cy="${Y}" r="6" fill="none" stroke="#8b8898" stroke-width="2.6"/>`,
-}
-
-/** The badge with its cutout, or '' for an unknown status. Has no ids, so it never clashes. */
-export function badge(status: unknown): string {
+const dot = (at: number, r: number, fill: string, extra = '') =>
+  `<circle cx="${at}" cy="${at}" r="${r}" fill="${fill}"${extra}/>`
+/**
+ * The badge with its cutout, or '' for an unknown status. Each state has its own shape as well as its
+ * colour: a dot, a crescent, a bar, a ring. Has no ids, so it never clashes.
+ */
+export const badge = (status: unknown): string => {
   const s = known(STATUSES, status)
-  return s ? `<circle cx="${X}" cy="${Y}" r="11" fill="${RING}"/>` + BADGES[s] : ''
+  return s
+    ? dot(83, 11, RING) +
+        {
+          online: dot(83, 7.5, '#2fb36b'),
+          away: dot(83, 7.5, '#f0a020') + dot(79.6, 5.6, RING),
+          busy:
+            dot(83, 7.5, '#e0453a') +
+            '<rect x="78.5" y="81.6" width="9" height="2.8" rx="1.4" fill="#fff"/>',
+          offline: dot(83, 6, 'none', ' stroke="#8b8898" stroke-width="2.6"'),
+        }[s]
+    : ''
 }
 
 /** `Ada` with `away` reads `Ada (away)`; an unknown status leaves the label as it is. */

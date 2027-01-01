@@ -66,7 +66,7 @@
 
 /* The hand: cards fanned like playing cards, each in its own frame. */
 .ho-handbox {
-  --cw: clamp(112px, 12.2cqi, 196px);
+  --cw: clamp(72px, 10.8cqi, 172px);
   position: relative;
   /* The cards' layers stay in the hand, under the header and its menu. */
   isolation: isolate;
@@ -94,7 +94,7 @@
   margin-inline: calc(var(--cw) * -0.07);
   color: inherit;
   text-decoration: none;
-  transform: translateY(calc(var(--d) * var(--cw) * 0.07)) rotate(calc(var(--k) * 5deg));
+  transform: translateY(calc(var(--d) * var(--cw) * 0.045)) rotate(calc(var(--k) * 3.75deg));
   transform-origin: 50% 120%;
   transition: translate 0.35s var(--ease);
   animation: ho-deal 0.9s var(--ease) calc(var(--i) * 70ms + 120ms) both;
@@ -850,7 +850,7 @@
 /* On a phone the hand straightens into a row you can swipe. */
 @media (max-width: 720px) {
   .ho-handbox {
-    --cw: 40vw;
+    --cw: 96px;
   }
   .ho-hand {
     justify-content: flex-start;
@@ -874,13 +874,10 @@
     font-size: 13px;
   }
 }
-/* Tablets: the fan narrows so its outer cards stay on screen, and the hero sizes to its content. */
+/* Tablets: the hero sizes to its content. */
 @media (max-width: 1000px) {
   .ho-hero {
     min-height: auto;
-  }
-  .ho-handbox {
-    --cw: clamp(96px, 13.5cqi, 150px);
   }
 }
 /* Phones: the action shortens, so the name keeps the room to be read. */

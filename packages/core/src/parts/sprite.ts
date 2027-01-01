@@ -4,9 +4,36 @@
  * row 7, mouth rows 10..11, neck 12..13, shirt 13..15.
  */
 import type { Rng } from '../prng.ts'
-import { hairShade, seedHair } from './bust.ts'
-import { f1, hueOf, lch, pk, skinOf, type Hair, type Skin } from './kit.ts'
-import { HAIR_NAMES, SKIN_NAMES, type HairName, type SkinName } from './people.ts'
+import { f1, hairOf, hueOf, lch, pk, skinOf, type Hair, type Skin } from './kit.ts'
+import { HAIR_NAMES, hairTone, SKIN_NAMES, type HairName, type SkinName } from './people.ts'
+
+/**
+ * `hairOf`, except `grey` stays the seed's own natural hair: the respect rule (no seeded beard on
+ * grey or white hair) looks only at the seed, so setting `haircolor` never takes a beard away.
+ */
+function seedHair(g: Rng, asked?: unknown): Hair {
+  const seed = hairOf(g)
+  const i = HAIR_NAMES.indexOf(asked as HairName)
+  return i < 0 ? seed : { ...hairTone(i), i, grey: seed.grey }
+}
+
+/**
+ * Beard, moustache and brows: a shade of the hair a touch deeper than it, at least 0.25 lightness
+ * from the skin (paler than the hair when that is nearer). Deepened blonds turn golden brown, never
+ * olive.
+ */
+function hairShade(t: { l: number; c: number; h: number }, sk: { l: number }): string {
+  const L0 = t.l - 0.07
+  const dark = Math.max(0.14, sk.l - 0.25)
+  const light = sk.l + 0.25
+  // Too close to the skin: the side nearer the hair's own lightness. Only greys and whites may go
+  // much paler than the hair; a pale blond beard would read as white.
+  const cap = t.c < 0.04 ? 0.95 : Math.min(0.95, t.l + 0.1)
+  const L =
+    Math.abs(L0 - sk.l) >= 0.25 ? L0 : light <= cap && light - t.l < t.l - dark ? light : dark
+  const k = Math.min(1, Math.max(0, t.l - L) * 3)
+  return lch(L, t.c, t.h > 60 && t.h < 110 ? t.h + (60 - t.h) * k : t.h)
+}
 
 type Box = readonly [number, number, number, number]
 type Cell = readonly [number, number]
@@ -445,7 +472,7 @@ export type SpriteOptions = {
   haircolor?: HairName
 }
 
-export const PX_HAIRS = Object.keys(PX_HAIR) as readonly PxHair[]
+export const PX_HAIRS = /* @__PURE__ */ Object.keys(PX_HAIR) as readonly PxHair[]
 /** The cuts Pixel seeds. */
 export const PIXEL_CUTS = [
   'spiky',
@@ -468,7 +495,7 @@ export const PIXEL_CUTS = [
   'lob',
 ] as const satisfies readonly PxHair[]
 /** Cuts a seeded beard may come with. */
-export const PX_BEARDY: ReadonlySet<PxHair> = new Set([
+export const PX_BEARDY: ReadonlySet<PxHair> = /* @__PURE__ */ new Set([
   'short',
   'side',
   'spiky',
@@ -498,9 +525,13 @@ export const PX_BEARDS: readonly PxBeard[] = ['full', 'moustache', 'goatee', 'st
 export const PX_EXTRAS: readonly PxExtra[] = ['headphones', 'none']
 export const PX_VARIANTS: readonly PxVariant[] = ['16bit', '8bit']
 const none = (n: number) => Array<'none'>(n).fill('none')
-const GLASSES_DRAW: readonly PxGlasses[] = ['shades', 'specs', 'visor', ...none(8)]
-const BEARD_DRAW: readonly PxBeard[] = ['full', 'moustache', 'goatee', 'stubble', ...none(9)]
-const EXTRA_DRAW: readonly PxExtra[] = ['headphones', ...none(7)]
+const GLASSES_DRAW: readonly PxGlasses[] = /* @__PURE__ */ (
+  ['shades', 'specs', 'visor'] as PxGlasses[]
+).concat(none(8))
+const BEARD_DRAW: readonly PxBeard[] = /* @__PURE__ */ (
+  ['full', 'moustache', 'goatee', 'stubble'] as PxBeard[]
+).concat(none(9))
+const EXTRA_DRAW: readonly PxExtra[] = /* @__PURE__ */ (['headphones'] as PxExtra[]).concat(none(7))
 
 export type SpriteColor = string
 export type Sprite = {

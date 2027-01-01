@@ -1,14 +1,11 @@
 import { expect, test } from 'vitest'
 import { createAvatar, type Style } from '../src/index.ts'
 import { aura } from '../src/styles/aura.ts'
-import { clay } from '../src/styles/clay.ts'
 import { gradient } from '../src/styles/gradient.ts'
 import { initials } from '../src/styles/initials.ts'
-import { morph } from '../src/styles/morph.ts'
-import { pip } from '../src/styles/pip.ts'
 import { plush } from '../src/styles/plush.ts'
 
-const STYLES: Style<any>[] = [morph, gradient, aura, clay, initials, plush, pip]
+const STYLES: Style<any>[] = [gradient, aura, initials, plush]
 const seeds = Array.from({ length: 60 }, (_, i) =>
   i % 3 ? `person-${i}@example.com` : `Name ${String.fromCharCode(65 + (i % 26))} ${i}`,
 )

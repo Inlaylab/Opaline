@@ -9,7 +9,7 @@ export type ReelEyes =
   'pie' | 'tall' | 'lashes' | 'happy' | 'side' | 'sleepy' | 'shades' | 'spiral' | 'wink'
 export type ReelMouth =
   'grin' | 'smile' | 'open' | 'toothy' | 'o' | 'smirk' | 'tongue' | 'buck' | 'kiss' | 'raspberry'
-/** `iris` is a cream tile in a film-iris ring. */
+/** `iris` is a film-iris ring around one of seven colours, chosen by the seed. */
 export type ReelBackdrop = 'iris' | 'cream' | 'mustard' | 'tomato' | 'pink' | 'sky'
 export type ReelBrows = 'none' | 'arch' | 'high'
 export type ReelNose = 'none' | 'button' | 'bean'
@@ -70,6 +70,45 @@ const pk2 = <T>(g: Rng, asked: unknown, seeded: readonly T[], all: readonly T[])
   return all.includes(asked as T) ? (asked as T) : drawn
 }
 
+/** Each colour and two shades of it, so a crowd does not share one face. */
+const TILE: Record<string, [number, number, number][]> = {
+  cream: [
+    [0.95, 0.03, 88],
+    [0.93, 0.08, 100],
+    [0.87, 0.07, 118],
+  ],
+  mustard: [
+    [0.82, 0.14, 85],
+    [0.9, 0.13, 98],
+    [0.76, 0.15, 68],
+  ],
+  tomato: [
+    [0.7, 0.15, 35],
+    [0.82, 0.1, 48],
+    [0.66, 0.18, 20],
+  ],
+  pink: [
+    [0.84, 0.08, 355],
+    [0.91, 0.05, 355],
+    [0.75, 0.14, 355],
+  ],
+  sky: [
+    [0.84, 0.07, 230],
+    [0.91, 0.05, 210],
+    [0.73, 0.11, 250],
+  ],
+  mint: [
+    [0.86, 0.09, 160],
+    [0.92, 0.07, 145],
+    [0.77, 0.11, 175],
+  ],
+  lilac: [
+    [0.82, 0.08, 300],
+    [0.9, 0.05, 300],
+    [0.73, 0.11, 300],
+  ],
+}
+
 /** An old cartoon face in black ink with no head drawn, inside a film-iris ring or on a bold tile. */
 export const reel: Style<ReelOptions> = {
   name: 'reel',
@@ -106,14 +145,10 @@ export const reel: Style<ReelOptions> = {
     const side = g.pick([1, -1])
     const ey = g.float(38, 41)
     const gap = g.float(9, 11)
-    const bg = {
-      iris: lch(0.95, 0.03, 88),
-      cream: lch(0.95, 0.03, 88),
-      mustard: lch(0.82, 0.14, 85),
-      tomato: lch(0.7, 0.15, 35),
-      pink: lch(0.84, 0.08, 355),
-      sky: lch(0.84, 0.07, 230),
-    }[backdrop]
+    // The ring's own colour, then a shade of it: drawn last, so nothing else in the avatar moves.
+    const film = g.pick(Object.keys(TILE))
+    const shade = g.pick([0, 0, 1, 2])
+    const bg = lch(...TILE[backdrop === 'iris' ? film : backdrop]![shade]!)
     const L = (d: string, w = 2.6) => ln(d, I, w)
     const pieCut = (x: number, y: number, k = 1) =>
       p(

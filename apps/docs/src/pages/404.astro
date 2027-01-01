@@ -9,7 +9,7 @@ const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
   <section class="wrap lost">
     <figure class="lost-face">
       <!-- The missing path becomes the seed, so every wrong turn meets its own beastie. -->
-      <opaline-avatar id="lost-avatar" seed="lost" look="beasties" shape="square" size="220" alt="A beastie drawn from the missing page's name"></opaline-avatar>
+      <opaline-avatar id="lost-avatar" seed="lost" look="clay" shape="square" size="220" alt="A clay puppet drawn from the missing page's name"></opaline-avatar>
       <figcaption class="lost-tag" id="lost-path">/lost</figcaption>
     </figure>
     <div>
@@ -111,7 +111,7 @@ const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 
 <script>
   import { register } from '@inlaylab/opaline-element/core'
-  import { beasties } from '@inlaylab/opaline/beasties'
+  import { clay } from '@inlaylab/opaline/clay'
 
   const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
   let path = location.pathname
@@ -121,5 +121,5 @@ const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/')
   path = path.replace(base, '/').replace(/\/$/, '') || '/'
   document.getElementById('lost-avatar')!.setAttribute('seed', path)
   document.getElementById('lost-path')!.textContent = path
-  register(beasties)
+  register(clay)
 </script>

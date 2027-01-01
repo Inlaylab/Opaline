@@ -1,9 +1,8 @@
 import { describe, expect, test } from 'vitest'
 import { createAvatar, type Style } from '../src/index.ts'
 import { forRaster } from '../src/raster.ts'
-import { AUTOMATA_STATES, automata } from '../src/styles/automata.ts'
+import { automata } from '../src/styles/automata.ts'
 import { socks } from '../src/styles/socks.ts'
-import { visor } from '../src/styles/visor.ts'
 
 const svgOf = (s: Style<any>, o: Record<string, unknown>) => createAvatar(s, o as never).svg
 const seeds = Array.from({ length: 12 }, (_, i) => `m-${i}`)
@@ -13,7 +12,6 @@ const still = (svg: string) => svg.replace(/<\/?g( id="[^"]*")?>/g, '').replace(
 
 describe.each([
   ['automata', automata],
-  ['visor', visor],
   ['socks', socks],
 ] as [string, Style<any>][])('%s motion', (_, style) => {
   test("unset and 'none' are byte-identical, and pick nothing", () => {
@@ -29,7 +27,7 @@ describe.each([
 
   test('idle: one scoped <style> of keyframes, off under reduced motion', () => {
     for (const seed of seeds)
-      for (const state of style === automata ? Object.keys(AUTOMATA_STATES) : [undefined]) {
+      for (const state of style === automata ? automata.options!.state! : [undefined]) {
         const svg = svgOf(style, { seed, state, motion: 'idle', instance: 'one' })
         const css = svg.match(/<style>(.*?)<\/style>/s)
         expect(svg.match(/<style/g)).toHaveLength(1)

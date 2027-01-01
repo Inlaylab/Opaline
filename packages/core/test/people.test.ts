@@ -7,6 +7,7 @@ import { PX_BEARDY } from '../src/parts/sprite.ts'
 import { BEARDABLE as FOLK_BEARDABLE } from '../src/styles/folk.ts'
 import { INK_BEARDABLE } from '../src/styles/inkwell.ts'
 import { MOJI_BEARDABLE } from '../src/styles/moji.ts'
+import { STUDIO_BEARDABLE } from '../src/styles/studio.ts'
 
 const N = 5000
 const seeds = Array.from({ length: N }, (_, i) => `people-${i}`)
@@ -16,6 +17,7 @@ const SHORT: Record<string, readonly string[]> = {
   moji: MOJI_BEARDABLE,
   inkwell: INK_BEARDABLE,
   pixel: [...PX_BEARDY],
+  studio: STUDIO_BEARDABLE,
 }
 const GREY = [hairTone(5).b, hairTone(6).b].map((c) => c.toLowerCase())
 const all = Object.entries(STYLES) as [string, Style<any>][]
